@@ -13,7 +13,7 @@
     "sounds": [
       {
         "name": "ambience:leaves0",
-        "attenuation_distance": 10
+        "attenuation_distance": 12
       }
     ]
   },
@@ -32,15 +32,6 @@
       {
         "name": "ambience:rain0",
         "attenuation_distance": 16
-      }
-    ]
-  },
-  "insects": {
-    "subtitle": "ambience.subtitle.insects",
-    "sounds": [
-      {
-        "name": "ambience:insects0",
-        "attenuation_distance": 15
       }
     ]
   },
@@ -75,6 +66,69 @@
       {
         "name": "ambience:wick2",
         "attenuation_distance": 4
+      }
+    ]
+  },
+  "abura": {
+    "subtitle": "ambience.subtitle.abura",
+    "sounds": [
+      {
+        "name": "ambience:abura0",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "higurashi": {
+    "subtitle": "ambience.subtitle.higurashi",
+    "sounds": [
+      {
+        "name": "ambience:higurashi0",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "bell": {
+    "subtitle": "ambience.subtitle.bell",
+    "sounds": [
+      {
+        "name": "ambience:bell0",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "bush": {
+    "subtitle": "ambience.subtitle.bush",
+    "sounds": [
+      {
+        "name": "ambience:bush0",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "ash": {
+    "subtitle": "ambience.subtitle.ash",
+    "sounds": [
+      {
+        "name": "ambience:ash0",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "field": {
+    "subtitle": "ambience.subtitle.field",
+    "sounds": [
+      {
+        "name": "ambience:field0",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "still": {
+    "subtitle": "ambience.subtitle.still",
+    "sounds": [
+      {
+        "name": "ambience:still0",
+        "attenuation_distance": 12
       }
     ]
   }

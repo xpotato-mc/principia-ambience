@@ -1,0 +1,33 @@
+Insect recordings • Principia: Ambience dev.4
+
+Original recordings from Wikimedia Commons. Edits: mono excerpts, filtering, gain, seam crossfade, Ogg Vorbis encoding. Each adapted recording retains its listed license. No endorsement implied. Other mod files are separate.
+
+abura0.ogg | アブラゼミ | Graptopsaltria nigrofuscata
+Aburazemi 07z7315.ogg — Cory (ISAKA Yoji)
+https://commons.wikimedia.org/wiki/File:Aburazemi_07z7315.ogg
+CC BY 2.1 JP https://creativecommons.org/licenses/by/2.1/jp/
+
+higurashi0.ogg | ヒグラシ | Tanna japonensis
+Higurashi 06c5856.ogg — Cory (ISAKA Yoji)
+https://commons.wikimedia.org/wiki/File:Higurashi_06c5856.ogg
+CC BY 2.1 JP https://creativecommons.org/licenses/by/2.1/jp/
+
+bell0.ogg | スズムシ | Meloimorpha japonica
+Suzumushi 06z3286.ogg — Cory (ISAKA Yoji)
+https://commons.wikimedia.org/wiki/File:Suzumushi_06z3286.ogg
+CC BY 2.1 JP https://creativecommons.org/licenses/by/2.1/jp/
+
+bush0.ogg | キリギリスの仲間 | Tettigonia cantans
+Tettigonia cantans.ogg — Vladimir Yu. Arkhipov (Arkhivov)
+https://commons.wikimedia.org/wiki/File:Tettigonia_cantans.ogg
+CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+
+ash0.ogg | セミの仲間 | Cicada orni
+Cicada orni.ogg — DavidDelon
+https://commons.wikimedia.org/wiki/File:Cicada_orni.ogg
+Public domain (author dedication)
+
+field0.ogg | コオロギの仲間 | Gryllus pennsylvanicus
+Field cricket Gryllus pennsylvanicus.ogg — Thatcher
+https://commons.wikimedia.org/wiki/File:Field_cricket_Gryllus_pennsylvanicus.ogg
+CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/

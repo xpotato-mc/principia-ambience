@@ -1,7 +1,7 @@
 """Validate both Gradle-independent development artifacts and their audio."""
 import json,pathlib,subprocess,zipfile
 for loader in ('fabric','neoforge'):
-    jar=pathlib.Path('principia-ambience-'+loader+'-1.21.1-0.1.0-dev.3.jar')
+    jar=pathlib.Path('principia-ambience-'+loader+'-1.21.1-0.1.0-dev.4.jar')
     with zipfile.ZipFile(jar) as z:
         assert z.testzip() is None
         assert all('principia-core' not in path and 'qa/' not in path for path in z.namelist())
@@ -10,7 +10,7 @@ for loader in ('fabric','neoforge'):
             assert meta['package'].replace('.','/')+'/'+mixin+'.class' in z.namelist()
         base='assets/ambience/'
         events=json.loads(z.read(base+'sounds.json'))
-        assert set(events)==set('embers leaves stream rain insects wick snap'.split())
+        assert set(events)==set('embers leaves stream rain still abura higurashi bell bush ash field wick snap'.split())
         for loc in ('ja_jp','en_us'):
             assert set(json.loads(z.read(base+'lang/'+loc+'.json')))=={v['subtitle'] for v in events.values()}
         count=0
@@ -19,5 +19,15 @@ for loader in ('fabric','neoforge'):
                 data=z.read(base+'sounds/'+sound['name'].split(':')[1]+'.ogg')
                 subprocess.run(['ffmpeg','-v','error','-xerror','-i','-','-f','null','-'],input=data,check=True)
                 count+=1
-        assert count==11
+        assert count==17
         print(jar.name,'OK')
+        assert z.read('INSECT-CREDITS.txt')==pathlib.Path('INSECT-CREDITS.txt').read_bytes()
+        for ns,n in [('minecraft',64),('strata',10)]:
+            name=ns+'.csv'
+            table=z.read('ambience-profiles/'+name)
+            assert table==pathlib.Path(name).read_bytes()
+            rows=[r.split(',') for r in table.decode().splitlines()[1:]]
+            assert len(rows)==len({r[0] for r in rows})==n
+            assert all(len(r)==5 and r[0].startswith(ns+':') and set(r[1:])<=set(events)|{'-'} for r in rows)
+        for p in pathlib.Path('assets').rglob('*.ogg'):
+            assert z.read(str(p))==p.read_bytes()

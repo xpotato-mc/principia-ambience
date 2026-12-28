@@ -3,7 +3,13 @@
   "ambience.subtitle.leaves": "木の葉がそよぐ",
   "ambience.subtitle.stream": "水が流れる",
   "ambience.subtitle.rain": "雨が降る",
-  "ambience.subtitle.insects": "虫が鳴く",
   "ambience.subtitle.snap": "薪が爆ぜる",
-  "ambience.subtitle.wick": "松明がかすかに燃える"
+  "ambience.subtitle.wick": "松明がかすかに燃える",
+  "ambience.subtitle.abura": "アブラゼミが鳴く",
+  "ambience.subtitle.higurashi": "ヒグラシが鳴く",
+  "ambience.subtitle.bell": "スズムシが鳴く",
+  "ambience.subtitle.bush": "キリギリスの仲間が鳴く",
+  "ambience.subtitle.ash": "セミの仲間が鳴く",
+  "ambience.subtitle.field": "コオロギの仲間が鳴く",
+  "ambience.subtitle.still": "野外の環境音"
 }

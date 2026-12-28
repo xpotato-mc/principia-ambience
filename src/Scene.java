@@ -1,5 +1,6 @@
 package net.xpotato.ambience;
 
+import java.util.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
@@ -17,8 +18,17 @@ public final class Scene {
     private final Layer leaves = new Layer("leaves", SoundSource.AMBIENT, .085f, false);
     private final Layer water = new Layer("stream", SoundSource.BLOCKS, .23f, false);
     private final Layer rain = new Layer("rain", SoundSource.WEATHER, .21f, true);
-    private final Layer bugs = new Layer("insects", SoundSource.AMBIENT, .042f, true);
-    private final Layer[] layers = {fire,leaves,water,rain,bugs};
+    private final Layer air = new Layer("still", SoundSource.AMBIENT,.014f,true);
+    private final Layer[] insects = {
+        insect("abura",.032f),insect("higurashi",.046f),insect("bell",.040f),
+        insect("bush",.036f),insect("ash",.030f),insect("field",.041f)
+    };
+    private static Layer insect(String id,float gain) {
+        return new Layer(id,SoundSource.AMBIENT,Boolean.getBoolean("ambience.disable.insects") ? 0 : gain,true);
+    }
+    private final Layer[] layers = {fire,leaves,water,rain,air};
+    private String current="-", candidate="-";
+    private int stable;
     private int delay;
 
     public boolean replaces(SoundEvent event) {
@@ -31,12 +41,32 @@ public final class Scene {
         delay = 9;
         for (Layer layer : layers) layer.distance = Integer.MAX_VALUE;
         var here = new BlockPos(cx,cy,cz);
-        boolean outside = world.dimensionType().hasSkyLight() && world.canSeeSky(here);
-        boolean wet = world.isRainingAt(here);
-        long hour = Math.floorMod(world.getDayTime(),24000L);
+        boolean surface=world.dimensionType().hasSkyLight() && !world.getBlockState(here).getFluidState().isSource()
+            && world.getBlockState(here).getBlock()!=Blocks.WATER;
+        boolean outside=surface && world.canSeeSky(here);
+        // A canopy edge must not repeatedly mute outdoor sound.
+        if (surface && !outside) {
+            for (int i=-2; i<=2 && !outside; i+=4) {
+                outside=(world.hasChunkAt(cx+i,cz) && world.canSeeSky(new BlockPos(cx+i,cy,cz)))
+                    || (world.hasChunkAt(cx,cz+i) && world.canSeeSky(new BlockPos(cx,cy,cz+i)));
+            }
+        }
+        boolean wet=world.isRainingAt(here);
+        long hour=Math.floorMod(world.getDayTime(),24000L);
         if (wet) rain.offer(0,here,false);
-        if (outside && !wet && hour>=13000 && hour<23000 &&
-                world.getBiome(here).value().getBaseTemperature()>.25f) bugs.offer(0,here,false);
+        String biome=world.getBiome(here).unwrapKey().map(key -> key.location().toString()).orElse("");
+        if (outside) air.offer(0,here,false);
+        String next=outside && !wet ? Habitat.select(biome,hour) : "-";
+        if (!next.equals(candidate)) { candidate=next; stable=0; }
+        if (++stable==3 && !current.equals(next)) {
+            current=next;
+            if (TRACE) System.out.println("Ambience biome "+biome+" -> "+current);
+        }
+        for (Layer insect : insects) {
+            insect.distance=Integer.MAX_VALUE;
+            if (insect.name.equals(current)) insect.offer(0,here,false);
+            insect.update(false);
+        }
 
         // One bounded search per half-second. Never request chunk loading.
         for (int dx=-6; dx<=6; dx++) for (int dz=-6; dz<=6; dz++) {
@@ -67,6 +97,7 @@ public final class Scene {
         int distance;
         BlockPos position;
         boolean blue;
+        int missing;
         Layer(String id,SoundSource bus,float gain,boolean centered) {
             this.name=id; this.bus=bus; this.centered=centered;
             this.level=Boolean.getBoolean("ambience.disable."+id) ? 0 : gain;
@@ -82,7 +113,9 @@ public final class Scene {
         void update(boolean wet) {
             float gain=distance==Integer.MAX_VALUE ? 0 : level;
             if (wet && bus!=SoundSource.WEATHER) gain*=.73f;
+            if (gain>0) missing=0;
             if (gain==0) {
+                if ((name.equals("still") || name.equals("leaves") || name.equals("stream")) && missing++<3) return;
                 if (voice!=null && voice.goal>0) {
                     voice.goal=0;
                     if (TRACE) System.out.println("Ambience fade "+name);
@@ -112,7 +145,7 @@ public final class Scene {
             if (!relative) { x=anchor.getX()+.5; y=anchor.getY()+.5; z=anchor.getZ()+.5; }
         }
         @Override public void tick() {
-            volume+=(goal-volume)*.105f;
+            volume+=(goal-volume)*(relative ? .055f : .085f);
             pitch+=(rate-pitch)*.08f;
             if (!relative) {
                 x+=(anchor.getX()+.5-x)*.18;

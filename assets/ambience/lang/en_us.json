@@ -3,7 +3,13 @@
   "ambience.subtitle.leaves": "Leaves rustle",
   "ambience.subtitle.stream": "Water burbles",
   "ambience.subtitle.rain": "Rain falls",
-  "ambience.subtitle.insects": "Insects chirp",
   "ambience.subtitle.snap": "Log pops",
-  "ambience.subtitle.wick": "Torch sputters"
+  "ambience.subtitle.wick": "Torch sputters",
+  "ambience.subtitle.abura": "Graptopsaltria nigrofuscata calls",
+  "ambience.subtitle.higurashi": "Tanna japonensis calls",
+  "ambience.subtitle.bell": "Meloimorpha japonica calls",
+  "ambience.subtitle.bush": "Tettigonia cantans calls",
+  "ambience.subtitle.ash": "Cicada orni calls",
+  "ambience.subtitle.field": "Gryllus pennsylvanicus calls",
+  "ambience.subtitle.still": "Outdoor ambience"
 }

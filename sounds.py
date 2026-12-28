@@ -17,30 +17,17 @@ def pulse(s,amp,low,high,tau):
     if len(u)<20 or i<0:return
     a=noise(low,high,len(u))
     x[i:i+len(u)]+=amp*(1-np.exp(-u/.0016))*a*np.exp(-u/tau)
-spec=[
- ('embers',37,11,'熾火が燃える','Embers burn'),
- ('leaves',31,10,'木の葉がそよぐ','Leaves rustle'),
- ('stream',29,10,'水が流れる','Water burbles'),
- ('rain',41,16,'雨が降る','Rain falls'),
- ('insects',40,15,'虫が鳴く','Insects chirp'),
- ('snap',.59,10,'薪が爆ぜる','Log pops'),
- ('wick',.53,4,'松明がかすかに燃える','Torch sputters')]
-for index,(name,length,radius,ja,en) in enumerate(spec):
+events=json.loads((root/'sounds.json').read_text())
+lang={k:json.loads((root/'lang'/(k+'.json')).read_text()) for k in lang}
+spec=[('stream',29,10,'水が流れる','Water burbles'),('rain',41,16,'雨が降る','Rain falls')]
+for index,(name,length,radius,ja,en) in enumerate(spec,2):
     files=[];key='ambience.subtitle.'+name
     lang['ja_jp'][key]=ja;lang['en_us'][key]=en
     for v in range(3 if length<1 else 1):
         r=np.random.default_rng(309+index*17+v)
         fade=sr*2 if length>1 else 0
         n=int(length*sr)+fade;t=np.arange(n)/sr
-        if name in ('embers','wick','snap','insects'):
-            fname=name+str(v)
-            assert (root/'sounds'/(fname+'.ogg')).is_file()
-            files.append(dict(name='ambience:'+fname,attenuation_distance=radius))
-            continue
-        if name=='leaves':
-            x=(noise(280,1050,n)*.42+noise(1200,5500,n)*.23*drift(7)+noise(3900,7800,n)*.038)*drift(.31)**2*drift(1.5)
-            for s in r.uniform(0,t[-1],210):pulse(s,.12,1300,4900,.072)
-        elif name=='rain':
+        if name=='rain':
             x=(noise(150,760,n)*.37+noise(570,3600,n)*.28+noise(3500,8200,n)*.09)*(.68+.32*drift(.27))
             for s in r.uniform(0,t[-1],2300):
                 f=r.uniform(390,2100);pulse(s,r.uniform(.15,1.4),f,f*1.8,r.uniform(.007,.032))

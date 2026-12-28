@@ -1,32 +1,38 @@
-# Principia: Ambience 0.1.0-dev.3
+# Principia: Ambience 0.1.0-dev.4
 
-Minecraft Java 1.21.1 / Java 21 のクライアント用試作。mods に使用中のローダーに対応する JAR を一つだけ入れ、旧版は外す。Fabric では Fabric API または fabric-resource-loader-v0 が必要。NeoForge は 21.1.268 でコンパイルのみ。サーバー側への導入、ほかの Principia MOD、Vesper は不要。
+Minecraft Java 1.21.1 / Java 21。クライアントの mods に対応する JAR を一つだけ置き、前版を外す。Fabric は Fabric API か fabric-resource-loader-v0 が必要。NeoForge は 21.1.268 でビルドした。サーバーへの導入、Vesper、Principia Core、Strata は不要。
 
-## 音の聞こえ方
+## 生息地と時間
 
-| 音 | 条件 | Minecraft の音量設定 |
+バニラ64種は minecraft.csv、Strata 10種は strata.csv に分けた。生物地理や季節を厳密に再現する設定ではなく、ゲーム内の景観をもとにした選曲。両表の列はバイオームID、昼（0～10999）、夕（11000～13499）、夜（13500～22499）、明け方（22500～23999）の順。時刻は1日24000 tick。ハイフンは虫の声を流さない時間帯。バニラ24種、Strata 6種に鳴き声を割り当てた。表はビルド時に JAR に格納する。
+
+| ID | 実録音の種 | 主な場面 |
 |---|---|---|
-| 焚き火 | 点火した通常・魂の焚き火。薪が爆ぜると火の粉が舞う | ブロック |
-| 松明 | 設置型・壁掛けとそれぞれの魂版。近くで小さく鳴る | ブロック |
-| 流水 | 水源を除く水ブロック。滝を含む | ブロック |
-| 葉擦れ | 空に面した葉ブロック | 環境音 |
-| 虫の声 | 夜間（13000～22999 tick）、空が見え、バイオームの基準気温が0.25を超え、現在地に雨が降っていない時 | 環境音 |
-| 雨 | プレイヤー位置に雨が降っている時。屋根越しの雨はバニラに任せる | 天候 |
+| abura | アブラゼミ / Graptopsaltria nigrofuscata | 森の昼 |
+| higurashi | ヒグラシ / Tanna japonensis | 森の朝夕 |
+| bell | スズムシ / Meloimorpha japonica | 森の夜、湿地の夕方から夜 |
+| bush | Tettigonia cantans | 平原の昼、竹林の夜 |
+| ash | Cicada orni | サバンナの昼 |
+| field | Gryllus pennsylvanicus | 平原の夜 |
 
-火と葉と流水は半径6ブロック（下方向は5まで）で最寄りの対象に音源を置く。10 tick ごとに確認し、位置と音量を滑らかに変える。同じ種類の連続音は同時に1本まで。雨と虫はプレイヤーを中心に鳴る。降雨時は他の連続音を73%に下げる。火の爆ぜ音と松明の音はそれぞれ全体で発音間隔を制限する。バニラの流水音と屋外の降雨音は対応する環境音の再生中に抑制する。判定はイベント単位なので、別の MOD が同じ音を使う場合にも影響しうる。
+音源の作者、配布元、加工内容とライセンスは INSECT-CREDITS.txt に記載。再配布時も各素材の条件を守る。虫の声は録音ごとに低域の雑音を抑え、鳴き声の高さを維持してつないだ。収録地の背景音も一部残る。
 
-音源は合成したモノラルの Ogg Vorbis。連続音は種類ごとに29～41秒のループ。風向や遮音、洞窟の反響、壁に映る光の揺れは未実装。焚き火の調理と信号の煙、ブロックの光量は維持する。
+## 再生と設定
 
-## 切り替え
+10 tick ごとに現在地のバイオームを確認し、同じ候補が3回続いたら切り替える。雨天時と屋内では虫の声を抑える。屋外の判定は頭上と東西南北2ブロック先の空の見え方から推定する。屋根の縁や密な樹冠の下では判定に限界がある。小さな屋外の背景音は虫の休止中も維持し、葉擦れや水音は範囲外に出ても約1.5秒待ってフェードする。焚き火と流水はブロック、雨は天候、葉と虫は環境音のスライダーに従う。
 
-JVM 引数に `-Dambience.disableFire=true` を加えると火の演出をバニラに戻せる。個別の連続音を切る場合は `-Dambience.disable.insects=true` の末尾の項目名を insects、leaves、stream、rain、embers から選ぶ。embers のみを切っても火の粉と爆ぜ音は残る。各引数は再起動で反映する。
+Strata は受信した strata 名前空間のバイオームIDとの完全一致で自動連携する。Strata 独自のクラスには依存しない。未知のIDには虫を割り当てない。JVM 引数で個別に停止できる。
 
-## 開発と検証
+- `-Dambience.disable.strata=true` で Strata の割り当てを無効にする。
+- `-Dambience.disable.insects=true` で全種を、`-Dambience.disable.bell=true` でスズムシのみを止める。
+- `-Dambience.disable.still=true` で屋外の背景音を止める。同様に leaves、stream、rain も指定できる。
+- `-Dambience.disableFire=true` で火の演出をバニラに戻す。
+- `-Dambience.trace=true` で切り替えと再生のログを出す。
 
-Python 3.10 以上と JDK 21 を使う。LIBS に Minecraft 1.21.1 の依存 JAR と Sponge Mixin 0.8.7 のクラスパスを設定。FABRIC_JAR に Fabric Loader 0.16.14 が生成した client-intermediary.jar、NEOFORGE_JAR に ModDevGradle の neoforge-21.1.268-merged.jar を指定する。python build.py fabric または python build.py neoforge を実行する。Fabric 用変換表はこの版とソース専用。葉・水・雨の再生成には NumPy、SciPy、FFmpeg、libvorbis を用意し python sounds.py を実行する。
+## ビルド
 
-**qa は使い捨ての試験ワールド専用。** 周辺のブロック、天気、時刻とゲームルールを書き換えるため、普段のワールドには絶対に入れない。空の平原フラットワールドで焚き火1台、20台、夜の葉と流水、雨、撤去の順に切り替える。JVM 引数 `-Dambience.trace=true` で開始とフェードのログを記録する。
+Python 3.10 以上と JDK 21 を使用。LIBS に Minecraft 1.21.1 依存 JAR と Sponge Mixin 0.8.7 のクラスパスを設定し、FABRIC_JAR に Fabric Loader 0.16.14 の client-intermediary.jar、NEOFORGE_JAR に ModDevGradle の neoforge-21.1.268-merged.jar を指定する。python build.py で両版を作成し、python check.py で検証する。中間名変換表は1.21.1の本ソース専用。
 
-## dev.3 の音源変更
+加工済み音源は同梱。再加工時のみ NumPy、SciPy、FFmpeg と libvorbis が必要。prepare_field_audio.py は出典一覧と同名の元録音を空白をアンダースコアに置き換えて wildlife/ に配置してから実行する。sounds.py は雨と流水用。焚き火は dev.3 の素材を維持した。
 
-焚き火と虫の声は新たに生成した効果音を編集し、OGG で同梱。現地収録音ではない。sounds.py はこれらを保持する。焚き火の持続音に含まれる微細な破裂音と、火の粉に合わせる追加の単発音を区別した。単発音の待ち時間は230～539 tick。点火直後や再入場直後は最初の待ち時間が異なる。通常の松明の効果音も同じ素材から切り出した。葉擦れの音量係数は0.145から0.085、虫の声は0.064から0.042へ下げた。
+**qa は使い捨ての試験ワールド専用。** 時刻・天候・バイオーム・ゲームルールを書き換える。通常のワールドには絶対に入れない。
