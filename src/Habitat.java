@@ -39,6 +39,7 @@ final class Habitat {
         return allowed?id:"-";
     }
 
+    static boolean known(String biome) { return RULES.containsKey(biome); }
     static String select(String biome,long hour) {
         String[] row=RULES.get(biome);
         if (row==null) return "-";

@@ -1,7 +1,7 @@
 """Run with Python 3.10+, Java 21. See README for inputs."""
 import json,os,subprocess,sys,zipfile,re,shutil
 from pathlib import Path
-version='0.1.0-dev.7'
+version='0.1.0-dev.8'
 # 1.21.1 Mojang -> Fabric intermediary, limited to symbols referenced by this module.
 names=dict(zip('BlockPos RandomSource Level TorchBlock WallTorchBlock CampfireBlock BlockState ParticleTypes ResourceLocation SoundEvent SoundSource Blocks'.split(),['class_'+x for x in '2338 5819 1937 2527 2555 3922 2680 2398 2960 3414 3419 2246'.split()]))
 for prefix,keys,ids in [('field','WALL_TORCH SOUL_WALL_TORCH CAMPFIRE SOUL_CAMPFIRE TORCH SOUL_TORCH LIT FACING SMOKE SOUL_FIRE_FLAME FLAME SMALL_FLAME BLOCKS','10099 22093 17350 23860 10336 22092 17352 11731 11251 22246 11240 27783 15245'),('method','animateTick getBlock getValue getX getY getZ getStepX getStepZ getGameTime addParticle playLocalSound createVariableRangeEvent fromNamespaceAndPath','9496 26204 11654 10263 10264 10260 10148 10165 8510 8406 8486 47908 60655')]:

@@ -194,5 +194,52 @@
         "attenuation_distance": 16
       }
     ]
+  },
+  "blackbird": {
+    "subtitle": "ambience.subtitle.blackbird",
+    "sounds": [
+      {
+        "name": "ambience:blackbird0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:blackbird1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:blackbird2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "dove": {
+    "subtitle": "ambience.subtitle.dove",
+    "sounds": [
+      {
+        "name": "ambience:dove0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:dove1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:dove2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "treefrog": {
+    "subtitle": "ambience.subtitle.treefrog",
+    "sounds": [
+      {
+        "name": "ambience:treefrog0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:treefrog1",
+        "attenuation_distance": 16
+      }
+    ]
   }
 }

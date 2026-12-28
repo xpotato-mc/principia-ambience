@@ -37,7 +37,18 @@ public final class WeatherLink {
             (buf,v)->buf.writeByte(v.day),buf->new Date(buf.readUnsignedByte()));
         @Override public Type<Date> type(){return ID;}
     }
+    record Climate(float degrees,float humidity) implements CustomPacketPayload {
+        static final Type<Climate> ID=new Type<>(ResourceLocation.fromNamespaceAndPath("principia_ambience","climate"));
+        static final StreamCodec<RegistryFriendlyByteBuf,Climate> CODEC=StreamCodec.of(
+            (buf,v)->{buf.writeFloat(v.degrees);buf.writeFloat(v.humidity);},
+            buf->new Climate(buf.readFloat(),buf.readFloat()));
+        @Override public Type<Climate> type(){return ID;}
+    }
     private static void register(RegisterPayloadHandlersEvent event) {
+        event.registrar("1").optional().playToClient(Climate.ID,Climate.CODEC,(msg,ctx)->{
+            if(ctx.player().level() instanceof Wind.Receiver receiver)
+                receiver.ambience$climate(msg.degrees,msg.humidity);
+        });
         event.registrar("1").optional().playToClient(Date.ID,Date.CODEC,(msg,ctx)->{
             if(ctx.player().level() instanceof Wind.Receiver receiver && msg.day>=1 && msg.day<=96)
                 receiver.ambience$date(msg.day);
@@ -78,6 +89,22 @@ public final class WeatherLink {
             System.err.println("Ambience calendar unavailable: "+failure);
         }
     }
+    private static Method kelvin,rh;
+    private static boolean climateAvailable=true;
+    private static void sendClimate(ServerPlayer player,Object air) {
+        if (!climateAvailable || player.tickCount%20!=0 || !NetworkRegistry.hasChannel(player.connection,Climate.ID.id())) return;
+        try {
+            if (rh==null) {
+                kelvin=air.getClass().getMethod("kelvin");
+                rh=air.getClass().getMethod("relativeHumidity");
+            }
+            PacketDistributor.sendToPlayer(player,new Climate((float)((double)kelvin.invoke(air)-273.15),
+                ((Number)rh.invoke(air)).floatValue()));
+        } catch (ReflectiveOperationException | LinkageError failure) {
+            climateAvailable=false;
+            System.err.println("Ambience climate unavailable: "+failure);
+        }
+    }
     private static Access access;
     private static boolean checked;
     private static void after(PlayerTickEvent.Post event) {
@@ -88,6 +115,7 @@ public final class WeatherLink {
         try {
             Optional<?> result=(Optional<?>)access.sample.invoke(null,player.serverLevel(),player.blockPosition());
             Object a=result.orElse(null);
+            if(a!=null) sendClimate(player,a);
             Flow flow=a==null ? new Flow(0,0) : new Flow(((Number)access.east.invoke(a)).floatValue(),
                 ((Number)access.south.invoke(a)).floatValue());
             PacketDistributor.sendToPlayer(player,flow);

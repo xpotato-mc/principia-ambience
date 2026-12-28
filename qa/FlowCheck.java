@@ -45,6 +45,9 @@ public final class FlowCheck {
             }
         }
         System.out.println("PASS: "+checks+" species/day combinations, snow and fallback");
+        var climate=new WeatherLink.Climate(18.5f,.61f);
+        WeatherLink.Climate.CODEC.encode(buffer,climate);
+        if(buffer.readableBytes()!=8 || !WeatherLink.Climate.CODEC.decode(buffer).equals(climate)) throw new AssertionError();
         buffer.release();
         filter.receive(Float.NaN,2);
         for(int i=0;i<150;i++) filter.advance();

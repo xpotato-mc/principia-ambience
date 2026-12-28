@@ -83,6 +83,29 @@ public final class Scene {
         return event == SoundEvents.WEATHER_RAIN && rain.active();
     }
 
+    private int climateAge,afterRain;
+    private double temp=Double.NaN, humidity=Double.NaN;
+    public void climate(float c,float h) {
+        if(!Float.isFinite(c) || !(h>=0 && h<=1)) return;
+        temp=c; humidity=h; climateAge=100;
+    }
+    private int pause=ThreadLocalRandom.current().nextInt(24,51);
+    private void animal(ClientLevel world,BlockPos here,BlockPos bank,String id) {
+        if (pause>0) {pause--; return;}
+        if (id.equals("-")) return;
+        boolean frog=id.equals("treefrog");
+        if (Boolean.getBoolean("ambience.disable."+id) || Boolean.getBoolean("ambience.disable."+(frog?"frogs":"birds"))) return;
+        var random=ThreadLocalRandom.current();
+        double angle=random.nextDouble(2*Math.PI);
+        int ax=frog?bank.getX():here.getX()+(int)Math.round(7*Math.cos(angle));
+        int az=frog?bank.getZ():here.getZ()+(int)Math.round(7*Math.sin(angle));
+        if(!world.hasChunkAt(ax,az) || cold(world,new BlockPos(ax,here.getY(),az))) return;
+        double ay=frog?bank.getY()+1:here.getY()+random.nextInt(3,6);
+        var call=SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath("ambience",id));
+        world.playLocalSound(ax+.5,ay,az+.5,call,SoundSource.AMBIENT,frog?.017f:.030f,1f,false);
+        pause=random.nextInt(80,181);
+        if(TRACE) System.out.println("Ambience wildlife "+id+" cooldown="+pause);
+    }
     private int calendarDay, remaining;
     public void date(int day) {
         calendarDay=day;
@@ -99,6 +122,7 @@ public final class Scene {
 
     public void sample(ClientLevel world,int cx,int cy,int cz) {
         if (remaining>0 && --remaining==0) calendarDay=0;
+        if(climateAge>0 && --climateAge==0) temp=humidity=Double.NaN;
         flow=filter.advance();
         if (delay-- > 0) return;
         delay = 9;
@@ -137,7 +161,18 @@ public final class Scene {
                 }
             }
         }
-        String next=outside && !wet ? Habitat.seasonal(Habitat.select(biome,hour),calendarDay,cold(world,here)) : "-";
+        boolean frozen=!outside || cold(world,here);
+        if(wet) afterRain=120;
+        else if(afterRain>0) afterRain--;
+        double moisture=afterRain>0 ? .88 : humidity;
+        String next=wet ? "-" : Ecology.insect(biome,hour,calendarDay,frozen,temp,moisture);
+        float density=switch(Ecology.zone(biome)) {
+            case HUMID -> afterRain>0 ? .86f : .65f;
+            case DRY -> afterRain>0 ? .72f : .52f;
+            case COOL -> .48f;
+            default -> calendarDay==0?.72f:1f;
+        };
+        for(Caller insect:insects) for(Layer layer:insect.pair) layer.multiplier=density;
         if (!next.equals(candidate)) { candidate=next; stable=0; }
         if ((++stable==3 || next.equals("-")) && !current.equals(next)) {
             current=next;
@@ -145,6 +180,7 @@ public final class Scene {
         }
         for (Caller insect : insects) insect.update(world,current,cx,cy,cz);
 
+        BlockPos bank=null;
         // One bounded search per half-second. Never request chunk loading.
         for (int dx=-6; dx<=6; dx++) for (int dz=-6; dz<=6; dz++) {
             if (dx*dx+dz*dz>36 || !world.hasChunkAt(cx+dx,cz+dz)) continue;
@@ -154,6 +190,7 @@ public final class Scene {
                 var p=new BlockPos(cx+dx,cy+dy,cz+dz);
                 var state=world.getBlockState(p);
                 var b=state.getBlock();
+                if (bank==null && b==Blocks.WATER && Math.abs(dy)<=2 && d>=9 && world.canSeeSky(new BlockPos(cx+dx,cy+dy+1,cz+dz))) bank=p;
                 if (Fire.ENABLED && (b==Blocks.CAMPFIRE || b==Blocks.SOUL_CAMPFIRE) && state.getValue(CampfireBlock.LIT))
                     fire.offer(d,p,b==Blocks.SOUL_CAMPFIRE);
                 else if (b==Blocks.WATER && !state.getFluidState().isSource()) water.offer(d,p,false);
@@ -162,6 +199,8 @@ public final class Scene {
             }
         }
         for (Layer layer : layers) layer.update(wet);
+        String call=Ecology.animal(biome,hour,calendarDay,frozen,bank!=null,temp,moisture);
+        animal(world,here,bank,wet && !call.equals("treefrog") ? "-" : call);
     }
 
     private static final class Layer {
