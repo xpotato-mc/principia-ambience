@@ -160,3 +160,28 @@ https://static.inaturalist.org/sounds/2054978.m4a?1783097362
 sankocho0–2: Terpsiphone atrocaudata — (c) WATANABE Hitoshi 渡辺仁, some rights reserved (CC BY) (tbc_watanabe), 2025-05-24
 https://www.inaturalist.org/observations/283667883
 https://static.inaturalist.org/sounds/1481622.wav?1748104419
+
+Audio RC1
+Selected existing wildlife clips: additional spectral filtering, gain adjustment and Vorbis encoding.
+matsu, kane and emma: new excerpts from the credited originals. Existing licences retained.
+New recordings: mono excerpts, bandpass, spectral noise reduction, gain, fades and Vorbis encoding.
+oruri0, oruri1, oruri2 — Cyanoptila cyanomelana — (c) WATANABE Hitoshi 渡辺仁, some rights reserved (CC BY) (tbc_watanabe), 2021-05-08
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+https://www.inaturalist.org/observations/77829031
+https://static.inaturalist.org/sounds/214152.wav?1620434667
+kibitaki0, kibitaki1, kibitaki2 — Ficedula narcissina — no rights reserved (bko98212), 2026-05-26
+CC0 https://creativecommons.org/publicdomain/zero/1.0/
+https://www.inaturalist.org/observations/367885964
+https://static.inaturalist.org/sounds/1998114.mp3?1780442413
+isohiyo2 — Monticola solitarius — no rights reserved (blueybirdy), 2025-10-21
+CC0 https://creativecommons.org/publicdomain/zero/1.0/
+https://www.inaturalist.org/observations/324130606
+https://static.inaturalist.org/sounds/1682639.mp3?1761905833
+isohiyo0, isohiyo1 — Monticola solitarius — (c) WATANABE Hitoshi 渡辺仁, some rights reserved (CC BY) (tbc_watanabe), 2026-04-10
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+https://www.inaturalist.org/observations/348539424
+https://static.inaturalist.org/sounds/1849242.wav?1775760093
+mozu0, mozu1, mozu2 — Lanius bucephalus — no rights reserved (bko98212), 2026-10-15
+CC0 https://creativecommons.org/publicdomain/zero/1.0/
+https://www.inaturalist.org/observations/412925893
+https://static.inaturalist.org/sounds/2220066.mp3?1793852794

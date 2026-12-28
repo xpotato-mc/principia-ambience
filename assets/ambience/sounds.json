@@ -861,5 +861,73 @@
         "attenuation_distance": 16
       }
     ]
+  },
+  "oruri": {
+    "subtitle": "ambience.subtitle.oruri",
+    "sounds": [
+      {
+        "name": "ambience:oruri0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:oruri1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:oruri2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "kibitaki": {
+    "subtitle": "ambience.subtitle.kibitaki",
+    "sounds": [
+      {
+        "name": "ambience:kibitaki0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:kibitaki1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:kibitaki2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "isohiyo": {
+    "subtitle": "ambience.subtitle.isohiyo",
+    "sounds": [
+      {
+        "name": "ambience:isohiyo0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:isohiyo1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:isohiyo2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "mozu": {
+    "subtitle": "ambience.subtitle.mozu",
+    "sounds": [
+      {
+        "name": "ambience:mozu0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:mozu1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:mozu2",
+        "attenuation_distance": 16
+      }
+    ]
   }
 }

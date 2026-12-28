@@ -88,5 +88,80 @@
       "file_url": "https://static.inaturalist.org/sounds/1481622.wav?1748104419"
     },
     "sha256": "56a2ec39a3b088203990c2d7bde65744b80e19c900b24f4cc5ff4c2b765a00a0"
+  },
+  {
+    "observation_id": 77829031,
+    "source": "https://www.inaturalist.org/observations/77829031",
+    "species": "Cyanoptila cyanomelana",
+    "quality_grade": "research",
+    "observed_on": "2021-05-08",
+    "recordist": "tbc_watanabe",
+    "sound": {
+      "id": 214152,
+      "license_code": "cc-by",
+      "attribution": "(c) WATANABE Hitoshi 渡辺仁, some rights reserved (CC BY)",
+      "file_url": "https://static.inaturalist.org/sounds/214152.wav?1620434667"
+    },
+    "sha256": "2a927e27307ddc097848d2c0a429c7b3b03f50e726a9e0ed882480590a3b8e86"
+  },
+  {
+    "observation_id": 367885964,
+    "source": "https://www.inaturalist.org/observations/367885964",
+    "species": "Ficedula narcissina",
+    "quality_grade": "research",
+    "observed_on": "2026-05-26",
+    "recordist": "bko98212",
+    "sound": {
+      "id": 1998114,
+      "license_code": "cc0",
+      "attribution": "no rights reserved",
+      "file_url": "https://static.inaturalist.org/sounds/1998114.mp3?1780442413"
+    },
+    "sha256": "4e33c59ccaf77763737af247c8731bb3616cf6d250e4a2f64838489ea9bf88e0"
+  },
+  {
+    "observation_id": 348539424,
+    "source": "https://www.inaturalist.org/observations/348539424",
+    "species": "Monticola solitarius",
+    "quality_grade": "research",
+    "observed_on": "2026-04-10",
+    "recordist": "tbc_watanabe",
+    "sound": {
+      "id": 1849242,
+      "license_code": "cc-by",
+      "attribution": "(c) WATANABE Hitoshi 渡辺仁, some rights reserved (CC BY)",
+      "file_url": "https://static.inaturalist.org/sounds/1849242.wav?1775760093"
+    },
+    "sha256": "8812937189f5123ff23c624ce719fb8c6c6fb8c50d6ba95483a6381daaefb92a"
+  },
+  {
+    "observation_id": 324130606,
+    "source": "https://www.inaturalist.org/observations/324130606",
+    "species": "Monticola solitarius",
+    "quality_grade": "research",
+    "observed_on": "2025-10-21",
+    "recordist": "blueybirdy",
+    "sound": {
+      "id": 1682639,
+      "license_code": "cc0",
+      "attribution": "no rights reserved",
+      "file_url": "https://static.inaturalist.org/sounds/1682639.mp3?1761905833"
+    },
+    "sha256": "dc41134a8060bed01d6f52d343264d0f7741f84607f3735b0b977f5127117629"
+  },
+  {
+    "observation_id": 412925893,
+    "source": "https://www.inaturalist.org/observations/412925893",
+    "species": "Lanius bucephalus",
+    "quality_grade": "research",
+    "observed_on": "2026-10-15",
+    "recordist": "bko98212",
+    "sound": {
+      "id": 2220066,
+      "license_code": "cc0",
+      "attribution": "no rights reserved",
+      "file_url": "https://static.inaturalist.org/sounds/2220066.mp3?1793852794"
+    },
+    "sha256": "616f5e2c1c443c02754c50104282add0d0e9daadd14fd5c82f68a49f832dea48"
   }
 ]
