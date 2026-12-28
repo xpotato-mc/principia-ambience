@@ -1,0 +1,2 @@
+weather rain
+say Rain

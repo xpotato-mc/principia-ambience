@@ -13,10 +13,11 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class Fire {
     private static final SoundEvent TICK = sound("wick");
     private static final SoundEvent SNAP = sound("snap");
-    private static final SoundEvent BED = sound("embers");
-    private static final boolean ENABLED = !Boolean.getBoolean("ambience.disableFire");
+
+    static final boolean ENABLED = !Boolean.getBoolean("ambience.disableFire");
     private static long lastTick = Long.MIN_VALUE;
-    private static int voices;
+    private static long nextSnap, nextTick;
+    private static int levelId;
 
     private static SoundEvent sound(String id) {
         return SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath("ambience", id));
@@ -49,7 +50,13 @@ public final class Fire {
         } else if (rng.nextInt(3) != 0) {
             world.addParticle(ParticleTypes.SMOKE, x, y+.05, z, gust+sway, .018, sway*.6);
         }
-        boolean pop = camp && rng.nextInt(6)==0;
+        if (levelId!=System.identityHashCode(world) || time<lastTick) {
+            levelId=System.identityHashCode(world);
+            nextSnap=time+80; nextTick=time+40;
+        }
+        lastTick=time;
+        boolean pop = camp && time>=nextSnap && rng.nextInt(4)==0;
+        if (pop) nextSnap=time+rng.nextInt(135,285);
         world.addParticle(soul ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.FLAME,
             x, y, z, gust+sway, pop ? .031 : .009, sway*.55);
         if (pop) {
@@ -58,12 +65,10 @@ public final class Fire {
                     x, y, z, rng.nextDouble(-.035,.035), rng.nextDouble(.035,.085), rng.nextDouble(-.035,.035));
             }
         }
-        if (time != lastTick) { lastTick = time; voices = 0; }
-        if (voices < 3 && (pop || rng.nextInt(camp ? 3 : 14)==0)) {
-            voices++;
-            float pitch = (soul ? .76f : .94f) + rng.nextFloat()*.14f;
-            world.playLocalSound(x,y,z,pop ? SNAP : camp ? BED : TICK,
-                SoundSource.BLOCKS, pop ? .62f : camp ? .44f : .105f, pitch, false);
+        if (pop || (!camp && time>=nextTick && rng.nextInt(7)==0)) {
+            if (!pop) nextTick=time+rng.nextInt(110,240);
+            world.playLocalSound(x,y,z,pop ? SNAP : TICK,SoundSource.BLOCKS,
+                pop ? .165f : .043f,(soul ? .8f : .95f)+rng.nextFloat()*.1f,false);
         }
         return true;
     }

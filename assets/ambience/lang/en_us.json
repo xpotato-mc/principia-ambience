@@ -1,5 +1,9 @@
 {
-  "ambience.subtitle.wick": "Torch sputters",
+  "ambience.subtitle.embers": "Embers burn",
+  "ambience.subtitle.leaves": "Leaves rustle",
+  "ambience.subtitle.stream": "Water burbles",
+  "ambience.subtitle.rain": "Rain falls",
+  "ambience.subtitle.insects": "Insects chirp",
   "ambience.subtitle.snap": "Log pops",
-  "ambience.subtitle.embers": "Campfire burns"
+  "ambience.subtitle.wick": "Torch sputters"
 }

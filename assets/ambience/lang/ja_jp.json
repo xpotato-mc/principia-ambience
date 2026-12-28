@@ -1,5 +1,9 @@
 {
-  "ambience.subtitle.wick": "松明がかすかに燃える",
+  "ambience.subtitle.embers": "熾火が燃える",
+  "ambience.subtitle.leaves": "木の葉がそよぐ",
+  "ambience.subtitle.stream": "水が流れる",
+  "ambience.subtitle.rain": "雨が降る",
+  "ambience.subtitle.insects": "虫が鳴く",
   "ambience.subtitle.snap": "薪が爆ぜる",
-  "ambience.subtitle.embers": "焚き火が燃える"
+  "ambience.subtitle.wick": "松明がかすかに燃える"
 }

@@ -1,22 +1,46 @@
 {
-  "wick": {
-    "subtitle": "ambience.subtitle.wick",
+  "embers": {
+    "subtitle": "ambience.subtitle.embers",
     "sounds": [
       {
-        "name": "ambience:wick0",
-        "attenuation_distance": 5
-      },
+        "name": "ambience:embers0",
+        "attenuation_distance": 11
+      }
+    ]
+  },
+  "leaves": {
+    "subtitle": "ambience.subtitle.leaves",
+    "sounds": [
       {
-        "name": "ambience:wick1",
-        "attenuation_distance": 5
-      },
+        "name": "ambience:leaves0",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "stream": {
+    "subtitle": "ambience.subtitle.stream",
+    "sounds": [
       {
-        "name": "ambience:wick2",
-        "attenuation_distance": 5
-      },
+        "name": "ambience:stream0",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "rain": {
+    "subtitle": "ambience.subtitle.rain",
+    "sounds": [
       {
-        "name": "ambience:wick3",
-        "attenuation_distance": 5
+        "name": "ambience:rain0",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "insects": {
+    "subtitle": "ambience.subtitle.insects",
+    "sounds": [
+      {
+        "name": "ambience:insects0",
+        "attenuation_distance": 15
       }
     ]
   },
@@ -25,52 +49,32 @@
     "sounds": [
       {
         "name": "ambience:snap0",
-        "attenuation_distance": 14
+        "attenuation_distance": 10
       },
       {
         "name": "ambience:snap1",
-        "attenuation_distance": 14
+        "attenuation_distance": 10
       },
       {
         "name": "ambience:snap2",
-        "attenuation_distance": 14
-      },
-      {
-        "name": "ambience:snap3",
-        "attenuation_distance": 14
-      },
-      {
-        "name": "ambience:snap4",
-        "attenuation_distance": 14
-      },
-      {
-        "name": "ambience:snap5",
-        "attenuation_distance": 14
+        "attenuation_distance": 10
       }
     ]
   },
-  "embers": {
-    "subtitle": "ambience.subtitle.embers",
+  "wick": {
+    "subtitle": "ambience.subtitle.wick",
     "sounds": [
       {
-        "name": "ambience:embers0",
-        "attenuation_distance": 11
+        "name": "ambience:wick0",
+        "attenuation_distance": 4
       },
       {
-        "name": "ambience:embers1",
-        "attenuation_distance": 11
+        "name": "ambience:wick1",
+        "attenuation_distance": 4
       },
       {
-        "name": "ambience:embers2",
-        "attenuation_distance": 11
-      },
-      {
-        "name": "ambience:embers3",
-        "attenuation_distance": 11
-      },
-      {
-        "name": "ambience:embers4",
-        "attenuation_distance": 11
+        "name": "ambience:wick2",
+        "attenuation_distance": 4
       }
     ]
   }
