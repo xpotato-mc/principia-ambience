@@ -402,5 +402,379 @@
         "attenuation_distance": 16
       }
     ]
+  },
+  "wolf": {
+    "subtitle": "ambience.subtitle.wolf",
+    "sounds": [
+      {
+        "name": "ambience:wolf0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:wolf1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:wolf2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "fox": {
+    "subtitle": "ambience.subtitle.fox",
+    "sounds": [
+      {
+        "name": "ambience:fox0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:fox1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:fox2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "deer": {
+    "subtitle": "ambience.subtitle.deer",
+    "sounds": [
+      {
+        "name": "ambience:deer0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:deer1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:deer2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "uguisu": {
+    "subtitle": "ambience.subtitle.uguisu",
+    "sounds": [
+      {
+        "name": "ambience:uguisu0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:uguisu1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:uguisu2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "lessercuckoo": {
+    "subtitle": "ambience.subtitle.lessercuckoo",
+    "sounds": [
+      {
+        "name": "ambience:lessercuckoo0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:lessercuckoo1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:lessercuckoo2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "turtledove": {
+    "subtitle": "ambience.subtitle.turtledove",
+    "sounds": [
+      {
+        "name": "ambience:turtledove0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:turtledove1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:turtledove2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "crossbill": {
+    "subtitle": "ambience.subtitle.crossbill",
+    "sounds": [
+      {
+        "name": "ambience:crossbill0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:crossbill1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:crossbill2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "nuthatch": {
+    "subtitle": "ambience.subtitle.nuthatch",
+    "sounds": [
+      {
+        "name": "ambience:nuthatch0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:nuthatch1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:nuthatch2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "drum": {
+    "subtitle": "ambience.subtitle.drum",
+    "sounds": [
+      {
+        "name": "ambience:drum0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:drum1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:drum2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "toucan": {
+    "subtitle": "ambience.subtitle.toucan",
+    "sounds": [
+      {
+        "name": "ambience:toucan0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:toucan1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:toucan2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "coqui": {
+    "subtitle": "ambience.subtitle.coqui",
+    "sounds": [
+      {
+        "name": "ambience:coqui0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:coqui1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:coqui2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "howler": {
+    "subtitle": "ambience.subtitle.howler",
+    "sounds": [
+      {
+        "name": "ambience:howler0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:howler1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:howler2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "gull": {
+    "subtitle": "ambience.subtitle.gull",
+    "sounds": [
+      {
+        "name": "ambience:gull0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:gull1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:gull2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "tern": {
+    "subtitle": "ambience.subtitle.tern",
+    "sounds": [
+      {
+        "name": "ambience:tern0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:tern1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:tern2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "scops": {
+    "subtitle": "ambience.subtitle.scops",
+    "sounds": [
+      {
+        "name": "ambience:scops0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:scops1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:scops2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "nightjar": {
+    "subtitle": "ambience.subtitle.nightjar",
+    "sounds": [
+      {
+        "name": "ambience:nightjar0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:nightjar1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:nightjar2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "minmin": {
+    "subtitle": "ambience.subtitle.minmin",
+    "sounds": [
+      {
+        "name": "ambience:minmin0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:minmin1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:minmin2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "tsukutsuku": {
+    "subtitle": "ambience.subtitle.tsukutsuku",
+    "sounds": [
+      {
+        "name": "ambience:tsukutsuku0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:tsukutsuku1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:tsukutsuku2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "kuma": {
+    "subtitle": "ambience.subtitle.kuma",
+    "sounds": [
+      {
+        "name": "ambience:kuma0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:kuma1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:kuma2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "matsu": {
+    "subtitle": "ambience.subtitle.matsu",
+    "sounds": [
+      {
+        "name": "ambience:matsu0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:matsu1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:matsu2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "kane": {
+    "subtitle": "ambience.subtitle.kane",
+    "sounds": [
+      {
+        "name": "ambience:kane0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:kane1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:kane2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "emma": {
+    "subtitle": "ambience.subtitle.emma",
+    "sounds": [
+      {
+        "name": "ambience:emma0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:emma1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:emma2",
+        "attenuation_distance": 16
+      }
+    ]
   }
 }

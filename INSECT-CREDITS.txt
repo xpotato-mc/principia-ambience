@@ -86,3 +86,50 @@ owl — Chris Taklis — CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa
 https://commons.wikimedia.org/wiki/File:Tawny_Owl_(Strix_aluco).ogg
 owl — British Library, W1CDR0001519 BD8 — CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
 https://commons.wikimedia.org/wiki/File:Tawny_Owl_(Strix_aluco)_(W1CDR0001519_BD8).ogg
+
+Additional recordings dev.11
+Mono excerpts, band filtering, level changes, fades and Vorbis encoding. CC adaptations retain the indicated licenses.
+wolf — U.S. Fish and Wildlife Service — Public domain
+https://commons.wikimedia.org/wiki/File:Wolf_howls.ogg
+fox — Jugrü — CC BY-SA/3.0 https://creativecommons.org/licenses/by-sa/3.0/
+https://commons.wikimedia.org/wiki/File:Bellender_Fuchs.ogg
+deer — Lawrence Shove © The British Library Board — CC BY-SA/4.0 https://creativecommons.org/licenses/by-sa/4.0/
+https://commons.wikimedia.org/wiki/File:Red_Deer_(Cervus_elaphus)_(W1CDR0001424_BD3).ogg
+uguisu — Fg2 — Public domain
+https://commons.wikimedia.org/wiki/File:SND_4458a.ogg
+lessercuckoo — ISAKA Yoji (Cory) — CC BY/2.1/JP https://creativecommons.org/licenses/by/2.1/jp/
+https://commons.wikimedia.org/wiki/File:Hototogisu_07b8051.ogg
+turtledove — boppochan — CC BY-SA/3.0 https://creativecommons.org/licenses/by-sa/3.0/
+https://commons.wikimedia.org/wiki/File:Streptopelia_orientalis.ogg
+crossbill — _artbird_ — CC BY-SA/3.0 https://creativecommons.org/licenses/by-sa/3.0/
+https://commons.wikimedia.org/wiki/File:Fichtenkreuzschnabel_(Loxia_curvirostra).ogg
+nuthatch — Vladimir Yu. Arkhipov (Arkhivov) — CC BY-SA/3.0 https://creativecommons.org/licenses/by-sa/3.0/
+https://commons.wikimedia.org/wiki/File:Sitta_europaea.ogg
+drum — Vladimir Yu. Arkhipov (Arkhivov) — CC BY-SA/3.0 https://creativecommons.org/licenses/by-sa/3.0/
+https://commons.wikimedia.org/wiki/File:Dendrocopos_major.ogg
+toucan — soundbytez — CC BY/3.0 https://creativecommons.org/licenses/by/3.0/
+https://commons.wikimedia.org/wiki/File:Chesnut-mandibled_toucan.ogg
+coqui — ValWey — CC BY-SA/3.0 https://creativecommons.org/licenses/by-sa/3.0/
+https://commons.wikimedia.org/wiki/File:Coquíes1.ogg
+howler — David O'Hara — CC BY/3.0 https://creativecommons.org/licenses/by/3.0/
+https://commons.wikimedia.org/wiki/File:Howler_monkey.ogg
+gull — avphillips (PDSounds 241) — Public domain
+https://commons.wikimedia.org/wiki/File:Gull_1.ogg
+tern — Mdf (presumed, Wikimedia Commons) — CC BY-SA/3.0 https://creativecommons.org/licenses/by-sa/3.0/
+https://commons.wikimedia.org/wiki/File:Sterna-hirundo-002.ogg
+scops — Raghu — Public domain
+https://commons.wikimedia.org/wiki/File:Otus_sunia.ogg
+nightjar — Aubrey John Williams © The British Library Board — CC BY-SA/4.0 https://creativecommons.org/licenses/by-sa/4.0/
+https://commons.wikimedia.org/wiki/File:European_Nightjar_(Caprimulgus_europaeus)_(W1CDR0001526_BD23).ogg
+minmin — Σ64 — CC BY/3.0 https://creativecommons.org/licenses/by/3.0/
+https://commons.wikimedia.org/wiki/File:Hyalessa_maculaticollis_v01.ogg
+tsukutsuku — Koba-chan — CC BY-SA/3.0 https://creativecommons.org/licenses/by-sa/3.0/
+https://commons.wikimedia.org/wiki/File:Noise_of_Meimuna_opalifera.ogg
+kuma — Yoshihiro Tokue — CC BY/4.0 https://creativecommons.org/licenses/by/4.0/
+https://www.inaturalist.org/observations/127183141 via 虫さがしマップ (excerpt, level and MP3 conversion) https://insect.lb-product.com/index.php/sounds/kumazemi
+matsu — 岸本年郎 — CC BY/4.0 https://creativecommons.org/licenses/by/4.0/
+https://www.inaturalist.org/observations/189562879 via 虫さがしマップ (excerpt, level and MP3 conversion) https://insect.lb-product.com/index.php/sounds/matsumushi
+kane — 岸本年郎 — CC BY/4.0 https://creativecommons.org/licenses/by/4.0/
+https://www.inaturalist.org/observations/183143089 via 虫さがしマップ (excerpt, level and MP3 conversion) https://insect.lb-product.com/index.php/sounds/kanetataki
+emma — 岸本年郎 — CC BY/4.0 https://creativecommons.org/licenses/by/4.0/
+https://www.inaturalist.org/observations/189568266 via 虫さがしマップ (excerpt, level and MP3 conversion) https://insect.lb-product.com/index.php/sounds/enma-kourogi

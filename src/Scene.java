@@ -101,18 +101,21 @@ public final class Scene {
     private int pause=ThreadLocalRandom.current().nextInt(24,51);
     private void animal(ClientLevel world,BlockPos here,BlockPos bank,String id) {
         if (id.equals("-")) return;
-        boolean frog=Ecology.frog(id);
+        boolean frog=Ecology.frog(id) && !id.equals("coqui");
+        boolean mammal=Ecology.mammal(id);
+        int radius=mammal?10:7;
         var random=ThreadLocalRandom.current();
         double angle=random.nextDouble(2*Math.PI);
-        int ax=frog?bank.getX():here.getX()+(int)Math.round(7*Math.cos(angle));
-        int az=frog?bank.getZ():here.getZ()+(int)Math.round(7*Math.sin(angle));
-        if(!world.hasChunkAt(ax,az) || cold(world,new BlockPos(ax,here.getY(),az))) return;
-        double ay=frog?bank.getY()+1:here.getY()+random.nextInt(3,6);
+        int ax=frog?bank.getX():here.getX()+(int)Math.round(radius*Math.cos(angle));
+        int az=frog?bank.getZ():here.getZ()+(int)Math.round(radius*Math.sin(angle));
+        if(!world.hasChunkAt(ax,az) || (!Ecology.northern(id) && cold(world,new BlockPos(ax,here.getY(),az)))) return;
+        boolean low=(mammal && !id.equals("howler")) || id.equals("matsu") || id.equals("kane") || id.equals("emma") || id.equals("coqui");
+        double ay=frog?bank.getY()+1:here.getY()+(low?1:random.nextInt(3,6));
         String clip=clips.next(id);
         var call=SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath("ambience",clip));
         world.playLocalSound(ax+.5,ay,az+.5,call,SoundSource.AMBIENT,Ecology.gain(id)*random.nextFloat(.88f,1.04f),1f,false);
         lastAnimal=id;
-        pause=id.equals("owl")?random.nextInt(150,301):random.nextInt(80,181);
+        pause=mammal?random.nextInt(300,601):id.equals("owl")?random.nextInt(150,301):random.nextInt(80,181);
         if(TRACE) System.out.println("Ambience wildlife "+clip+" cooldown="+pause);
     }
     private int calendarDay, remaining;
@@ -191,6 +194,7 @@ public final class Scene {
         for (Caller insect : insects) insect.update(world,current,cx,cy,cz);
 
         BlockPos bank=null;
+        int surfaces=0;
         // One bounded search per half-second. Never request chunk loading.
         for (int dx=-6; dx<=6; dx++) for (int dz=-6; dz<=6; dz++) {
             if (dx*dx+dz*dz>36 || !world.hasChunkAt(cx+dx,cz+dz)) continue;
@@ -200,7 +204,10 @@ public final class Scene {
                 var p=new BlockPos(cx+dx,cy+dy,cz+dz);
                 var state=world.getBlockState(p);
                 var b=state.getBlock();
-                if (bank==null && b==Blocks.WATER && Math.abs(dy)<=2 && d>=9 && world.canSeeSky(new BlockPos(cx+dx,cy+dy+1,cz+dz))) bank=p;
+                if (b==Blocks.WATER && Math.abs(dy)<=2 && d>=9 && state.getFluidState().isSource()) {
+                    var above=new BlockPos(cx+dx,cy+dy+1,cz+dz);
+                    if(world.getBlockState(above).isAir() && world.canSeeSky(above) && ThreadLocalRandom.current().nextInt(++surfaces)==0)bank=p;
+                }
                 if (Fire.ENABLED && (b==Blocks.CAMPFIRE || b==Blocks.SOUL_CAMPFIRE) && state.getValue(CampfireBlock.LIT))
                     fire.offer(d,p,b==Blocks.SOUL_CAMPFIRE);
                 else if (b==Blocks.WATER && !state.getFluidState().isSource()) water.offer(d,p,false);
@@ -209,9 +216,25 @@ public final class Scene {
             }
         }
         for (Layer layer : layers) layer.update(wet);
+        if(bank!=null && !Boolean.getBoolean("ambience.disable.fireflies")
+            && Ecology.fireflies(biome,hour,calendarDay,!frozen,wet,temp,moisture,flow.speed())
+            && !local.owns(world,cx,cy,cz,"firefly")) {
+            var rng=ThreadLocalRandom.current();
+            if(rng.nextDouble()<.58) {
+                double px=bank.getX()+rng.nextDouble(.15,.85),py=bank.getY()+rng.nextDouble(1.24,1.87),pz=bank.getZ()+rng.nextDouble(.15,.85);
+                var spark=Minecraft.getInstance().particleEngine.createParticle(ParticleTypes.GLOW,px,py,pz,0,0,0);
+                if(spark!=null){
+                    spark.setColor(.79f,1f,.19f);
+                    spark.setLifetime(rng.nextInt(22,49));
+                    spark.scale(.48f);
+                    spark.setParticleSpeed(rng.nextDouble(-.009,.009)+flow.dx()*.04,.003,rng.nextDouble(-.009,.009)+flow.dz()*.04);
+                    if(TRACE)System.out.println("Ambience firefly "+bank);
+                }
+            }
+        }
         if(pause>0) pause--;
         else {
-            String call=Ecology.animal(biome,hour,calendarDay,frozen,bank!=null,temp,moisture,wet,lastAnimal,id -> local.owns(world,cx,cy,cz,id));
+            String call=Ecology.pick(biome,hour,calendarDay,outside,frozen,bank!=null,temp,moisture,wet,lastAnimal,id -> local.owns(world,cx,cy,cz,id));
             animal(world,here,bank,call);
         }
     }
