@@ -74,7 +74,7 @@
     "sounds": [
       {
         "name": "ambience:abura0",
-        "attenuation_distance": 12
+        "attenuation_distance": 16
       }
     ]
   },
@@ -83,7 +83,7 @@
     "sounds": [
       {
         "name": "ambience:higurashi0",
-        "attenuation_distance": 12
+        "attenuation_distance": 16
       }
     ]
   },
@@ -92,7 +92,7 @@
     "sounds": [
       {
         "name": "ambience:bell0",
-        "attenuation_distance": 12
+        "attenuation_distance": 16
       }
     ]
   },
@@ -101,7 +101,7 @@
     "sounds": [
       {
         "name": "ambience:bush0",
-        "attenuation_distance": 12
+        "attenuation_distance": 16
       }
     ]
   },
@@ -110,7 +110,7 @@
     "sounds": [
       {
         "name": "ambience:ash0",
-        "attenuation_distance": 12
+        "attenuation_distance": 16
       }
     ]
   },
@@ -119,7 +119,7 @@
     "sounds": [
       {
         "name": "ambience:field0",
-        "attenuation_distance": 12
+        "attenuation_distance": 16
       }
     ]
   },
@@ -129,6 +129,69 @@
       {
         "name": "ambience:still0",
         "attenuation_distance": 12
+      }
+    ]
+  },
+  "bell_far": {
+    "subtitle": "ambience.subtitle.bell",
+    "sounds": [
+      {
+        "name": "ambience:bell_far0",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "abura_far": {
+    "subtitle": "ambience.subtitle.abura",
+    "sounds": [
+      {
+        "name": "ambience:abura_far0",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "field_far": {
+    "subtitle": "ambience.subtitle.field",
+    "sounds": [
+      {
+        "name": "ambience:field_far0",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "higurashi_far": {
+    "subtitle": "ambience.subtitle.higurashi",
+    "sounds": [
+      {
+        "name": "ambience:higurashi_far0",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "bush_far": {
+    "subtitle": "ambience.subtitle.bush",
+    "sounds": [
+      {
+        "name": "ambience:bush_far0",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "ash_far": {
+    "subtitle": "ambience.subtitle.ash",
+    "sounds": [
+      {
+        "name": "ambience:ash_far0",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "wind": {
+    "subtitle": "ambience.subtitle.wind",
+    "sounds": [
+      {
+        "name": "ambience:wind0",
+        "attenuation_distance": 16
       }
     ]
   }

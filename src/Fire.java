@@ -41,14 +41,16 @@ public final class Fire {
         }
         long time = world.getGameTime();
         var rng = ThreadLocalRandom.current();
-        double gust = Math.sin(time * .073) * .005;
+        Wind wind = world instanceof Wind.Receiver receiver && world.canSeeSky(new BlockPos(pos.getX(),pos.getY()+1,pos.getZ()))
+            ? receiver.ambience$wind() : Wind.CALM;
+        double gust = wind.dx(), cross = wind.dz();
         double sway = .008 * Math.sin(time * .31 + x * 11 + z * 7 + y * 3);
         if (camp) {
             // Only change sparks and sound. Block entity owns cooking and signal smoke.
             x += rng.nextDouble(-.21, .21);
             z += rng.nextDouble(-.21, .21);
         } else if (rng.nextInt(3) != 0) {
-            world.addParticle(ParticleTypes.SMOKE, x, y+.05, z, gust+sway, .018, sway*.6);
+            world.addParticle(ParticleTypes.SMOKE, x, y+.05, z, gust*.5+sway, .018, cross*.5+sway*.6);
         }
         if (levelId!=System.identityHashCode(world) || time<lastTick) {
             levelId=System.identityHashCode(world);
@@ -58,11 +60,11 @@ public final class Fire {
         boolean pop = camp && time>=nextSnap && rng.nextInt(4)==0;
         if (pop) nextSnap=time+rng.nextInt(230,540);
         world.addParticle(soul ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.FLAME,
-            x, y, z, gust+sway, pop ? .031 : .009, sway*.55);
+            x, y, z, gust*.12+sway, pop ? .031 : .009, cross*.12+sway*.55);
         if (pop) {
             for (int i=0; i<3; i++) {
                 world.addParticle(soul ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.SMALL_FLAME,
-                    x, y, z, rng.nextDouble(-.035,.035), rng.nextDouble(.035,.085), rng.nextDouble(-.035,.035));
+                    x, y, z, gust*.4+rng.nextDouble(-.035,.035), rng.nextDouble(.035,.085), cross*.4+rng.nextDouble(-.035,.035));
             }
         }
         if (pop || (!camp && time>=nextTick && rng.nextInt(7)==0)) {

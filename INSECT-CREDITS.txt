@@ -1,4 +1,4 @@
-Insect recordings • Principia: Ambience dev.4
+Insect recordings • Principia: Ambience dev.5
 
 Original recordings from Wikimedia Commons. Edits: mono excerpts, filtering, gain, seam crossfade, Ogg Vorbis encoding. Each adapted recording retains its listed license. No endorsement implied. Other mod files are separate.
 
@@ -31,3 +31,29 @@ field0.ogg | コオロギの仲間 | Gryllus pennsylvanicus
 Field cricket Gryllus pennsylvanicus.ogg — Thatcher
 https://commons.wikimedia.org/wiki/File:Field_cricket_Gryllus_pennsylvanicus.ogg
 CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+
+Additional voices
+
+bell_far0.ogg | Suzumushi 06z3310.ogg — Cory (ISAKA Yoji)
+https://commons.wikimedia.org/wiki/File:Suzumushi_06z3310.ogg
+CC BY 2.1 JP https://creativecommons.org/licenses/by/2.1/jp/
+
+abura_far0.ogg | Aburazemi 07z7315.ogg — Cory (ISAKA Yoji)
+https://commons.wikimedia.org/wiki/File:Aburazemi_07z7315.ogg
+CC BY 2.1 JP https://creativecommons.org/licenses/by/2.1/jp/
+
+field_far0.ogg | Field cricket Gryllus pennsylvanicus.ogg — Thatcher
+https://commons.wikimedia.org/wiki/File:Field_cricket_Gryllus_pennsylvanicus.ogg
+CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+
+higurashi_far0.ogg | Higurashi 20180728 1902.ogg — あおもりくま (aomorikuma)
+https://commons.wikimedia.org/wiki/File:Higurashi_20180728_1902.ogg
+CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+
+bush_far0.ogg | Tettigonia cantans - sound.ogg — Baudewijn Odé, Veldgids Sprinkhanen en Krekels (2014)
+https://commons.wikimedia.org/wiki/File:Tettigonia_cantans_-_sound.ogg
+CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+
+ash_far0.ogg | Cicada orni (Singing).ogg — Travus
+https://commons.wikimedia.org/wiki/File:Cicada_orni_(Singing).ogg
+CC BY-SA 2.5 https://creativecommons.org/licenses/by-sa/2.5/

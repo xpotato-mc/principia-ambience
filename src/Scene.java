@@ -1,6 +1,7 @@
 package net.xpotato.ambience;
 
-import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
@@ -19,14 +20,58 @@ public final class Scene {
     private final Layer water = new Layer("stream", SoundSource.BLOCKS, .23f, false);
     private final Layer rain = new Layer("rain", SoundSource.WEATHER, .21f, true);
     private final Layer air = new Layer("still", SoundSource.AMBIENT,.014f,true);
-    private final Layer[] insects = {
-        insect("abura",.032f),insect("higurashi",.046f),insect("bell",.040f),
-        insect("bush",.036f),insect("ash",.030f),insect("field",.041f)
+    public final Wind.Filter filter=new Wind.Filter();
+    public Wind flow=Wind.CALM;
+    private final Layer wind = new Layer("wind",SoundSource.WEATHER,.17f,false);
+    private final Layer[] layers = {fire,leaves,water,rain,air,wind};
+    private final Caller[] insects = {
+        new Caller("abura",.032f),new Caller("higurashi",.046f),new Caller("bell",.040f),
+        new Caller("bush",.036f),new Caller("ash",.030f),new Caller("field",.041f)
     };
-    private static Layer insect(String id,float gain) {
-        return new Layer(id,SoundSource.AMBIENT,Boolean.getBoolean("ambience.disable.insects") ? 0 : gain,true);
+    private static final class Caller {
+        final String species;
+        final Layer[] pair;
+        final int[] countdown={0,0};
+        final boolean[] singing={false,false};
+        boolean active;
+        double bearing;
+        Caller(String name,float gain) {
+            species=name;
+            if (Boolean.getBoolean("ambience.disable.insects") || Boolean.getBoolean("ambience.disable."+name)) gain=0;
+            pair=new Layer[]{new Layer(name,SoundSource.AMBIENT,gain*1.13f,false),
+                new Layer(name+"_far",SoundSource.AMBIENT,gain*.98f,false)};
+        }
+        void update(String selected,int cx,int cy,int cz) {
+            var random=ThreadLocalRandom.current();
+            boolean enabled=species.equals(selected);
+            if (enabled && !active) {
+                bearing=random.nextDouble(2*Math.PI);
+                countdown[0]=0; countdown[1]=random.nextInt(4,11);
+                singing[0]=singing[1]=false;
+            }
+            active=enabled;
+            for (int i=0;i<2;i++) {
+                Layer layer=pair[i];
+                if (active && --countdown[i]<=0) {
+                    singing[i]=!singing[i];
+                    if (singing[i]) {
+                        // Each call stays at a fixed point in world space.
+                        double angle=bearing+i*Math.PI+random.nextDouble(-.53,.53);
+                        double d=random.nextDouble(3.4+i*3,5.8+i*3);
+                        int height=switch(species){case "abura","higurashi","ash"->random.nextInt(2,5);default->0;};
+                        layer.position=new BlockPos(cx+(int)Math.round(d*Math.cos(angle)),cy+height,cz+(int)Math.round(d*Math.sin(angle)));
+                        countdown[i]=random.nextInt(10,25);
+                        if (TRACE) System.out.println("Ambience caller "+layer.name+" "+layer.position);
+                    } else countdown[i]=random.nextInt(6,16);
+                }
+                if (enabled && singing[i] && Math.hypot(layer.position.getX()-cx,layer.position.getZ()-cz)>12) {
+                    singing[i]=false; countdown[i]=3;
+                }
+                layer.distance=enabled && singing[i]?0:Integer.MAX_VALUE;
+                layer.update(false);
+            }
+        }
     }
-    private final Layer[] layers = {fire,leaves,water,rain,air};
     private String current="-", candidate="-";
     private int stable;
     private int delay;
@@ -37,6 +82,7 @@ public final class Scene {
     }
 
     public void sample(ClientLevel world,int cx,int cy,int cz) {
+        flow=filter.advance();
         if (delay-- > 0) return;
         delay = 9;
         for (Layer layer : layers) layer.distance = Integer.MAX_VALUE;
@@ -56,17 +102,31 @@ public final class Scene {
         if (wet) rain.offer(0,here,false);
         String biome=world.getBiome(here).unwrapKey().map(key -> key.location().toString()).orElse("");
         if (outside) air.offer(0,here,false);
+        double strength=flow.strength();
+        wind.multiplier=(float)Math.sqrt(strength);
+        leaves.multiplier=(float)(.80+strength*1.15);
+        if (outside && strength>0) {
+            wind.offer(0,new BlockPos(cx+flow.sourceX(),cy+1,cz+flow.sourceZ()),false);
+            if (TRACE) System.out.println("Ambience flow "+flow+" source "+wind.position);
+            var r=ThreadLocalRandom.current();
+            if (!Boolean.getBoolean("ambience.disable.drift") && strength>.09 && !wet) {
+                for (int i=0;i<1+(int)(strength*4);i++) {
+                    var dust=Minecraft.getInstance().particleEngine.createParticle(ParticleTypes.WHITE_ASH,
+                        cx+r.nextDouble(-4,4),cy+r.nextDouble(.5,3.3),cz+r.nextDouble(-4,4),0,0,0);
+                    if (dust!=null) {
+                        dust.setParticleSpeed(flow.dx(),-.005,flow.dz());
+                        dust.setColor(.72f,.68f,.49f);
+                    }
+                }
+            }
+        }
         String next=outside && !wet ? Habitat.select(biome,hour) : "-";
         if (!next.equals(candidate)) { candidate=next; stable=0; }
         if (++stable==3 && !current.equals(next)) {
             current=next;
             if (TRACE) System.out.println("Ambience biome "+biome+" -> "+current);
         }
-        for (Layer insect : insects) {
-            insect.distance=Integer.MAX_VALUE;
-            if (insect.name.equals(current)) insect.offer(0,here,false);
-            insect.update(false);
-        }
+        for (Caller insect : insects) insect.update(current,cx,cy,cz);
 
         // One bounded search per half-second. Never request chunk loading.
         for (int dx=-6; dx<=6; dx++) for (int dz=-6; dz<=6; dz++) {
@@ -98,6 +158,7 @@ public final class Scene {
         BlockPos position;
         boolean blue;
         int missing;
+        float multiplier=1;
         Layer(String id,SoundSource bus,float gain,boolean centered) {
             this.name=id; this.bus=bus; this.centered=centered;
             this.level=Boolean.getBoolean("ambience.disable."+id) ? 0 : gain;
@@ -111,7 +172,7 @@ public final class Scene {
             return voice!=null && voice.goal>0 && !voice.isStopped() && Minecraft.getInstance().getSoundManager().isActive(voice);
         }
         void update(boolean wet) {
-            float gain=distance==Integer.MAX_VALUE ? 0 : level;
+            float gain=distance==Integer.MAX_VALUE ? 0 : level*multiplier;
             if (wet && bus!=SoundSource.WEATHER) gain*=.73f;
             if (gain>0) missing=0;
             if (gain==0) {

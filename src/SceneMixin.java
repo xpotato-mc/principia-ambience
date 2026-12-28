@@ -4,6 +4,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.xpotato.ambience.Scene;
+import net.xpotato.ambience.Wind;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -11,7 +12,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientLevel.class)
-abstract class SceneMixin {
+abstract class SceneMixin implements Wind.Receiver {
+    @Override public void ambience$receive(float east,float south) { ambience$scene.filter.receive(east,south); }
+    @Override public Wind ambience$wind() { return ambience$scene.flow; }
     @Unique private final Scene ambience$scene = new Scene();
 
     @Inject(method="animateTick", at=@At("HEAD"))

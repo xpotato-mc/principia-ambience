@@ -1,6 +1,22 @@
-# Principia: Ambience 0.1.0-dev.4
+# Principia: Ambience 0.1.0-dev.5
 
-Minecraft Java 1.21.1 / Java 21。クライアントの mods に対応する JAR を一つだけ置き、前版を外す。Fabric は Fabric API か fabric-resource-loader-v0 が必要。NeoForge は 21.1.268 でビルドした。サーバーへの導入、Vesper、Principia Core、Strata は不要。
+Minecraft Java 1.21.1 / Java 21。クライアントの mods に対応する JAR を一つだけ置き、前版を外す。Fabric は Fabric API か fabric-resource-loader-v0 が必要。NeoForge は 21.1.268 でビルドした。通常の環境音は単体で動作する。Weather 連携の導入条件は下記参照。
+
+## 風向の読み方と導入
+
+- NeoForge のシングルプレイでは Ambience、Principia Weather、Weather が必要とする Core とその依存先を同じ環境に入れる。
+- NeoForge のマルチプレイではサーバー側に Weather とその依存先、Ambience を導入する。風を受信するクライアントにも Ambience が必要。接続時に対応を確認できたプレイヤーにだけ送る。
+- 現行の Weather は NeoForge 専用。Fabric 版では虫の鳴き分けと通常の環境音を利用できる。Weather の風を受け取れない場合、独自の地域風は生成しない。
+
+Weather の計器は風が来る方角を表示する。北風なら北から風音が聞こえ、火の粉・煙や空中の粒は南へ流れる。風が強いほど葉擦れも大きくなる。屋外・屋内は簡易判定で、風上の壁や谷に沿う局地風、風で木全体がしなる表現は対象外。
+
+サーバーの PlayerTickEvent.Post で10 tick ごとにプレイヤーの位置を WeatherMod.sample に渡す。気圧場の勾配から求めた風を Weather が返す。東向き・南向きの速度を m/s 単位の float 2個で送る。本文8バイトで、シードと気圧場全体の送信は不要。0.1 m/s 未満を無風とし、受信が60 tick を超えて止まったら滑らかに減衰する。風向は水平ベクトルのまま補間する。
+
+## 虫の位置
+
+6種それぞれに近くと遠くの2音源を割り当てた。1回の鳴き声は5～12秒、休止は3～7.5秒。2本目は約2～5秒遅れて始まる。音源の位置は鳴いている間固定し、移動で離れたら次の音源に切り替える。草むらの虫は足元の高さ、セミは2～4ブロック高い位置に置く。実際の樹木や個体を追跡する機能はない。
+
+ヒグラシ、スズムシ、Tettigonia cantans、Cicada orni は別録音を追加した。アブラゼミと Gryllus pennsylvanicus は1本の別区間を利用した。実際に別個体の声かどうかは確認できない。
 
 ## 生息地と時間
 
@@ -26,13 +42,14 @@ Strata は受信した strata 名前空間のバイオームIDとの完全一致
 - `-Dambience.disable.strata=true` で Strata の割り当てを無効にする。
 - `-Dambience.disable.insects=true` で全種を、`-Dambience.disable.bell=true` でスズムシのみを止める。
 - `-Dambience.disable.still=true` で屋外の背景音を止める。同様に leaves、stream、rain も指定できる。
-- `-Dambience.disableFire=true` で火の演出をバニラに戻す。
+- `-Dambience.disableFire=true` で火の粒子と音の置換を止める。Weather の焚き火煙への作用は独立。
+- `-Dambience.disable.wind=true` で風音のみ、`-Dambience.disable.drift=true` で浮遊粒子のみを止める。
 - `-Dambience.trace=true` で切り替えと再生のログを出す。
 
 ## ビルド
 
-Python 3.10 以上と JDK 21 を使用。LIBS に Minecraft 1.21.1 依存 JAR と Sponge Mixin 0.8.7 のクラスパスを設定し、FABRIC_JAR に Fabric Loader 0.16.14 の client-intermediary.jar、NEOFORGE_JAR に ModDevGradle の neoforge-21.1.268-merged.jar を指定する。python build.py で両版を作成し、python check.py で検証する。中間名変換表は1.21.1の本ソース専用。
+Python 3.10 以上と JDK 21 を使用。LIBS に Minecraft 1.21.1 依存 JAR と Sponge Mixin 0.8.7 のクラスパスを設定し、NeoForge 用には FML loader 4.0.45、bus 8.0.5 と mergetool 2.0.0 api を追加する。FABRIC_JAR に Fabric Loader 0.16.14 の client-intermediary.jar、NEOFORGE_JAR に ModDevGradle の neoforge-21.1.268-merged.jar を指定する。python build.py で両版を作成し、python check.py で検証する。中間名変換表は1.21.1の本ソース専用。
 
-加工済み音源は同梱。再加工時のみ NumPy、SciPy、FFmpeg と libvorbis が必要。prepare_field_audio.py は出典一覧と同名の元録音を空白をアンダースコアに置き換えて wildlife/ に配置してから実行する。sounds.py は雨と流水用。焚き火は dev.3 の素材を維持した。
+加工済み音源は同梱。再加工時のみ NumPy、SciPy、FFmpeg と libvorbis が必要。prepare_field_audio.py は出典一覧と同名の元録音を空白をアンダースコアに置き換えて wildlife/ に配置してから実行する。次に prepare_pairs.py で追加録音と風音を作成する。sounds.py は雨と流水用。焚き火は dev.3 の素材を維持した。
 
 **qa は使い捨ての試験ワールド専用。** 時刻・天候・バイオーム・ゲームルールを書き換える。通常のワールドには絶対に入れない。
