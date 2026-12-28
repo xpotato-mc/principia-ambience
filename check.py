@@ -1,7 +1,7 @@
 """Validate both Gradle-independent development artifacts and their audio."""
 import json,pathlib,subprocess,zipfile
 for loader in ('fabric','neoforge'):
-    jar=pathlib.Path('principia-ambience-'+loader+'-1.21.1-0.1.0-dev.6.jar')
+    jar=pathlib.Path('principia-ambience-'+loader+'-1.21.1-0.1.0-dev.7.jar')
     with zipfile.ZipFile(jar) as z:
         assert z.testzip() is None
         assert all('principia-core' not in path and 'qa/' not in path for path in z.namelist())

@@ -26,6 +26,19 @@ final class Habitat {
         }
     }
 
+    static String seasonal(String id,int day,boolean snow) {
+        if (snow) return "-";
+        if (day<1 || day>96) return id;
+        boolean allowed=switch(id) {
+            case "abura","higurashi","ash" -> day>=25 && day<=48;
+            case "bell" -> day>=41 && day<=72;
+            case "field" -> day>=25 && day<=72;
+            case "bush" -> day>=17 && day<=56;
+            default -> false;
+        };
+        return allowed?id:"-";
+    }
+
     static String select(String biome,long hour) {
         String[] row=RULES.get(biome);
         if (row==null) return "-";

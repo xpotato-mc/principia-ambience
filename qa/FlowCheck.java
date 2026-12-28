@@ -23,6 +23,28 @@ public final class FlowCheck {
                   v.east()*v.dx()+v.south()*v.dz()<=0)) throw new AssertionError();
             }
         }
+        int checks=0;
+        for(int n=0;n<192;n++){
+            var cal=dev.xpotato.mc.weather.WorldCalendar.at(0,0,n);
+            WeatherLink.Date.CODEC.encode(buffer,new WeatherLink.Date(cal.dayOfYear()));
+            if(buffer.readableBytes()!=1) throw new AssertionError();
+            int day=WeatherLink.Date.CODEC.decode(buffer).day();
+            buffer.clear();
+            if(day!=n%96+1) throw new AssertionError();
+            for(String id:new String[]{"abura","higurashi","ash","bush","field","bell"}){
+                boolean expected=switch(id){
+                    case "bell" -> day>=41 && day<=72;
+                    case "bush" -> day>=17 && day<=56;
+                    case "field" -> day>=25 && day<=72;
+                    default -> cal.season().name().equals("SUMMER");
+                };
+                if(!Habitat.seasonal(id,day,false).equals(expected?id:"-")
+                   || !Habitat.seasonal(id,day,true).equals("-")
+                   || !Habitat.seasonal(id,0,false).equals(id)) throw new AssertionError();
+                checks++;
+            }
+        }
+        System.out.println("PASS: "+checks+" species/day combinations, snow and fallback");
         buffer.release();
         filter.receive(Float.NaN,2);
         for(int i=0;i<150;i++) filter.advance();

@@ -41,7 +41,7 @@ public final class Scene {
             pair=new Layer[]{new Layer(name,SoundSource.AMBIENT,gain*1.13f,false),
                 new Layer(name+"_far",SoundSource.AMBIENT,gain*.98f,false)};
         }
-        void update(String selected,int cx,int cy,int cz) {
+        void update(ClientLevel world,String selected,int cx,int cy,int cz) {
             var random=ThreadLocalRandom.current();
             boolean enabled=species.equals(selected);
             if (enabled && !active) {
@@ -64,7 +64,9 @@ public final class Scene {
                         if (TRACE) System.out.println("Ambience caller "+layer.name+" "+layer.position);
                     } else countdown[i]=random.nextInt(6,16);
                 }
-                if (enabled && singing[i] && Math.hypot(layer.position.getX()-cx,layer.position.getZ()-cz)>12) {
+                if (enabled && singing[i] && (Math.hypot(layer.position.getX()-cx,layer.position.getZ()-cz)>12
+                    || !world.hasChunkAt(layer.position.getX(),layer.position.getZ())
+                    || cold(world,new BlockPos(layer.position.getX(),cy,layer.position.getZ())))) {
                     singing[i]=false; countdown[i]=3;
                 }
                 layer.distance=enabled && singing[i]?0:Integer.MAX_VALUE;
@@ -81,7 +83,22 @@ public final class Scene {
         return event == SoundEvents.WEATHER_RAIN && rain.active();
     }
 
+    private int calendarDay, remaining;
+    public void date(int day) {
+        calendarDay=day;
+        remaining=100;
+    }
+    private static boolean snow(Block b) {
+        return b==Blocks.SNOW || b==Blocks.SNOW_BLOCK || b==Blocks.POWDER_SNOW;
+    }
+    private static boolean cold(ClientLevel world,BlockPos pos) {
+        return world.getBiome(pos).value().coldEnoughToSnow(pos)
+            || snow(world.getBlockState(pos).getBlock())
+            || snow(world.getBlockState(new BlockPos(pos.getX(),pos.getY()-1,pos.getZ())).getBlock());
+    }
+
     public void sample(ClientLevel world,int cx,int cy,int cz) {
+        if (remaining>0 && --remaining==0) calendarDay=0;
         flow=filter.advance();
         if (delay-- > 0) return;
         delay = 9;
@@ -120,13 +137,13 @@ public final class Scene {
                 }
             }
         }
-        String next=outside && !wet ? Habitat.select(biome,hour) : "-";
+        String next=outside && !wet ? Habitat.seasonal(Habitat.select(biome,hour),calendarDay,cold(world,here)) : "-";
         if (!next.equals(candidate)) { candidate=next; stable=0; }
-        if (++stable==3 && !current.equals(next)) {
+        if ((++stable==3 || next.equals("-")) && !current.equals(next)) {
             current=next;
             if (TRACE) System.out.println("Ambience biome "+biome+" -> "+current);
         }
-        for (Caller insect : insects) insect.update(current,cx,cy,cz);
+        for (Caller insect : insects) insect.update(world,current,cx,cy,cz);
 
         // One bounded search per half-second. Never request chunk loading.
         for (int dx=-6; dx<=6; dx++) for (int dz=-6; dz<=6; dz++) {

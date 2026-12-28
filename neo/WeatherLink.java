@@ -31,7 +31,17 @@ public final class WeatherLink {
             buf->new Flow(buf.readFloat(),buf.readFloat()));
         @Override public Type<Flow> type(){return ID;}
     }
+    record Date(int day) implements CustomPacketPayload {
+        static final Type<Date> ID=new Type<>(ResourceLocation.fromNamespaceAndPath("principia_ambience","calendar"));
+        static final StreamCodec<RegistryFriendlyByteBuf,Date> CODEC=StreamCodec.of(
+            (buf,v)->buf.writeByte(v.day),buf->new Date(buf.readUnsignedByte()));
+        @Override public Type<Date> type(){return ID;}
+    }
     private static void register(RegisterPayloadHandlersEvent event) {
+        event.registrar("1").optional().playToClient(Date.ID,Date.CODEC,(msg,ctx)->{
+            if(ctx.player().level() instanceof Wind.Receiver receiver && msg.day>=1 && msg.day<=96)
+                receiver.ambience$date(msg.day);
+        });
         event.registrar("1").optional().playToClient(Flow.ID,Flow.CODEC,(msg,ctx)->{
             if(ctx.player().level() instanceof Wind.Receiver receiver)
                 receiver.ambience$receive(msg.east,msg.south);
@@ -52,11 +62,28 @@ public final class WeatherLink {
             }
         }
     }
+    private static boolean calendarAvailable=true;
+    private static Method calendar,dayOfYear;
+    private static void sendDate(ServerPlayer player) {
+        if (!calendarAvailable || player.tickCount%20!=0 || !NetworkRegistry.hasChannel(player.connection,Date.ID.id())) return;
+        try {
+            if (calendar==null) {
+                dayOfYear=Class.forName("dev.xpotato.mc.weather.WorldCalendar").getMethod("dayOfYear");
+                calendar=Class.forName("dev.xpotato.mc.weather.WeatherMod").getMethod("calendar",ServerLevel.class);
+            }
+            Optional<?> result=(Optional<?>)calendar.invoke(null,player.serverLevel());
+            if(result.isPresent()) PacketDistributor.sendToPlayer(player,new Date((int)dayOfYear.invoke(result.get())));
+        } catch (ReflectiveOperationException | LinkageError failure) {
+            calendarAvailable=false;
+            System.err.println("Ambience calendar unavailable: "+failure);
+        }
+    }
     private static Access access;
     private static boolean checked;
     private static void after(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount%10!=0) return;
         if (!checked) {access=Access.locate();checked=true;}
+        if (access!=null) sendDate(player);
         if (access==null || !NetworkRegistry.hasChannel(player.connection,Flow.ID.id())) return;
         try {
             Optional<?> result=(Optional<?>)access.sample.invoke(null,player.serverLevel(),player.blockPosition());

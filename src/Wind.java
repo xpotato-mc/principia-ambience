@@ -14,6 +14,7 @@ public record Wind(double east,double south) {
         void ambience$receive(float east,float south);
         Wind ambience$wind();
         boolean ambience$connected();
+        void ambience$date(int day);
     }
     public static final class Filter {
         private Wind target=CALM, actual=CALM;
