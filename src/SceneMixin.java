@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientLevel.class)
 abstract class SceneMixin implements Wind.Receiver {
+    @Override public boolean ambience$connected() { return ambience$scene.filter.connected(); }
     @Override public void ambience$receive(float east,float south) { ambience$scene.filter.receive(east,south); }
     @Override public Wind ambience$wind() { return ambience$scene.flow; }
     @Unique private final Scene ambience$scene = new Scene();

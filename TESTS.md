@@ -1,18 +1,24 @@
-# dev.5 試験記録
+# dev.6 試験記録
 
-## 実施済み
+- 両ローダーの JAR のビルドと check.py、Weather 連携先メソッドの有無、FlowCheck 1000件を再検証。DriftCheck で同一フレームの重複、3600秒折り返し、風向反転、無風と切断の違いを確認。
+- Minecraft 1.21.1、Fabric Loader 0.16.14、Sodium 0.6.13、Iris 1.8.8、Mesa llvmpipe で同梱シェーダーを読み込んだ。試験用 TestWind で WeatherGrid と固定値を入力。下表は Iris の描画時に取得した値。生ログの抜粋は iris-wind.log に収録。実際のピクセル比較は未実施。
+- Iris なしの Ambience で虫の声と背景音の開始を確認。Ambience なしのシェーダーもワールドを読み込み、シェーダーのコンパイルエラーは発生しなかった。
+
+|フレーム時刻 [s]|東向き速度 [m/s]|連携の重み|東向き積算距離 [m]|
+|---|---|---|---|
+|14.01|0|1|27.95|
+|39.06|6|1|67.14|
+|49.19|−6|1|34.70|
+|53.03|−0.96|0|16.48|
+|55.13|約0|0|21.26|
+
+## dev.5 で実施した試験
 
 - Java 21、Minecraft 1.21.1。Fabric、NeoForge でビルドし全24本の OGG と日英字幕、ライセンス、74バイオームの設定を check.py で確認。
 - Fabric では配布用 JAR を読み込み、平原、森、サバンナなどの昼夜を切り替えた。6種すべてについて異なる座標で近距離と遠距離の再生を確認。Weather 未接続時に風音は開始しなかった。
 - Weather e88da6e と Core の Atmosphere をコンパイルし、WeatherLink が連携先の3メソッドを取得できること、依存先がない場合は取得を見送ることを確認。
 - FlowCheck で WeatherGrid の出力1000件を NeoForge の StreamCodec と RegistryFriendlyByteBuf で往復した。各8バイト、値の一致、風の進行方向と音源の向き、異常値の拒否、通信途絶後の無風への復帰を確認。
 - クライアントの動作試験には Fabric の試験用 Mixin（qa/TestWind.java）から WeatherGrid の出力を注入した。続いて東へ6 m/s、西へ6 m/s の試験値を各9秒与えた。音源はプレイヤーの西4ブロック、東4ブロックの順に移動し、更新停止でフェードした。葉のある昼の森、焚き火と葉のある夜の森で実施。試験用の入力コードは配布 JAR に入っていない。
-
-## 試聴用の録音
-
-- Insects は54秒。約9秒ずつ、Tettigonia cantans、アブラゼミ、ヒグラシ、スズムシ、Cicada orni、Gryllus pennsylvanicus。+28 dB。
-- Wind は36秒。開始時は WeatherGrid の弱風、約9秒で西風、約18秒で東風。約27秒で送信を停止し、その後風が弱くなる。+19 dB。
-- 両方とも OpenAL のステレオ出力を切り出し両端をフェード。試聴用ミックスは CC BY-SA 4.0。各録音の出典は INSECT-CREDITS.txt と MP3 のコメントに記載。
 
 ## 未確認の範囲
 

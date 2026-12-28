@@ -1,0 +1,51 @@
+package net.xpotato.ambience;
+
+import java.lang.ref.WeakReference;
+import net.minecraft.client.Minecraft;
+import net.irisshaders.iris.gl.uniform.UniformHolder;
+import net.irisshaders.iris.gl.uniform.UniformUpdateFrequency;
+import net.irisshaders.iris.uniforms.SystemTimeUniforms;
+import org.joml.Vector3f;
+
+/** Loaded only via the optional Iris hook. All passes see the same frame snapshot. */
+public final class IrisWind {
+    private static final boolean TRACE=Boolean.getBoolean("ambience.trace");
+    private static WeakReference<Object> previous=new WeakReference<>(null);
+    private static Drift drift=new Drift();
+    private static int lastReport=-1;
+    private static boolean seen;
+    private static final Vector3f FLOW=new Vector3f(), OFFSET=new Vector3f();
+    private static float frame=Float.NaN;
+
+    public static void bind(Object holder) {
+        UniformHolder uniforms=(UniformHolder)holder;
+        uniforms.uniform3f(UniformUpdateFrequency.PER_FRAME,"vesperAmbienceWind",()->snapshot(true));
+        uniforms.uniform3f(UniformUpdateFrequency.PER_FRAME,"vesperAmbienceOffset",()->snapshot(false));
+        if(TRACE) System.out.println("Ambience Iris: uniforms registered");
+    }
+
+    private static Vector3f snapshot(boolean velocity) {
+        Object scene=Minecraft.getInstance().level;
+        float now=SystemTimeUniforms.TIMER.getFrameTimeCounter();
+        if (scene!=previous.get()) {
+            previous=new WeakReference<>(scene);
+            drift=new Drift(); seen=false; frame=Float.NaN;
+        }
+        if (frame!=now) {
+            frame=now;
+            Wind.Receiver input=scene instanceof Wind.Receiver r ? r : null;
+            boolean active=input!=null && input.ambience$connected();
+            seen|=active;
+            if (seen) {
+                drift.advance(now,input==null?Wind.CALM:input.ambience$wind(),active);
+                FLOW.set((float)drift.east,(float)drift.south,(float)drift.weight);
+                OFFSET.set((float)drift.offsetX,(float)drift.offsetZ,1f);
+            } else { FLOW.zero(); OFFSET.zero(); }
+            if(TRACE && lastReport!=(int)now) {
+                lastReport=(int)now;
+                System.out.println("Ambience Iris frame "+now+" east="+FLOW.get(0)+" south="+FLOW.get(1)+" blend="+FLOW.get(2)+" dx="+OFFSET.get(0)+" dz="+OFFSET.get(1));
+            }
+        }
+        return velocity ? FLOW : OFFSET;
+    }
+}

@@ -13,10 +13,12 @@ public record Wind(double east,double south) {
     public interface Receiver {
         void ambience$receive(float east,float south);
         Wind ambience$wind();
+        boolean ambience$connected();
     }
     public static final class Filter {
         private Wind target=CALM, actual=CALM;
         private int age=61;
+        public boolean connected(){return age<=60;}
         public void receive(float east,float south) {
             if (!Float.isFinite(east)||!Float.isFinite(south)||Math.hypot(east,south)>120) return;
             age=0;

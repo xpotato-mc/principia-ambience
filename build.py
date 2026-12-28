@@ -1,7 +1,7 @@
 """Run with Python 3.10+, Java 21. See README for inputs."""
 import json,os,subprocess,sys,zipfile,re,shutil
 from pathlib import Path
-version='0.1.0-dev.5'
+version='0.1.0-dev.6'
 # 1.21.1 Mojang -> Fabric intermediary, limited to symbols referenced by this module.
 names=dict(zip('BlockPos RandomSource Level TorchBlock WallTorchBlock CampfireBlock BlockState ParticleTypes ResourceLocation SoundEvent SoundSource Blocks'.split(),['class_'+x for x in '2338 5819 1937 2527 2555 3922 2680 2398 2960 3414 3419 2246'.split()]))
 for prefix,keys,ids in [('field','WALL_TORCH SOUL_WALL_TORCH CAMPFIRE SOUL_CAMPFIRE TORCH SOUL_TORCH LIT FACING SMOKE SOUL_FIRE_FLAME FLAME SMALL_FLAME BLOCKS','10099 22093 17350 23860 10336 22092 17352 11731 11251 22246 11240 27783 15245'),('method','animateTick getBlock getValue getX getY getZ getStepX getStepZ getGameTime addParticle playLocalSound createVariableRangeEvent fromNamespaceAndPath','9496 26204 11654 10263 10264 10260 10148 10165 8510 8406 8486 47908 60655')]:
@@ -14,6 +14,7 @@ for prefix,keys,ids in [
 names.update(WHITE_ASH='field_23956',particleEngine='field_1713',createParticle='method_3056',setParticleSpeed='method_34753',setColor='method_3084',makeParticles='method_17455',addAlwaysVisibleParticle='method_17452')
 names.update(unwrapKey='method_40230', location='method_29177', hasSkyLight='comp_642')
 def convert(s):
+    s=s.replace('Minecraft.getInstance().level','Minecraft.getInstance().field_1687')
     s=s.replace('Lnet/minecraft/world/level/Level;', 'Lnet/minecraft/class_1937;').replace('Lnet/minecraft/core/particles/ParticleOptions;', 'Lnet/minecraft/class_2394;')
     if 'class SceneMixin' in s:
         s=s.replace('animateTick','method_2941').replace('net/minecraft/sounds/SoundEvent;', 'net/minecraft/class_3414;').replace('net/minecraft/sounds/SoundSource;', 'net/minecraft/class_3419;')
@@ -39,7 +40,7 @@ for loader in sys.argv[1:] or ['fabric','neoforge']:
     if loader=='neoforge': shutil.copy('neo/WeatherLink.java',src)
     cp=os.environ[loader.upper()+'_JAR']+os.pathsep+os.environ['LIBS']
     subprocess.run(['java','-m','jdk.compiler/com.sun.tools.javac.Main','-proc:none','-source','21','-target','21','-sourcepath',str(src),'-classpath',cp,'-d',str(dest),*map(str,src.glob('*.java'))],check=True)
-    (dest/'ambience.mixins.json').write_text(json.dumps({'required':True,'minVersion':'0.8','package':'net.xpotato.ambience.mixin','compatibilityLevel':'JAVA_21','client':['FireMixin','SceneMixin','SmokeMixin'],'injectors':{'defaultRequire':1}}))
+    (dest/'ambience.mixins.json').write_text(json.dumps({'required':True,'minVersion':'0.8','package':'net.xpotato.ambience.mixin','compatibilityLevel':'JAVA_21','client':['FireMixin','SceneMixin','SmokeMixin','IrisMixin'],'injectors':{'defaultRequire':1}}))
     if loader=='fabric':
         (dest/'fabric.mod.json').write_text(json.dumps(dict(schemaVersion=1,id='principia_ambience',version=version,name='Principia: Ambience',environment='client',mixins=['ambience.mixins.json'],depends=dict({'fabric-resource-loader-v0':'*'},minecraft='1.21.1',fabricloader='>=0.16.0',java='>=21'))))
     else:

@@ -1,10 +1,20 @@
-# Principia: Ambience 0.1.0-dev.5
+# Principia: Ambience 0.1.0-dev.6
 
 Minecraft Java 1.21.1 / Java 21。クライアントの mods に対応する JAR を一つだけ置き、前版を外す。Fabric は Fabric API か fabric-resource-loader-v0 が必要。NeoForge は 21.1.268 でビルドした。通常の環境音は単体で動作する。Weather 連携の導入条件は下記参照。
 
+## Vesper との連携
+
+1. 通常の環境音のみなら Ambience を導入する。Strata、Weather、Core、Vesper は任意。
+2. 気象に連動させる場合は NeoForge 版で下記の Weather 構成を揃える。Weather が必要とする Core に Material Lib のコードが含まれるため、Material Lib の単体 JAR は不要。
+3. 描画にも反映する場合はクライアントに対応する Iris と Sodium を入れる。同梱の shaderpacks/Vesper-Ambience-dev6.zip は展開せず shaderpacks に置き、Iris で選択する。Vesper 0.3.0 をもとにした試験版で、通常版 0.3.0 には風を受ける処理がない。シェーダーのソースとライセンスはその ZIP 内にある。
+
+Weather から届くプレイヤー位置の水平風を、草木とその影、水面と水たまり、雲と雲影、雨雪の傾きに反映する。上空と地表の風の違いは未実装。描画設定で無効な効果を強制的に有効にはしない。雲と波の移動量は毎フレーム積算し、風が反転しても位置を保つ。連携中の無風では雲の移動が止まる。受信前は Vesper 本来の動きで、通信途絶時には雲の現在位置を保って通常速度に戻る。
+
+Iris の内部 API を使うため、試験した 1.8.8 以外の互換性は未確認。起動引数 `-Dambience.disable.vesper=true` で風の描画連携のみを停止できる。
+
 ## 風向の読み方と導入
 
-- NeoForge のシングルプレイでは Ambience、Principia Weather、Weather が必要とする Core とその依存先を同じ環境に入れる。
+- NeoForge のシングルプレイでは Ambience、Principia Weather、Principia Coreを同じ環境に入れる。
 - NeoForge のマルチプレイではサーバー側に Weather とその依存先、Ambience を導入する。風を受信するクライアントにも Ambience が必要。接続時に対応を確認できたプレイヤーにだけ送る。
 - 現行の Weather は NeoForge 専用。Fabric 版では虫の鳴き分けと通常の環境音を利用できる。Weather の風を受け取れない場合、独自の地域風は生成しない。
 
@@ -48,7 +58,7 @@ Strata は受信した strata 名前空間のバイオームIDとの完全一致
 
 ## ビルド
 
-Python 3.10 以上と JDK 21 を使用。LIBS に Minecraft 1.21.1 依存 JAR と Sponge Mixin 0.8.7 のクラスパスを設定し、NeoForge 用には FML loader 4.0.45、bus 8.0.5 と mergetool 2.0.0 api を追加する。FABRIC_JAR に Fabric Loader 0.16.14 の client-intermediary.jar、NEOFORGE_JAR に ModDevGradle の neoforge-21.1.268-merged.jar を指定する。python build.py で両版を作成し、python check.py で検証する。中間名変換表は1.21.1の本ソース専用。
+Python 3.10 以上と JDK 21 を使用。LIBS に Minecraft 1.21.1 依存 JAR、Iris 1.8.8 と Sponge Mixin 0.8.7 のクラスパスを設定し、NeoForge 用には FML loader 4.0.45、bus 8.0.5 と mergetool 2.0.0 api を追加する。FABRIC_JAR に Fabric Loader 0.16.14 の client-intermediary.jar、NEOFORGE_JAR に ModDevGradle の neoforge-21.1.268-merged.jar を指定する。python build.py で両版を作成し、python check.py で検証する。中間名変換表は1.21.1の本ソース専用。
 
 加工済み音源は同梱。再加工時のみ NumPy、SciPy、FFmpeg と libvorbis が必要。prepare_field_audio.py は出典一覧と同名の元録音を空白をアンダースコアに置き換えて wildlife/ に配置してから実行する。次に prepare_pairs.py で追加録音と風音を作成する。sounds.py は雨と流水用。焚き火は dev.3 の素材を維持した。
 
