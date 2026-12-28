@@ -241,5 +241,142 @@
         "attenuation_distance": 16
       }
     ]
+  },
+  "plover": {
+    "subtitle": "ambience.subtitle.plover",
+    "sounds": [
+      {
+        "name": "ambience:plover0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:plover1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:plover2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "willowtit": {
+    "subtitle": "ambience.subtitle.willowtit",
+    "sounds": [
+      {
+        "name": "ambience:willowtit0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:willowtit1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "woodpigeon": {
+    "subtitle": "ambience.subtitle.woodpigeon",
+    "sounds": [
+      {
+        "name": "ambience:woodpigeon0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:woodpigeon1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "cuckoo": {
+    "subtitle": "ambience.subtitle.cuckoo",
+    "sounds": [
+      {
+        "name": "ambience:cuckoo0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:cuckoo1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:cuckoo2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "bluetit": {
+    "subtitle": "ambience.subtitle.bluetit",
+    "sounds": [
+      {
+        "name": "ambience:bluetit0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:bluetit1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:bluetit2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "greattit": {
+    "subtitle": "ambience.subtitle.greattit",
+    "sounds": [
+      {
+        "name": "ambience:greattit0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:greattit1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "warbler": {
+    "subtitle": "ambience.subtitle.warbler",
+    "sounds": [
+      {
+        "name": "ambience:warbler0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:warbler1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:warbler2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "toad": {
+    "subtitle": "ambience.subtitle.toad",
+    "sounds": [
+      {
+        "name": "ambience:toad0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:toad1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:toad2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "owl": {
+    "subtitle": "ambience.subtitle.owl",
+    "sounds": [
+      {
+        "name": "ambience:owl0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:owl1",
+        "attenuation_distance": 16
+      }
+    ]
   }
 }

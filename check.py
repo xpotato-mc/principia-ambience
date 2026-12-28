@@ -1,7 +1,7 @@
 """Validate both Gradle-independent development artifacts and their audio."""
 import json,pathlib,subprocess,zipfile
 for loader in ('fabric','neoforge'):
-    jar=pathlib.Path('principia-ambience-'+loader+'-1.21.1-0.1.0-dev.8.jar')
+    jar=pathlib.Path('principia-ambience-'+loader+'-1.21.1-0.1.0-dev.9.jar')
     with zipfile.ZipFile(jar) as z:
         assert z.testzip() is None
         assert all('principia-core' not in path and 'qa/' not in path for path in z.namelist())
@@ -10,7 +10,7 @@ for loader in ('fabric','neoforge'):
             assert meta['package'].replace('.','/')+'/'+mixin+'.class' in z.namelist()
         base='assets/ambience/'
         events=json.loads(z.read(base+'sounds.json'))
-        assert set(events)==set('embers leaves stream rain still abura higurashi bell bush ash field wick snap wind abura_far higurashi_far bell_far field_far ash_far bush_far blackbird dove treefrog'.split())
+        assert set(events)==set('embers leaves stream rain still abura higurashi bell bush ash field wick snap wind abura_far higurashi_far bell_far field_far ash_far bush_far blackbird dove treefrog plover willowtit woodpigeon cuckoo bluetit greattit warbler toad owl'.split())
         for loc in ('ja_jp','en_us'):
             assert set(json.loads(z.read(base+'lang/'+loc+'.json')))=={v['subtitle'] for v in events.values()}
         count=0
@@ -19,7 +19,7 @@ for loader in ('fabric','neoforge'):
                 data=z.read(base+'sounds/'+sound['name'].split(':')[1]+'.ogg')
                 subprocess.run(['ffmpeg','-v','error','-xerror','-i','-','-f','null','-'],input=data,check=True)
                 count+=1
-        assert count==32
+        assert count==55
         print(jar.name,'OK')
         assert z.read('INSECT-CREDITS.txt')==pathlib.Path('INSECT-CREDITS.txt').read_bytes()
         for ns,n in [('minecraft',64),('strata',10)]:

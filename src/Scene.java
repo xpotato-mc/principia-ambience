@@ -89,12 +89,11 @@ public final class Scene {
         if(!Float.isFinite(c) || !(h>=0 && h<=1)) return;
         temp=c; humidity=h; climateAge=100;
     }
+    private String lastAnimal="-";
     private int pause=ThreadLocalRandom.current().nextInt(24,51);
     private void animal(ClientLevel world,BlockPos here,BlockPos bank,String id) {
-        if (pause>0) {pause--; return;}
         if (id.equals("-")) return;
-        boolean frog=id.equals("treefrog");
-        if (Boolean.getBoolean("ambience.disable."+id) || Boolean.getBoolean("ambience.disable."+(frog?"frogs":"birds"))) return;
+        boolean frog=Ecology.frog(id);
         var random=ThreadLocalRandom.current();
         double angle=random.nextDouble(2*Math.PI);
         int ax=frog?bank.getX():here.getX()+(int)Math.round(7*Math.cos(angle));
@@ -102,8 +101,9 @@ public final class Scene {
         if(!world.hasChunkAt(ax,az) || cold(world,new BlockPos(ax,here.getY(),az))) return;
         double ay=frog?bank.getY()+1:here.getY()+random.nextInt(3,6);
         var call=SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath("ambience",id));
-        world.playLocalSound(ax+.5,ay,az+.5,call,SoundSource.AMBIENT,frog?.017f:.030f,1f,false);
-        pause=random.nextInt(80,181);
+        world.playLocalSound(ax+.5,ay,az+.5,call,SoundSource.AMBIENT,Ecology.gain(id),1f,false);
+        lastAnimal=id;
+        pause=id.equals("owl")?random.nextInt(150,301):random.nextInt(80,181);
         if(TRACE) System.out.println("Ambience wildlife "+id+" cooldown="+pause);
     }
     private int calendarDay, remaining;
@@ -199,8 +199,11 @@ public final class Scene {
             }
         }
         for (Layer layer : layers) layer.update(wet);
-        String call=Ecology.animal(biome,hour,calendarDay,frozen,bank!=null,temp,moisture);
-        animal(world,here,bank,wet && !call.equals("treefrog") ? "-" : call);
+        if(pause>0) pause--;
+        else {
+            String call=Ecology.animal(biome,hour,calendarDay,frozen,bank!=null,temp,moisture,wet,lastAnimal);
+            animal(world,here,bank,call);
+        }
     }
 
     private static final class Layer {

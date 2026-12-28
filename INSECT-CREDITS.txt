@@ -58,7 +58,7 @@ ash_far0.ogg | Cicada orni (Singing).ogg — Travus
 https://commons.wikimedia.org/wiki/File:Cicada_orni_(Singing).ogg
 CC BY-SA 2.5 https://creativecommons.org/licenses/by-sa/2.5/
 
-Birds and frogs (dev.8)
+Birds and frogs (dev.9)
 Shortened, filtered, levelled, faded and encoded as mono Vorbis. Adaptations of CC BY-SA recordings retain the respective licence.
 blackbird — Hubertl — CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
 https://commons.wikimedia.org/wiki/File:2020-06-22_Amsel_4_Uhr_früh_Wien.ogg
@@ -66,3 +66,21 @@ dove — Jonathon Jongsma (XC82758) — CC BY-SA 3.0 https://creativecommons.org
 https://commons.wikimedia.org/wiki/File:Streptopelia_decaocto_-_Eurasian_Collared_Dove_-_XC82758.ogg
 treefrog — Rabe19 — Public domain (released by author)
 https://commons.wikimedia.org/wiki/File:Laubfrosch_Balzruf.OGG
+plover — Vulcano — CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+https://commons.wikimedia.org/wiki/File:Corriol_gros_5.ogg
+willowtit — Vladimir Yu. Arkhipov (Arkhivov) — CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+https://commons.wikimedia.org/wiki/File:Poecile_montanus.ogg
+woodpigeon — Oona Räisänen (Mysid) — Public domain (released by author)
+https://commons.wikimedia.org/wiki/File:Columba_palumbus_birdsong.ogg
+cuckoo — Vladimir Yu. Arkhipov (Arkhivov) — CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+https://commons.wikimedia.org/wiki/File:Cuculus_canorus.ogg
+bluetit — Adrienne Eaton (XC121562) — CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+https://commons.wikimedia.org/wiki/File:Cyanistes_caeruleus_-_Eurasian_Blue_Tit_XC121562.ogg
+greattit — Gavin Vella (XC129643) — CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+https://commons.wikimedia.org/wiki/File:Parus_major_-_Great_Tit_XC129643.ogg
+warbler — L. Shyamal — CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+https://commons.wikimedia.org/wiki/File:OsloPhylloscopus.ogg
+toad — Jakob Jilg — CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+https://commons.wikimedia.org/wiki/File:Bombina_bombina_call.ogg
+owl — Chris Taklis — CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+https://commons.wikimedia.org/wiki/File:Tawny_Owl_(Strix_aluco).ogg
