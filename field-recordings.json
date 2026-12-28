@@ -1,0 +1,47 @@
+[
+  {
+    "observation_id": 356956047,
+    "source": "https://www.inaturalist.org/observations/356956047",
+    "species": "Zosterops japonicus",
+    "quality_grade": "research",
+    "observed_on": "2026-04-19",
+    "recordist": "quercus_e",
+    "sound": {
+      "id": 1915707,
+      "license_code": "cc0",
+      "attribution": "no rights reserved",
+      "file_url": "https://static.inaturalist.org/sounds/1915707.wav?1777580662"
+    },
+    "sha256": "a304d493e81aa31093e0167ae13f4c56d27faaf245bc7a3debebb33f62180645"
+  },
+  {
+    "observation_id": 356956047,
+    "source": "https://www.inaturalist.org/observations/356956047",
+    "species": "Zosterops japonicus",
+    "quality_grade": "research",
+    "observed_on": "2026-04-19",
+    "recordist": "quercus_e",
+    "sound": {
+      "id": 1915711,
+      "license_code": "cc0",
+      "attribution": "no rights reserved",
+      "file_url": "https://static.inaturalist.org/sounds/1915711.wav?1777580777"
+    },
+    "sha256": "30f43582ce15182bf4b340842d9c670eff3d989c5a09e2f6aa9f6d4f158f5d6e"
+  },
+  {
+    "observation_id": 307839762,
+    "source": "https://www.inaturalist.org/observations/307839762",
+    "species": "Larus crassirostris",
+    "quality_grade": "research",
+    "observed_on": "2025-08-21",
+    "recordist": "spint",
+    "sound": {
+      "id": 1610639,
+      "license_code": "cc-by",
+      "attribution": "(c) Jono, some rights reserved (CC BY)",
+      "file_url": "https://static.inaturalist.org/sounds/1610639.wav?1755727775"
+    },
+    "sha256": "b84db404e01785395ff60a14c2d4c369dd1f993fdd2bb82b0b03addb810cad08"
+  }
+]

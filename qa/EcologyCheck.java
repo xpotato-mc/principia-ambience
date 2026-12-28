@@ -31,7 +31,7 @@ public class EcologyCheck {
         check(Ecology.animal(woods,22500,2,false,false,20,.6,false,"blackbird",v->!v.equals("woodpigeon")),"woodpigeon");
         check(Ecology.animal("minecraft:river",7500,2,false,false,20,.6,false,"-",v->!v.equals("warbler")),"warbler");
         check(Ecology.animal("minecraft:meadow",7500,2,false,false,20,.6,false,"-",v->!v.equals("cuckoo")),"cuckoo");
-        for(String id:"wolf fox deer uguisu lessercuckoo turtledove crossbill nuthatch drum toucan coqui howler gull tern scops nightjar minmin tsukutsuku kuma matsu kane emma".split(" ")){
+        for(String id:"wolf fox deer uguisu lessercuckoo turtledove crossbill nuthatch drum toucan coqui howler gull tern scops nightjar minmin tsukutsuku kuma matsu kane emma mejiro umineko".split(" ")){
             boolean found=false;
             outer:for(String row:Files.readAllLines(Path.of("minecraft.csv"))){
                 String key=row.split(",")[0];

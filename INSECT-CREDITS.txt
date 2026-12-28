@@ -133,3 +133,16 @@ kane — 岸本年郎 — CC BY/4.0 https://creativecommons.org/licenses/by/4.0/
 https://www.inaturalist.org/observations/183143089 via 虫さがしマップ (excerpt, level and MP3 conversion) https://insect.lb-product.com/index.php/sounds/kanetataki
 emma — 岸本年郎 — CC BY/4.0 https://creativecommons.org/licenses/by/4.0/
 https://www.inaturalist.org/observations/189568266 via 虫さがしマップ (excerpt, level and MP3 conversion) https://insect.lb-product.com/index.php/sounds/enma-kourogi
+
+Japanese field recordings dev.12
+Each WAV was excerpted, filtered, levelled, faded, mixed to mono and encoded as Vorbis.
+mejiro0 and mejiro1: 1915707.wav. mejiro2: 1915711.wav.
+Zosterops japonicus — quercus_e, Shinjuku, Tokyo, Japan, 2026-04-19
+CC0 https://creativecommons.org/publicdomain/zero/1.0/
+https://www.inaturalist.org/observations/356956047
+https://static.inaturalist.org/sounds/1915707.wav?1777580662
+https://static.inaturalist.org/sounds/1915711.wav?1777580777
+umineko0–2: 1610639.wav. Larus crassirostris — © Jono (spint), Notsuke, Betsukai, Hokkaido, Japan, 2025-08-21
+CC BY https://creativecommons.org/licenses/by/4.0/
+https://www.inaturalist.org/observations/307839762
+https://static.inaturalist.org/sounds/1610639.wav?1755727775

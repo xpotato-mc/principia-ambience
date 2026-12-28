@@ -776,5 +776,39 @@
         "attenuation_distance": 16
       }
     ]
+  },
+  "mejiro": {
+    "subtitle": "ambience.subtitle.mejiro",
+    "sounds": [
+      {
+        "name": "ambience:mejiro0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:mejiro1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:mejiro2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "umineko": {
+    "subtitle": "ambience.subtitle.umineko",
+    "sounds": [
+      {
+        "name": "ambience:umineko0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:umineko1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:umineko2",
+        "attenuation_distance": 16
+      }
+    ]
   }
 }

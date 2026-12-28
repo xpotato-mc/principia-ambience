@@ -37,6 +37,8 @@ final class Ecology {
     private static final String SHORE=" minecraft:beach minecraft:stony_shore strata:lagoon strata:salt_marsh ";
     private static final String GRASS=PLAIN+" minecraft:river minecraft:swamp strata:river_delta ";
     private static final Voice[] voices={
+        new Voice("mejiro",22700,7200,96,.013f," minecraft:cherry_grove minecraft:flower_forest minecraft:forest minecraft:bamboo_jungle strata:autumn_woods "),
+        new Voice("umineko",0,12200,96,.013f,SHORE+" minecraft:cold_ocean minecraft:ocean "),
         new Voice("wolf",15300,22000,96,.021f,NORTH),
         new Voice("fox",11500,14900,96,.012f,NORTH+" minecraft:grove "),
         new Voice("deer",10800,15900,72,.015f,WOODS+" minecraft:meadow strata:montane_forest "),
