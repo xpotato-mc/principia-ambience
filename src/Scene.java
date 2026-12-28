@@ -35,6 +35,8 @@ public final class Scene {
         final boolean[] singing={false,false};
         boolean active;
         double bearing;
+        int lead=-1;
+        final float[] variation={1,1};
         Caller(String name,float gain) {
             species=name;
             if (Boolean.getBoolean("ambience.disable.insects") || Boolean.getBoolean("ambience.disable."+name)) gain=0;
@@ -46,7 +48,8 @@ public final class Scene {
             boolean enabled=species.equals(selected);
             if (enabled && !active) {
                 bearing=random.nextDouble(2*Math.PI);
-                countdown[0]=0; countdown[1]=random.nextInt(4,11);
+                lead=random.nextInt(2);
+                countdown[lead]=0; countdown[1-lead]=random.nextInt(5,15);
                 singing[0]=singing[1]=false;
             }
             active=enabled;
@@ -57,18 +60,21 @@ public final class Scene {
                     if (singing[i]) {
                         // Each call stays at a fixed point in world space.
                         double angle=bearing+i*Math.PI+random.nextDouble(-.53,.53);
-                        double d=random.nextDouble(3.4+i*3,5.8+i*3);
+                        int lane=i==lead?0:1;
+                        double d=random.nextDouble(3.4+lane*3,5.8+lane*3);
+                        variation[i]=random.nextFloat(.79f,1.06f);
                         int height=switch(species){case "abura","higurashi","ash"->random.nextInt(2,5);default->0;};
                         layer.position=new BlockPos(cx+(int)Math.round(d*Math.cos(angle)),cy+height,cz+(int)Math.round(d*Math.sin(angle)));
                         countdown[i]=random.nextInt(10,25);
                         if (TRACE) System.out.println("Ambience caller "+layer.name+" "+layer.position);
-                    } else countdown[i]=random.nextInt(6,16);
+                    } else countdown[i]=random.nextInt(6,17)+(random.nextInt(4)==0 ? random.nextInt(8,21) : 0);
                 }
                 if (enabled && singing[i] && (Math.hypot(layer.position.getX()-cx,layer.position.getZ()-cz)>12
                     || !world.hasChunkAt(layer.position.getX(),layer.position.getZ())
                     || cold(world,new BlockPos(layer.position.getX(),cy,layer.position.getZ())))) {
                     singing[i]=false; countdown[i]=3;
                 }
+                layer.multiplier*=variation[i];
                 layer.distance=enabled && singing[i]?0:Integer.MAX_VALUE;
                 layer.update(false);
             }
@@ -89,6 +95,8 @@ public final class Scene {
         if(!Float.isFinite(c) || !(h>=0 && h<=1)) return;
         temp=c; humidity=h; climateAge=100;
     }
+    private final Repertoire clips=new Repertoire(ThreadLocalRandom.current());
+    private final LocalVoices local=new LocalVoices();
     private String lastAnimal="-";
     private int pause=ThreadLocalRandom.current().nextInt(24,51);
     private void animal(ClientLevel world,BlockPos here,BlockPos bank,String id) {
@@ -100,11 +108,12 @@ public final class Scene {
         int az=frog?bank.getZ():here.getZ()+(int)Math.round(7*Math.sin(angle));
         if(!world.hasChunkAt(ax,az) || cold(world,new BlockPos(ax,here.getY(),az))) return;
         double ay=frog?bank.getY()+1:here.getY()+random.nextInt(3,6);
-        var call=SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath("ambience",id));
-        world.playLocalSound(ax+.5,ay,az+.5,call,SoundSource.AMBIENT,Ecology.gain(id),1f,false);
+        String clip=clips.next(id);
+        var call=SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath("ambience",clip));
+        world.playLocalSound(ax+.5,ay,az+.5,call,SoundSource.AMBIENT,Ecology.gain(id)*random.nextFloat(.88f,1.04f),1f,false);
         lastAnimal=id;
         pause=id.equals("owl")?random.nextInt(150,301):random.nextInt(80,181);
-        if(TRACE) System.out.println("Ambience wildlife "+id+" cooldown="+pause);
+        if(TRACE) System.out.println("Ambience wildlife "+clip+" cooldown="+pause);
     }
     private int calendarDay, remaining;
     public void date(int day) {
@@ -166,6 +175,7 @@ public final class Scene {
         else if(afterRain>0) afterRain--;
         double moisture=afterRain>0 ? .88 : humidity;
         String next=wet ? "-" : Ecology.insect(biome,hour,calendarDay,frozen,temp,moisture);
+        if(local.owns(world,cx,cy,cz,next))next="-";
         float density=switch(Ecology.zone(biome)) {
             case HUMID -> afterRain>0 ? .86f : .65f;
             case DRY -> afterRain>0 ? .72f : .52f;
@@ -201,7 +211,7 @@ public final class Scene {
         for (Layer layer : layers) layer.update(wet);
         if(pause>0) pause--;
         else {
-            String call=Ecology.animal(biome,hour,calendarDay,frozen,bank!=null,temp,moisture,wet,lastAnimal);
+            String call=Ecology.animal(biome,hour,calendarDay,frozen,bank!=null,temp,moisture,wet,lastAnimal,id -> local.owns(world,cx,cy,cz,id));
             animal(world,here,bank,call);
         }
     }

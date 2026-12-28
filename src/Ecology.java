@@ -52,6 +52,9 @@ final class Ecology {
         return 0;
     }
     static String animal(String biome,long hour,int day,boolean frozen,boolean water,double temp,double humidity,boolean rain,String previous) {
+        return animal(biome,hour,day,frozen,water,temp,humidity,rain,previous,id->false);
+    }
+    static String animal(String biome,long hour,int day,boolean frozen,boolean water,double temp,double humidity,boolean rain,String previous,java.util.function.Predicate<String> local) {
         if(frozen || !Habitat.known(biome)) return "-";
         String selection="-",repeat="-";
         int n=0;
@@ -62,6 +65,7 @@ final class Ecology {
             if(amphibian && (!water || temp<12 || humidity<.5))continue;
             if(!amphibian && rain)continue;
             if(Boolean.getBoolean("ambience.disable."+id) || Boolean.getBoolean("ambience.disable."+(amphibian?"frogs":"birds")))continue;
+            if(local.test(id))continue;
             if(id.equals(previous)){repeat=id;continue;}
             if(java.util.concurrent.ThreadLocalRandom.current().nextInt(++n)==0)selection=id;
         }

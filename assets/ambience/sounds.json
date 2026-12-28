@@ -239,6 +239,10 @@
       {
         "name": "ambience:treefrog1",
         "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:treefrog2",
+        "attenuation_distance": 16
       }
     ]
   },
@@ -269,6 +273,10 @@
       {
         "name": "ambience:willowtit1",
         "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:willowtit2",
+        "attenuation_distance": 16
       }
     ]
   },
@@ -281,6 +289,10 @@
       },
       {
         "name": "ambience:woodpigeon1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:woodpigeon2",
         "attenuation_distance": 16
       }
     ]
@@ -329,6 +341,10 @@
       {
         "name": "ambience:greattit1",
         "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:greattit2",
+        "attenuation_distance": 16
       }
     ]
   },
@@ -375,6 +391,14 @@
       },
       {
         "name": "ambience:owl1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:owl2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:owl3",
         "attenuation_distance": 16
       }
     ]
