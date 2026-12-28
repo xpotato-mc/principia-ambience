@@ -146,3 +146,17 @@ umineko0–2: 1610639.wav. Larus crassirostris — © Jono (spint), Notsuke, Bet
 CC BY https://creativecommons.org/licenses/by/4.0/
 https://www.inaturalist.org/observations/307839762
 https://static.inaturalist.org/sounds/1610639.wav?1755727775
+
+Field edits dev.13
+umineko0–2 above: additional time-frequency noise reduction and foreground level matching.
+New excerpts below: bandpass, spectral noise reduction, mono, level adjustment, fades, Vorbis.
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+toratsugumi0–2: Zoothera aurea — (c) Jan Ebr, some rights reserved (CC BY) (opisska), 2023-07-22
+https://www.inaturalist.org/observations/174855088
+https://static.inaturalist.org/sounds/777883.wav?1690290210
+yotaka0–2: Caprimulgus jotaka — (c) りなべる, some rights reserved (CC BY) (re_nebel), 2026-07-03
+https://www.inaturalist.org/observations/377779926
+https://static.inaturalist.org/sounds/2054978.m4a?1783097362
+sankocho0–2: Terpsiphone atrocaudata — (c) WATANABE Hitoshi 渡辺仁, some rights reserved (CC BY) (tbc_watanabe), 2025-05-24
+https://www.inaturalist.org/observations/283667883
+https://static.inaturalist.org/sounds/1481622.wav?1748104419

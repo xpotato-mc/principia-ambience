@@ -2,7 +2,7 @@ package net.xpotato.ambience;
 import java.util.*;
 public class RepertoireCheck {
     public static void main(String[] args) {
-        String[] ids="blackbird dove treefrog plover willowtit woodpigeon cuckoo bluetit greattit warbler toad owl wolf fox deer uguisu lessercuckoo turtledove crossbill nuthatch drum toucan coqui howler gull tern scops nightjar minmin tsukutsuku kuma matsu kane emma mejiro umineko".split(" ");
+        String[] ids="blackbird dove treefrog plover willowtit woodpigeon cuckoo bluetit greattit warbler toad owl wolf fox deer uguisu lessercuckoo turtledove crossbill nuthatch drum toucan coqui howler gull tern scops nightjar minmin tsukutsuku kuma matsu kane emma mejiro umineko toratsugumi yotaka sankocho".split(" ");
         var deck=new Repertoire(new Random(4852));
         var previous=new HashMap<String,String>();
         var rounds=new HashMap<String,List<String>>();

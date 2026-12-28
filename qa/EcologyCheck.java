@@ -5,6 +5,19 @@ public class EcologyCheck {
         if(!actual.equals(expected))throw new AssertionError(actual+" expected "+expected);
     }
     public static void main(String[] args)throws Exception{
+        for(String[] row:new String[][]{{"toratsugumi","dark_forest","18000"},{"sankocho","dark_forest","500"},{"yotaka","windswept_forest","13000"}}){
+            String target=row[0], site="minecraft:"+row[1];
+            int time=Integer.parseInt(row[2]);
+            java.util.function.Predicate<String> others=id->!target.equals(id);
+            for(int day:new int[]{0,16,17,48,49}){
+                check(Ecology.pick(site,time,day,true,false,false,Double.NaN,Double.NaN,false,"-",others),
+                    day==0 || day==17 || day==48 ? target : "-");
+            }
+            check(Ecology.pick(site,time,30,true,true,false,-2,.8,false,"-",others),"-");
+            check(Ecology.pick(site,time,30,true,false,false,20,.8,true,"-",others),"-");
+            check(Ecology.pick(site,(time+12000)%24000,30,true,false,false,20,.8,false,"-",others),"-");
+            check(Ecology.pick(site,time,30,true,false,false,20,.8,false,"-",id->true),"-");
+        }
         double absent=Double.NaN;
         String woods="minecraft:forest",jungle="minecraft:jungle",fen="minecraft:swamp";
         check(Ecology.insect(woods,1000,80,false,20,.6),"-");
@@ -31,7 +44,7 @@ public class EcologyCheck {
         check(Ecology.animal(woods,22500,2,false,false,20,.6,false,"blackbird",v->!v.equals("woodpigeon")),"woodpigeon");
         check(Ecology.animal("minecraft:river",7500,2,false,false,20,.6,false,"-",v->!v.equals("warbler")),"warbler");
         check(Ecology.animal("minecraft:meadow",7500,2,false,false,20,.6,false,"-",v->!v.equals("cuckoo")),"cuckoo");
-        for(String id:"wolf fox deer uguisu lessercuckoo turtledove crossbill nuthatch drum toucan coqui howler gull tern scops nightjar minmin tsukutsuku kuma matsu kane emma mejiro umineko".split(" ")){
+        for(String id:"wolf fox deer uguisu lessercuckoo turtledove crossbill nuthatch drum toucan coqui howler gull tern scops nightjar minmin tsukutsuku kuma matsu kane emma mejiro umineko toratsugumi yotaka sankocho".split(" ")){
             boolean found=false;
             outer:for(String row:Files.readAllLines(Path.of("minecraft.csv"))){
                 String key=row.split(",")[0];

@@ -43,5 +43,50 @@
       "file_url": "https://static.inaturalist.org/sounds/1610639.wav?1755727775"
     },
     "sha256": "b84db404e01785395ff60a14c2d4c369dd1f993fdd2bb82b0b03addb810cad08"
+  },
+  {
+    "observation_id": 174855088,
+    "source": "https://www.inaturalist.org/observations/174855088",
+    "species": "Zoothera aurea",
+    "quality_grade": "research",
+    "observed_on": "2023-07-22",
+    "recordist": "opisska",
+    "sound": {
+      "id": 777883,
+      "license_code": "cc-by",
+      "attribution": "(c) Jan Ebr, some rights reserved (CC BY)",
+      "file_url": "https://static.inaturalist.org/sounds/777883.wav?1690290210"
+    },
+    "sha256": "fbe7ccde3cb4024133cf9901abb5ef2d8402af2681e1b9e736e3b77fcd05323d"
+  },
+  {
+    "observation_id": 377779926,
+    "source": "https://www.inaturalist.org/observations/377779926",
+    "species": "Caprimulgus jotaka",
+    "quality_grade": "research",
+    "observed_on": "2026-07-03",
+    "recordist": "re_nebel",
+    "sound": {
+      "id": 2054978,
+      "license_code": "cc-by",
+      "attribution": "(c) りなべる, some rights reserved (CC BY)",
+      "file_url": "https://static.inaturalist.org/sounds/2054978.m4a?1783097362"
+    },
+    "sha256": "51ddec2fbd9214810c8fd269b62857f96ac398eb6570d84abb5b10fc526bf78d"
+  },
+  {
+    "observation_id": 283667883,
+    "source": "https://www.inaturalist.org/observations/283667883",
+    "species": "Terpsiphone atrocaudata",
+    "quality_grade": "research",
+    "observed_on": "2025-05-24",
+    "recordist": "tbc_watanabe",
+    "sound": {
+      "id": 1481622,
+      "license_code": "cc-by",
+      "attribution": "(c) WATANABE Hitoshi 渡辺仁, some rights reserved (CC BY)",
+      "file_url": "https://static.inaturalist.org/sounds/1481622.wav?1748104419"
+    },
+    "sha256": "56a2ec39a3b088203990c2d7bde65744b80e19c900b24f4cc5ff4c2b765a00a0"
   }
 ]

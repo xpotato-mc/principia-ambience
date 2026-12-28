@@ -37,6 +37,9 @@ final class Ecology {
     private static final String SHORE=" minecraft:beach minecraft:stony_shore strata:lagoon strata:salt_marsh ";
     private static final String GRASS=PLAIN+" minecraft:river minecraft:swamp strata:river_delta ";
     private static final Voice[] voices={
+        new Voice("toratsugumi",17000,21300,48,.007f," minecraft:dark_forest minecraft:old_growth_birch_forest strata:montane_forest "),
+        new Voice("yotaka",12200,16200,48,.010f," minecraft:windswept_forest minecraft:old_growth_pine_taiga strata:montane_forest "),
+        new Voice("sankocho",23000,5900,48,.011f," minecraft:forest minecraft:dark_forest minecraft:old_growth_birch_forest strata:montane_forest "),
         new Voice("mejiro",22700,7200,96,.013f," minecraft:cherry_grove minecraft:flower_forest minecraft:forest minecraft:bamboo_jungle strata:autumn_woods "),
         new Voice("umineko",0,12200,96,.013f,SHORE+" minecraft:cold_ocean minecraft:ocean "),
         new Voice("wolf",15300,22000,96,.021f,NORTH),
@@ -101,7 +104,7 @@ final class Ecology {
             if(!v.eligible(biome,hour,day))continue;
             String id=v.id;
             if(snow && !northern(id))continue;
-            int first=switch(id){case "deer"->49; case "matsu","kane","emma"->41;case "minmin","kuma"->25;case "tsukutsuku"->37;case "lessercuckoo","scops","nightjar"->17;default->1;};
+            int first=switch(id){case "deer"->49; case "matsu","kane","emma"->41;case "minmin","kuma"->25;case "tsukutsuku"->37;case "lessercuckoo","scops","nightjar","yotaka","sankocho","toratsugumi"->17;default->1;};
             if(day>0 && day<first && zone(biome)!=Zone.HUMID)continue;
             if(bug(id) && temp<14)continue;
             boolean amphibian=frog(id);

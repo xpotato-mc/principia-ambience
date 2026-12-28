@@ -810,5 +810,56 @@
         "attenuation_distance": 16
       }
     ]
+  },
+  "toratsugumi": {
+    "subtitle": "ambience.subtitle.toratsugumi",
+    "sounds": [
+      {
+        "name": "ambience:toratsugumi0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:toratsugumi1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:toratsugumi2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "yotaka": {
+    "subtitle": "ambience.subtitle.yotaka",
+    "sounds": [
+      {
+        "name": "ambience:yotaka0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:yotaka1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:yotaka2",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "sankocho": {
+    "subtitle": "ambience.subtitle.sankocho",
+    "sounds": [
+      {
+        "name": "ambience:sankocho0",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:sankocho1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "ambience:sankocho2",
+        "attenuation_distance": 16
+      }
+    ]
   }
 }
