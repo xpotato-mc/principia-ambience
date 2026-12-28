@@ -1,4 +1,4 @@
-# Principia: Ambience 0.1.0-dev.2
+# Principia: Ambience 0.1.0-dev.3
 
 Minecraft Java 1.21.1 / Java 21 のクライアント用試作。mods に使用中のローダーに対応する JAR を一つだけ入れ、旧版は外す。Fabric では Fabric API または fabric-resource-loader-v0 が必要。NeoForge は 21.1.268 でコンパイルのみ。サーバー側への導入、ほかの Principia MOD、Vesper は不要。
 
@@ -15,7 +15,7 @@ Minecraft Java 1.21.1 / Java 21 のクライアント用試作。mods に使用�
 
 火と葉と流水は半径6ブロック（下方向は5まで）で最寄りの対象に音源を置く。10 tick ごとに確認し、位置と音量を滑らかに変える。同じ種類の連続音は同時に1本まで。雨と虫はプレイヤーを中心に鳴る。降雨時は他の連続音を73%に下げる。火の爆ぜ音と松明の音はそれぞれ全体で発音間隔を制限する。バニラの流水音と屋外の降雨音は対応する環境音の再生中に抑制する。判定はイベント単位なので、別の MOD が同じ音を使う場合にも影響しうる。
 
-音源は合成したモノラルの Ogg Vorbis。連続音は種類ごとに29～43秒のループ。風向や遮音、洞窟の反響、壁に映る光の揺れは未実装。焚き火の調理と信号の煙、ブロックの光量は維持する。
+音源は合成したモノラルの Ogg Vorbis。連続音は種類ごとに29～41秒のループ。風向や遮音、洞窟の反響、壁に映る光の揺れは未実装。焚き火の調理と信号の煙、ブロックの光量は維持する。
 
 ## 切り替え
 
@@ -23,6 +23,10 @@ JVM 引数に `-Dambience.disableFire=true` を加えると火の演出をバニ
 
 ## 開発と検証
 
-Python 3.10 以上と JDK 21 を使う。LIBS に Minecraft 1.21.1 の依存 JAR と Sponge Mixin 0.8.7 のクラスパスを設定。FABRIC_JAR に Fabric Loader 0.16.14 が生成した client-intermediary.jar、NEOFORGE_JAR に ModDevGradle の neoforge-21.1.268-merged.jar を指定する。python build.py fabric または python build.py neoforge を実行する。Fabric 用変換表はこの版とソース専用。音源の再生成には NumPy、SciPy、FFmpeg、libvorbis を用意し python sounds.py を実行する。
+Python 3.10 以上と JDK 21 を使う。LIBS に Minecraft 1.21.1 の依存 JAR と Sponge Mixin 0.8.7 のクラスパスを設定。FABRIC_JAR に Fabric Loader 0.16.14 が生成した client-intermediary.jar、NEOFORGE_JAR に ModDevGradle の neoforge-21.1.268-merged.jar を指定する。python build.py fabric または python build.py neoforge を実行する。Fabric 用変換表はこの版とソース専用。葉・水・雨の再生成には NumPy、SciPy、FFmpeg、libvorbis を用意し python sounds.py を実行する。
 
 **qa は使い捨ての試験ワールド専用。** 周辺のブロック、天気、時刻とゲームルールを書き換えるため、普段のワールドには絶対に入れない。空の平原フラットワールドで焚き火1台、20台、夜の葉と流水、雨、撤去の順に切り替える。JVM 引数 `-Dambience.trace=true` で開始とフェードのログを記録する。
+
+## dev.3 の音源変更
+
+焚き火と虫の声は新たに生成した効果音を編集し、OGG で同梱。現地収録音ではない。sounds.py はこれらを保持する。焚き火の持続音に含まれる微細な破裂音と、火の粉に合わせる追加の単発音を区別した。単発音の待ち時間は230～539 tick。点火直後や再入場直後は最初の待ち時間が異なる。通常の松明の効果音も同じ素材から切り出した。葉擦れの音量係数は0.145から0.085、虫の声は0.064から0.042へ下げた。

@@ -22,7 +22,7 @@ spec=[
  ('leaves',31,10,'木の葉がそよぐ','Leaves rustle'),
  ('stream',29,10,'水が流れる','Water burbles'),
  ('rain',41,16,'雨が降る','Rain falls'),
- ('insects',43,15,'虫が鳴く','Insects chirp'),
+ ('insects',40,15,'虫が鳴く','Insects chirp'),
  ('snap',.59,10,'薪が爆ぜる','Log pops'),
  ('wick',.53,4,'松明がかすかに燃える','Torch sputters')]
 for index,(name,length,radius,ja,en) in enumerate(spec):
@@ -32,16 +32,12 @@ for index,(name,length,radius,ja,en) in enumerate(spec):
         r=np.random.default_rng(309+index*17+v)
         fade=sr*2 if length>1 else 0
         n=int(length*sr)+fade;t=np.arange(n)/sr
-        if name in ('embers','wick','snap'):
-            x=(noise(115,420,n)*.46*drift(1.3)+noise(380,1450,n)*.21*drift(3)+noise(1300,4800,n)*.049*drift(6))*drift(.27)
-            for s in r.uniform(0,t[-1],int(length*2.1)):
-                for j in range(r.integers(1,5)):
-                    pulse(s+j*r.uniform(.016,.05),r.uniform(.09,.59),620,3400,r.uniform(.009,.033))
-            if name=='snap':
-                x*=.12
-                for s,a in [(.048,2.1),(.09,.92),(.17,.4)]:
-                    pulse(s,a,470,2900,.025);pulse(s,a*.5,160,720,.046)
-        elif name=='leaves':
+        if name in ('embers','wick','snap','insects'):
+            fname=name+str(v)
+            assert (root/'sounds'/(fname+'.ogg')).is_file()
+            files.append(dict(name='ambience:'+fname,attenuation_distance=radius))
+            continue
+        if name=='leaves':
             x=(noise(280,1050,n)*.42+noise(1200,5500,n)*.23*drift(7)+noise(3900,7800,n)*.038)*drift(.31)**2*drift(1.5)
             for s in r.uniform(0,t[-1],210):pulse(s,.12,1300,4900,.072)
         elif name=='rain':
@@ -53,16 +49,6 @@ for index,(name,length,radius,ja,en) in enumerate(spec):
             for s in r.uniform(0,t[-1]-.1,1350):
                 i=int(s*sr);u=t[:2400];f=r.uniform(320,1470)
                 x[i:i+len(u)]+=r.uniform(.12,1.18)*np.sin(2*np.pi*f*(u+u*u*3))*np.exp(-u*80)*(1-np.exp(-u*1400))
-        else:
-            x=noise(800,3400,n)*.013
-            for f in (2780,3460,3970):
-                s=r.uniform(0,3)
-                while s<t[-1]-1.6:
-                    a=r.uniform(.08,.31);dt=r.uniform(.058,.094)
-                    for j in range(r.integers(3,10)):
-                        i=int((s+j*dt)*sr);u=t[:int(dt*sr*.69)]
-                        x[i:i+len(u)]+=a*np.sin(np.pi*u/u[-1])**2*(np.sin(2*np.pi*(f+r.normal()*25)*u+.38*np.sin(2*np.pi*105*u))+.19*noise(f-220,f+220,len(u)))
-                    s+=r.uniform(1.6,5.8)
         if fade:
             ramp=np.linspace(0,np.pi/2,fade)
             x[:fade]=x[:fade]*np.sin(ramp)+x[-fade:]*np.cos(ramp);x=x[:-fade]

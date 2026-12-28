@@ -56,7 +56,7 @@ public final class Fire {
         }
         lastTick=time;
         boolean pop = camp && time>=nextSnap && rng.nextInt(4)==0;
-        if (pop) nextSnap=time+rng.nextInt(135,285);
+        if (pop) nextSnap=time+rng.nextInt(230,540);
         world.addParticle(soul ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.FLAME,
             x, y, z, gust+sway, pop ? .031 : .009, sway*.55);
         if (pop) {
@@ -68,7 +68,7 @@ public final class Fire {
         if (pop || (!camp && time>=nextTick && rng.nextInt(7)==0)) {
             if (!pop) nextTick=time+rng.nextInt(110,240);
             world.playLocalSound(x,y,z,pop ? SNAP : TICK,SoundSource.BLOCKS,
-                pop ? .165f : .043f,(soul ? .8f : .95f)+rng.nextFloat()*.1f,false);
+                pop ? .082f : .034f,(soul ? .8f : .95f)+rng.nextFloat()*.1f,false);
         }
         return true;
     }

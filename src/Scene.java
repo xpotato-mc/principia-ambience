@@ -13,11 +13,11 @@ import net.minecraft.world.level.block.*;
 
 public final class Scene {
     private static final boolean TRACE = Boolean.getBoolean("ambience.trace");
-    private final Layer fire = new Layer("embers", SoundSource.BLOCKS, .36f, false);
-    private final Layer leaves = new Layer("leaves", SoundSource.AMBIENT, .145f, false);
+    private final Layer fire = new Layer("embers", SoundSource.BLOCKS, .32f, false);
+    private final Layer leaves = new Layer("leaves", SoundSource.AMBIENT, .085f, false);
     private final Layer water = new Layer("stream", SoundSource.BLOCKS, .23f, false);
     private final Layer rain = new Layer("rain", SoundSource.WEATHER, .21f, true);
-    private final Layer bugs = new Layer("insects", SoundSource.AMBIENT, .064f, true);
+    private final Layer bugs = new Layer("insects", SoundSource.AMBIENT, .042f, true);
     private final Layer[] layers = {fire,leaves,water,rain,bugs};
     private int delay;
 
