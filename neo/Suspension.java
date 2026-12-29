@@ -66,13 +66,23 @@ public final class Suspension {
         var world=Minecraft.getInstance().level;
         if(world==null || !(world.getBlockState(p).getBlock() instanceof CeilingHangingSignBlock))return;
         enter(world);
-        if(vertical(world.getBlockState(p.above())) || world.getBlockState(p.below()).getBlock() instanceof CeilingHangingSignBlock
+        if(world.getBlockState(p.below()).getBlock() instanceof CeilingHangingSignBlock
             || world.getBlockState(p.above()).getBlock() instanceof CeilingHangingSignBlock)return;
-        Bob b=motion(p,1,.16);
-        pose.translate(.5,1,.5);
+        int height=1;
+        // Only rotate around a remote attachment while the matching shader slots are live.
+        if(vertical(world.getBlockState(p.above()))){
+            if(scan==Long.MIN_VALUE || world.getGameTime()-scan>10)return;
+            for(int i=0;i<Math.min(8,lines.size());i++){
+                Line l=lines.get(i);
+                if(l.top.below(l.length-1).equals(p)){height=l.length;break;}
+            }
+            if(height==1)return;
+        }
+        Bob b=motion(p.above(height-1),height,height==1?.16:.095/Math.sqrt(height));
+        pose.translate(.5,height,.5);
         pose.mulPose(Axis.ZP.rotation((float)(b.oldX+(b.x-b.oldX)*partial)));
         pose.mulPose(Axis.XP.rotation((float)(-b.oldZ-(b.z-b.oldZ)*partial)));
-        pose.translate(-.5,-1,-.5);
+        pose.translate(-.5,-height,-.5);
     }
     private static boolean vertical(BlockState s){
         return s.is(Blocks.CHAIN)&&s.getValue(ChainBlock.AXIS)==Direction.Axis.Y && s.getFluidState().isEmpty();
@@ -91,7 +101,7 @@ public final class Suspension {
             int n=0;
             while(n<12 && vertical(level.getBlockState(p.below(n))))n++;
             var end=level.getBlockState(p.below(n));
-            if(lamp(end))lines.add(new Line(p.immutable(),n+1,true));
+            if(lamp(end) || (n>0 && end.getBlock() instanceof CeilingHangingSignBlock && !(level.getBlockState(p.below(n+1)).getBlock() instanceof CeilingHangingSignBlock)))lines.add(new Line(p.immutable(),n+1,true));
             else if(n>0 && end.isAir())lines.add(new Line(p.immutable(),n,false));
         }
         lines.sort(Comparator.comparingDouble(a->a.top.distSqr(center)));
