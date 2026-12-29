@@ -19,6 +19,8 @@ NeoForge で Weather の風を受け取ると、風上から風下に向かっ�
 
 ## 雨音
 
-[SamsterBirdies の Rain on grass and leaves](https://freesound.org/people/SamsterBirdies/sounds/584268/)（CC0 1.0）の [HQ MP3](https://cdn.freesound.org/previews/584/584268_5487341-hq.mp3) を使います。再生成は `python tools/build_rain.py 584268.mp3` を実行します。rain0 は長時間平均した周波数分布を使って個々の打音を除いた持続音です。patter0 は別区間の録音から近い水滴のピークを抑えた音です。旧版の人工的な打音は使用しません。
+[SamsterBirdies の Rain on grass and leaves](https://freesound.org/people/SamsterBirdies/sounds/584268/)（CC0 1.0）の [HQ MP3](https://cdn.freesound.org/previews/584/584268_5487341-hq.mp3) を使います。再生成は `python tools/build_rain.py 584268.mp3` を実行します。rain0 は離れた2区間を重ね、近くで弾ける雨粒を抑えた持続音です。patter0 はさらに別の区間から、草木を打つ雨の強弱を残しています。
 
 水面には [Mjeno の Rain on pond](https://freesound.org/people/Mjeno/sounds/399281/)（CC0 1.0）の [HQ MP3](https://cdn.freesound.org/previews/399/399281_3958938-hq.mp3) を使用します。再生成時には 399281.mp3 を 584268.mp3 と同じ場所に置きます。岸辺では距離で重み付けした水面の割合に応じて、陸地と水面の音が混ざります。
+
+3本とも44.1 kHzのステレオで収録区間の左右の違いを残します。大きな水滴の音には左右共通の音量補正をかけています。端を3秒重ねた後の長さは持続音45秒、草木59秒、水面31秒です。

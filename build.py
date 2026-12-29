@@ -67,8 +67,9 @@ def convert(s):
         for k,v in [('FIRE','field_10036'),('SOUL_FIRE','field_22089'),('FURNACE','field_10181'),('SMOKER','field_16334'),('BLAST_FURNACE','field_16333'),('AbstractFurnaceBlock','class_2363')]:
             s=re.sub(r'\b'+k+r'\b',v,s) if k!='FIRE' else s.replace('Blocks.FIRE','Blocks.field_10036')
         s=s.replace('Mix.field_10181','Mix.FURNACE').replace('Mix.field_16334','Mix.SMOKER')
-    if 'class FlameMesh ' in s:
+    if 'class FlameMesh ' in s or 'class Firefly ' in s:
         s=s.replace('import com.mojang.blaze3d.vertex.VertexConsumer;','')
+        for axis in 'xyz':s=s.replace('sample.'+axis+'()', 'sample.get('+str('xyz'.index(axis))+')')
         for side,num in zip(('NORTH','EAST','SOUTH','WEST','UP'),(11096,11094,11089,11088,11093)):
             s=s.replace('FireBlock.'+side,'FireBlock.field_'+str(num))
         s=s.replace('CampfireBlock.FACING' ,'CampfireBlock.field_17564')

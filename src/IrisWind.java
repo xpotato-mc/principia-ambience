@@ -24,6 +24,17 @@ public final class IrisWind {
         SuspensionUniforms.bindLines(uniforms);
         uniforms.uniform3f(UniformUpdateFrequency.PER_FRAME,"vesperAmbienceWind",()->snapshot(true));
         uniforms.uniform3f(UniformUpdateFrequency.PER_FRAME,"vesperAmbienceOffset",()->snapshot(false));
+        Vector4f[] insects=new Vector4f[5];
+        float[] insectFrame={Float.NaN};
+        for(int i=0;i<insects.length;i++)insects[i]=new Vector4f();
+        for(int i=0;i<insects.length;i++){
+            final int index=i;
+            uniforms.uniform4f(UniformUpdateFrequency.PER_FRAME,"vesperFirefly"+i,()->{
+                float now=SystemTimeUniforms.TIMER.getFrameTimeCounter();
+                if(insectFrame[0]!=now){Firefly.lights(insects);insectFrame[0]=now;}
+                return insects[index];
+            });
+        }
         Vector4f flame=new Vector4f();
         uniforms.uniform4f(UniformUpdateFrequency.PER_FRAME,"vesperAmbienceFire",()->FlameMesh.light(flame));
         if(!Boolean.getBoolean("ambience.disableHeat")) {

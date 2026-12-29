@@ -22,6 +22,8 @@ public class HeatCheck {
             check(Plume.width(a)<Plume.width(a+.001));
             check(Plume.strength(a)>=0 && Plume.strength(a)<=1);
         }
+        check(Plume.opacityScale(1)==238 && Plume.opacityScale(0)==268);
+        check(Plume.opacityScale(.5)>Plume.opacityScale(1));
         check(Plume.height(1)==24 && Plume.strength(1)==0);
         check(Plume.bend(0)==0 && Plume.bend(20)>Plume.bend(5));
         if(args.length==0)return;

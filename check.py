@@ -61,6 +61,11 @@ for loader in ('fabric','neoforge'):
         assert set(events)==set('embers leaves stream rain patter pondrain still abura higurashi bell bush ash field wick snap wind abura_far higurashi_far bell_far field_far ash_far bush_far blackbird dove treefrog plover willowtit woodpigeon cuckoo bluetit greattit warbler toad owl wolf fox deer uguisu lessercuckoo turtledove crossbill nuthatch drum toucan coqui howler gull tern scops nightjar minmin tsukutsuku kuma matsu kane emma mejiro umineko toratsugumi yotaka sankocho oruri kibitaki isohiyo mozu canopy0 canopy1 canopy2 canopy3 canopy4 canopy5 canopy6 canopy7 brook0 brook1 brook2 brook3 brook4 brook5 brook6 brook7 creak0 creak1 rustle0 rustle1 drop0 splash0'.split())
         for loc in ('ja_jp','en_us'):
             assert set(json.loads(z.read(base+'lang/'+loc+'.json')))=={v['subtitle'] for v in events.values()}
+        for clip in ('rain0','patter0','pondrain0'):
+            data=z.read(base+'sounds/'+clip+'.ogg')
+            stream=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries',
+                'stream=sample_rate,channels','-of','json','-'],input=data))['streams'][0]
+            assert stream['channels']==2 and stream['sample_rate']=='44100',clip
         count=0
         for event in events.values():
             for sound in event['sounds']:

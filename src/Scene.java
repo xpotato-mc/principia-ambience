@@ -301,14 +301,9 @@ public final class Scene {
             var rng=ThreadLocalRandom.current();
             if(rng.nextDouble()<.58) {
                 double px=bank.getX()+rng.nextDouble(.15,.85),py=bank.getY()+rng.nextDouble(1.24,1.87),pz=bank.getZ()+rng.nextDouble(.15,.85);
-                var spark=Minecraft.getInstance().particleEngine.createParticle(ParticleTypes.GLOW,px,py,pz,0,0,0);
-                if(spark!=null){
-                    spark.setColor(.79f,1f,.19f);
-                    spark.setLifetime(rng.nextInt(22,49));
-                    spark.scale(.48f);
-                    spark.setParticleSpeed(rng.nextDouble(-.009,.009)+flow.dx()*.04,.003,rng.nextDouble(-.009,.009)+flow.dz()*.04);
-                    if(TRACE)System.out.println("Ambience firefly "+bank);
-                }
+                Firefly.spawn(world,px,py,pz,rng.nextDouble(-.009,.009)+flow.dx()*.04,
+                    rng.nextDouble(-.009,.009)+flow.dz()*.04,rng.nextInt(22,49));
+                if(TRACE)System.out.println("Ambience firefly "+bank);
             }
         }
         if(!WILDLIFE.on())return;

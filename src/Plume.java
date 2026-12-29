@@ -5,6 +5,8 @@ public final class Plume {
     static final double TOP=24;
     static double height(double a){return .55+(TOP-.55)*a*(.60+.40*a);}
     static double width(double a){return .23+1.04*a+.47*a*a;}
+    // Keep distant signals visible when the two narrower strands fade out.
+    static double opacityScale(double detail){return 238+30*(1-detail);}
     static double strength(double a){
         return Math.min(1,a*20)*Math.min(1,(1-a)*5);
     }

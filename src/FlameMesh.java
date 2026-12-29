@@ -508,7 +508,7 @@ public final class FlameMesh extends Particle {
         double root=switch(kind){case TORCH_KIND->.16;case FOOD,BLAST->.03;case OVEN->.15;default->.44;};
         double span=torch?.68:kind==BLAST?1.30:mouth?1.68:1.84;
         double startRadius=torch?.031:mouth?.065:kind==FOOD?.089:.116;
-        double strength=signal?190:mode==SmokeRules.Mode.BLACK?183:kind==FOOD?147:torch?95:136;
+        double strength=signal?Plume.opacityScale(detail):mode==SmokeRules.Mode.BLACK?183:kind==FOOD?147:torch?95:136;
         double speed=Math.hypot(east,south);
         double alongX=speed>.001?east/speed:Math.cos(seed);
         double alongZ=speed>.001?south/speed:Math.sin(seed);
