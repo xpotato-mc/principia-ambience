@@ -1,0 +1,8 @@
+{
+  "ambience.visual.Reset": "Reset",
+  "ambience.visual.Cancel": "Cancel",
+  "ambience.visual.Apply": "Apply",
+  "ambience.visual.flames": "Flames and smoke   %s blocks",
+  "ambience.visual.signal": "Signal smoke   %s blocks",
+  "ambience.visual.error": "Could not save settings"
+}

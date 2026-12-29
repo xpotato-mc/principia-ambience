@@ -1,0 +1,8 @@
+{
+  "ambience.visual.Reset": "初期値",
+  "ambience.visual.Cancel": "キャンセル",
+  "ambience.visual.Apply": "適用",
+  "ambience.visual.flames": "炎と通常の煙　%s ブロック",
+  "ambience.visual.signal": "狼煙　%s ブロック",
+  "ambience.visual.error": "設定を保存できませんでした"
+}

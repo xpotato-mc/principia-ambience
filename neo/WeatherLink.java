@@ -20,7 +20,14 @@ import net.neoforged.neoforge.network.registration.NetworkRegistry;
 /** Optional S2C bridge. No client classes are linked on a dedicated server. */
 @Mod("principia_ambience")
 public final class WeatherLink {
-    public WeatherLink(IEventBus bus) {
+    private static final class ClientSettings {
+        static void register(net.neoforged.fml.ModContainer container){
+            container.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class,
+                (mod,parent)->new VisualScreen(parent));
+        }
+    }
+    public WeatherLink(IEventBus bus, net.neoforged.fml.ModContainer container) {
+        if(net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) ClientSettings.register(container);
         bus.addListener(WeatherLink::register);
         NeoForge.EVENT_BUS.addListener(WeatherLink::after);
     }
