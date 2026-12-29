@@ -1,5 +1,6 @@
 package net.xpotato.ambience.mixin;
 
+import static net.xpotato.ambience.Visuals.Feature.*;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractSoundInstance;
@@ -19,8 +20,10 @@ abstract class MixMixin {
         var id=sound.getLocation();
         if(!"minecraft".equals(id.getNamespace())) return;
         var bus=sound.getSource();
-        float factor=Mix.vanilla(id.getPath(),bus==SoundSource.PLAYERS,bus==SoundSource.BLOCKS,Fire.ENABLED);
-        if(Fire.ENABLED && bus==SoundSource.BLOCKS && Mix.appliance(id.getPath()) && !sound.isRelative()){
+        boolean burn=Fire.ENABLED && BURN.on();
+        float factor=Mix.vanilla(id.getPath(),bus==SoundSource.PLAYERS,bus==SoundSource.BLOCKS,burn);
+        if(!DAMPING.on() && !Mix.appliance(id.getPath()) && !id.getPath().equals("block.fire.ambient") && !id.getPath().equals("block.campfire.crackle"))return;
+        if(burn && bus==SoundSource.BLOCKS && Mix.appliance(id.getPath()) && !sound.isRelative()){
             var eye=Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
             double dx=eye.x-sound.getX(),dy=eye.y-sound.getY(),dz=eye.z-sound.getZ();
             factor*=Mix.distance(dx*dx+dy*dy+dz*dz);

@@ -1,5 +1,6 @@
 package net.xpotato.ambience;
 
+import static net.xpotato.ambience.Visuals.Feature.*;
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.client.Minecraft;
@@ -52,7 +53,7 @@ public final class Scene {
         }
         void update(ClientLevel world,String selected,int cx,int cy,int cz) {
             var random=ThreadLocalRandom.current();
-            boolean enabled=species.equals(selected);
+            boolean enabled=INSECTS.on() && species.equals(selected);
             if (enabled && !active) {
                 bearing=random.nextDouble(2*Math.PI);
                 lead=random.nextInt(2);
@@ -93,10 +94,10 @@ public final class Scene {
 
     public boolean replaces(SoundEvent event) {
         if (event==SoundEvents.FIRE_AMBIENT || event==SoundEvents.CAMPFIRE_CRACKLE )
-            return Fire.ENABLED && fire.active();
-        if (event==SoundEvents.FURNACE_FIRE_CRACKLE) return Fire.ENABLED && furnace.active();
-        if (event == SoundEvents.WATER_AMBIENT) return water.active() || waterBed.active();
-        return event == SoundEvents.WEATHER_RAIN && rain.active();
+            return BURN.on() && Fire.ENABLED && fire.active();
+        if (event==SoundEvents.FURNACE_FIRE_CRACKLE) return BURN.on() && Fire.ENABLED && furnace.active();
+        if (event == SoundEvents.WATER_AMBIENT) return STREAM.on() && (water.active() || waterBed.active());
+        return RAIN_AUDIO.on() && event == SoundEvents.WEATHER_RAIN && rain.active();
     }
 
     private int climateAge,afterRain;
@@ -165,17 +166,17 @@ public final class Scene {
         }
         boolean wet=world.isRainingAt(here);
         long hour=Math.floorMod(world.getDayTime(),24000L);
-        if (wet) rain.offer(0,here,false);
+        if (wet && RAIN_AUDIO.on()) rain.offer(0,here,false);
         String biome=world.getBiome(here).unwrapKey().map(key -> key.location().toString()).orElse("");
-        if (outside) air.offer(0,here,false);
+        if (outside && AIR.on()) air.offer(0,here,false);
         double strength=flow.strength();
         wind.multiplier=(float)Math.sqrt(strength);
         canopy.clear(); streams.clear();
         if (outside && strength>0) {
-            wind.offer(0,new BlockPos(cx+flow.sourceX(),cy+1,cz+flow.sourceZ()),false);
+            if(WIND_AUDIO.on())wind.offer(0,new BlockPos(cx+flow.sourceX(),cy+1,cz+flow.sourceZ()),false);
             if (TRACE) System.out.println("Ambience flow "+flow+" source "+wind.position);
             var r=ThreadLocalRandom.current();
-            if (!Boolean.getBoolean("ambience.disable.drift") && strength>.09 && !wet) {
+            if (DRIFT.on() && !Boolean.getBoolean("ambience.disable.drift") && strength>.09 && !wet) {
                 for (int i=0;i<1+(int)(strength*4);i++) {
                     var dust=Minecraft.getInstance().particleEngine.createParticle(ParticleTypes.WHITE_ASH,
                         cx+r.nextDouble(-4,4),cy+r.nextDouble(.5,3.3),cz+r.nextDouble(-4,4),0,0,0);
@@ -220,7 +221,7 @@ public final class Scene {
                 var state=world.getBlockState(probe);
                 if(state.isAir()) continue;
                 var b=state.getBlock();
-                if(Fire.ENABLED) {
+                if(Fire.ENABLED && BURN.on()) {
                     Layer appliance=b==Blocks.FURNACE?furnace:b==Blocks.SMOKER?smoker:b==Blocks.BLAST_FURNACE?blast:null;
                     if(appliance!=null && d<appliance.distance && state.getValue(AbstractFurnaceBlock.LIT)){
                         appliance.offer(d,new BlockPos(cx+dx,cy+dy,cz+dz),false);
@@ -245,12 +246,12 @@ public final class Scene {
                     canopy.add(dx,dz,d);
             }
         }
-        spread(canopy,here,leafBed,leaves,.80+strength*.60,.42,3);
-        spread(streams,here,waterBed,water,1,.60,0);
+        if(LEAF.on())spread(canopy,here,leafBed,leaves,.80+strength*.60,.42,3);
+        if(STREAM.on())spread(streams,here,waterBed,water,1,.60,0);
         float trim=Mix.bankTrim(furnace.weight(),smoker.weight(),blast.weight());
         furnace.multiplier*=trim;smoker.multiplier*=trim;blast.multiplier*=trim;
         for (Layer layer : layers) layer.update(wet);
-        if(bank!=null && !Boolean.getBoolean("ambience.disable.fireflies")
+        if(FIREFLIES.on() && bank!=null && !Boolean.getBoolean("ambience.disable.fireflies")
             && Ecology.fireflies(biome,hour,calendarDay,!frozen,wet,temp,moisture,flow.speed())
             && !local.owns(world,cx,cy,cz,"firefly")) {
             var rng=ThreadLocalRandom.current();
@@ -266,6 +267,7 @@ public final class Scene {
                 }
             }
         }
+        if(!WILDLIFE.on())return;
         if(pause>0) pause--;
         else {
             String call=Ecology.pick(biome,hour,calendarDay,outside,frozen,bank!=null,temp,moisture,wet,lastAnimal,id -> local.owns(world,cx,cy,cz,id));

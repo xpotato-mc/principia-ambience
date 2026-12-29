@@ -1,5 +1,6 @@
 package net.xpotato.ambience;
 
+import static net.xpotato.ambience.Visuals.Feature.*;
 import java.lang.ref.WeakReference;
 import net.minecraft.client.Minecraft;
 import net.irisshaders.iris.gl.uniform.UniformHolder;
@@ -41,6 +42,7 @@ public final class IrisWind {
     }
 
     private static Vector3f snapshot(boolean velocity) {
+        if(!SHADER_WIND.on())return velocity?FLOW.zero():OFFSET.zero();
         Object scene=Minecraft.getInstance().level;
         float now=SystemTimeUniforms.TIMER.getFrameTimeCounter();
         if (scene!=previous.get()) {

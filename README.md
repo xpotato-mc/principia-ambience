@@ -1,8 +1,8 @@
 # Principia: Ambience
 
-### 0.2.1-dev.1（開発版）
+### 0.2.1-dev.2（開発版）
 
-Fabric・NeoForge 共通で焚き火の音を[実録音](FIRE-AUDIO.md)に差し替え、炎の形、煙柱と火の粉、葉擦れと流水の聞こえ方を更新しました。[描画・音響の詳細](FIRE.md)と[開発版の配布ページ](https://github.com/xpotato-mc/principia-ambience/releases/tag/v0.2.1-dev.1)を参照してください。下記は安定版の案内です。
+「設定 → Ambience」で立体炎・通常の煙・狼煙・火の粉を個別に切り替えられます。焚き火の[実録音](FIRE-AUDIO.md)は低音を抑えました。以前の音は「音響 → 低音を抑える」をオフにすると選べます。[描画・音響の詳細](FIRE.md)と[開発版の配布ページ](https://github.com/xpotato-mc/principia-ambience/releases/tag/v0.2.1-dev.2)を参照してください。下記は安定版の案内です。
 
 ### NeoForge 0.2.0
 

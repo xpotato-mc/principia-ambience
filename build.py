@@ -27,6 +27,13 @@ names.update(SmokerBlock='class_3716',BlastFurnaceBlock='class_3710',FurnaceBloc
              getNamespace='method_12836',getPath='method_12832',PLAYERS='field_15248',FIRE_AMBIENT='field_14993',
              FURNACE_FIRE_CRACKLE='field_15006',CAMPFIRE_CRACKLE='field_17483')
 names.update(KeyboardHandler='class_309',keyPress='method_1466',screen='field_1755',setScreen='method_1507',Screen='class_437',Button='class_4185',GuiGraphics='class_332',Component='class_2561',literal='method_43470',setBoundingBox='method_3067')
+names.update(PackLocationInfo='class_9224',PackResources='class_3262',PackType='class_3264',
+             AbstractPackResources='class_3255',PackRepository='class_3283',PackSource='class_5352',
+             IoSupplier='class_7367',ResourceOutput='class_7664',BUILT_IN='field_25348',CLIENT_RESOURCES='field_14188',
+             getRootResource='method_14410',getResource='method_14405',listResources='method_14408',
+             getNamespaces='method_14406',packId='method_14409',openAllSelected='method_29211',
+             getResourcePackRepository='method_1520',reloadResourcePacks='method_1521',
+             ParticleOptions='class_2394')
 def convert(s):
     if 'class OptionsMixin ' in s:
         s=s.replace('Lnet/minecraft/client/gui/layouts/HeaderAndFooterLayout;', 'Lnet/minecraft/class_8132;').replace('Lnet/minecraft/client/gui/layouts/LayoutElement;', 'Lnet/minecraft/class_8021;')
@@ -35,8 +42,10 @@ def convert(s):
                 addChild='method_52736',builder='method_46430',width='method_46432',build='method_46431')
         s=re.sub(r'\b\w+\b',lambda m:ui.get(m[0],m[0]),s)
     if 'class VisualScreen ' in s:
+        s=s.replace(",SWAY,SHADER_WIND}", "}")  # NeoForge suspension and Weather bridge only
         s=s.replace('Component.translatable("ambience.visual.flames",','Component.method_43469("ambience.visual.flames",').replace('Component.translatable("ambience.visual.signal",','Component.method_43469("ambience.visual.signal",')
-        gui=dict(translatable='method_43471',render='method_25394',width='field_22789',height='field_22790',init='method_25426',font='field_22793',title='field_22785',onClose='method_25419',builder='method_46430',bounds='method_46434',build='method_46431',drawCenteredString='method_27534',addRenderableWidget='method_37063')
+        s=s.replace('Component.translatable("ambience.toggle",','Component.method_43469("ambience.toggle",')
+        gui=dict(rebuildWidgets='method_41843',setMessage='method_25355',translatable='method_43471',render='method_25394',width='field_22789',height='field_22790',init='method_25426',font='field_22793',title='field_22785',onClose='method_25419',builder='method_46430',bounds='method_46434',build='method_46431',drawCenteredString='method_27534',addRenderableWidget='method_37063')
         s=re.sub(r'\b\w+\b',lambda m:gui.get(m[0],m[0]),s)
     if "class IrisWind " in s: s=s.replace("SuspensionUniforms.bindLines(uniforms);","")
     if "class VesperPack " in s or "class SmokeRules " in s: return s
@@ -88,6 +97,9 @@ for loader in sys.argv[1:] or ['fabric','neoforge']:
     flame_texture.generate(dest)
     import torch_model
     torch_model.generate(dest)
+    (dest/'fire-overlay/assets').mkdir(parents=True)
+    shutil.move(dest/'assets/minecraft',dest/'fire-overlay/assets/minecraft')
+    shutil.copytree('fire-original',dest/'fire-original')
     soundfile=dest/'assets/ambience/sounds.json'
     events=json.loads(soundfile.read_text())
     for key in 'blackbird dove treefrog plover willowtit woodpigeon cuckoo bluetit greattit warbler toad owl wolf fox deer uguisu lessercuckoo turtledove crossbill nuthatch drum toucan coqui howler gull tern scops nightjar minmin tsukutsuku kuma matsu kane emma mejiro umineko toratsugumi yotaka sankocho oruri kibitaki isohiyo mozu'.split():
@@ -108,7 +120,7 @@ for loader in sys.argv[1:] or ['fabric','neoforge']:
     if loader=='fabric': shutil.copy('fabric/AmbienceMenu.java',src)
     cp=os.environ[loader.upper()+'_JAR']+os.pathsep+os.environ['LIBS']
     subprocess.run(['java','-m','jdk.compiler/com.sun.tools.javac.Main','-proc:none','-source','21','-target','21','-sourcepath',str(src),'-classpath',cp,'-d',str(dest),*map(str,src.glob('*.java'))],check=True)
-    (dest/'ambience.mixins.json').write_text(json.dumps({'required':True,'minVersion':'0.8','package':'net.xpotato.ambience.mixin','compatibilityLevel':'JAVA_21','client':['FireMixin','OpenFireMixin','FurnaceMixin','SceneMixin','SmokeMixin','IrisMixin','MixMixin','VisualKeyMixin','OptionsMixin']+(['SignWindMixin'] if loader=='neoforge' else []),'injectors':{'defaultRequire':1}}))
+    (dest/'ambience.mixins.json').write_text(json.dumps({'required':True,'minVersion':'0.8','package':'net.xpotato.ambience.mixin','compatibilityLevel':'JAVA_21','client':['FirePackMixin','FireMixin','OpenFireMixin','FurnaceMixin','SceneMixin','SmokeMixin','IrisMixin','MixMixin','VisualKeyMixin','OptionsMixin']+(['SignWindMixin'] if loader=='neoforge' else []),'injectors':{'defaultRequire':1}}))
     if loader=='fabric':
         (dest/'fabric.mod.json').write_text(json.dumps(dict(schemaVersion=1,id='principia_ambience',version=version,name='Principia: Ambience',license=LICENSE,environment='client',entrypoints={'modmenu':['net.xpotato.ambience.AmbienceMenu']},mixins=['ambience.mixins.json'],depends=dict({'fabric-resource-loader-v0':'*'},minecraft='1.21.1',fabricloader='>=0.16.0',java='>=21'))))
     else:

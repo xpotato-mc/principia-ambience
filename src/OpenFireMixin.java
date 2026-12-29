@@ -1,5 +1,6 @@
 package net.xpotato.ambience.mixin;
 
+import static net.xpotato.ambience.Visuals.Feature.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
@@ -18,6 +19,6 @@ abstract class OpenFireMixin {
         target="Lnet/minecraft/world/level/Level;addParticle(Lnet/minecraft/core/particles/ParticleOptions;DDDDDD)V"),
         cancellable=true)
     private void ambience$smoke(BlockState state, Level world, BlockPos pos, RandomSource random, CallbackInfo ci) {
-        if (FlameMesh.covers(world,pos)) ci.cancel();
+        if (SMOKE_FX.on() && FlameMesh.covers(world,pos)) ci.cancel();
     }
 }

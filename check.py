@@ -20,7 +20,7 @@ for loader in ('fabric','neoforge'):
         assert json.loads(z.read(hearth+".mcmeta"))["animation"]["frametime"]==1
         for prefix in ('','soul_'):
             for model in ('torch','wall_torch'):
-                obj=json.loads(z.read('assets/minecraft/models/block/'+prefix+model+'.json'))
+                obj=json.loads(z.read('fire-overlay/assets/minecraft/models/block/'+prefix+model+'.json'))
                 assert len(obj['elements'])==2
                 shaft,tip=obj['elements']
                 assert tip['to'][0]-tip['from'][0] <= shaft['to'][0]-shaft['from'][0]
@@ -82,8 +82,10 @@ for loader in ('fabric','neoforge'):
 # Verify floor fallback and wall / ceiling routing in both release archives.
 for loader in ('fabric','neoforge'):
     with zipfile.ZipFile(f'principia-ambience-{loader}-1.21.1-{VERSION}.jar') as z:
+        assert not any(n.startswith('assets/minecraft/') for n in z.namelist())
+        assert z.read('fire-original/embers0.ogg')==pathlib.Path('fire-original/embers0.ogg').read_bytes()
         for name in ('fire','soul_fire'):
-            parts=json.loads(z.read('assets/minecraft/blockstates/'+name+'.json'))['multipart']
+            parts=json.loads(z.read('fire-overlay/assets/minecraft/blockstates/'+name+'.json'))['multipart']
             assert len(parts)==(6 if name=='fire' else 1)
             assert parts[0]['apply']['model']=='ambience:block/'+name+'_base'
             assert len(json.loads(z.read('assets/ambience/models/block/'+name+'_base.json'))['elements'])==3

@@ -1,5 +1,6 @@
 package net.xpotato.ambience;
 
+import static net.xpotato.ambience.Visuals.Feature.*;
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -49,7 +50,7 @@ public final class Fire {
             // Only change sparks and sound. Block entity owns cooking and signal smoke.
             x += rng.nextDouble(-.21, .21);
             z += rng.nextDouble(-.21, .21);
-        } else if (!FlameMesh.covers(world,pos) && rng.nextInt(3) == 0 && (!wall || world.getBlockState(new BlockPos(pos.getX(),pos.getY()+1,pos.getZ())).isAir())) {
+        } else if ((!SMOKE_FX.on() || !FlameMesh.covers(world,pos)) && (FIRE_MESH.on() || SMOKE_FX.on()) && (!SMOKE_FX.on() || rng.nextInt(3) == 0) && (!wall || world.getBlockState(new BlockPos(pos.getX(),pos.getY()+1,pos.getZ())).isAir())) {
             world.addParticle(ParticleTypes.SMOKE, x, y+.05, z, gust*.5+sway, .018, cross*.5+sway*.6);
         }
         if (levelId!=System.identityHashCode(world) || time<lastTick) {
@@ -64,20 +65,20 @@ public final class Fire {
             if(!tracked) nextSnap=time+rng.nextInt(230,540);
             if(Boolean.getBoolean("ambience.trace")) System.out.println("Ambience snap "+pos+" time="+time);
         }
-        if (!FlameMesh.ACTIVE || !FlameMesh.covers(world,pos))
+        if ((!camp && !FIRE_MESH.on() && SMOKE_FX.on()) || (FIRE_MESH.on() && !FlameMesh.covers(world,pos)))
             world.addParticle(soul ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.FLAME,
                 x, y, z, gust*.12+sway, pop ? .031 : .009, cross*.12+sway*.55);
-        if (pop && !FlameMesh.covers(world,pos)) {
+        if (pop && SPARKS.on() && !FlameMesh.covers(world,pos)) {
             for (int i=0; i<3; i++) {
                 world.addParticle(soul ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.SMALL_FLAME,
                     x, y, z, gust*.4+rng.nextDouble(-.035,.035), rng.nextDouble(.035,.085), cross*.4+rng.nextDouble(-.035,.035));
             }
         }
-        if (pop || (!camp && time>=nextTick && rng.nextInt(7)==0)) {
+        if ((pop && SNAP_FX.on()) || (!camp && WICK_FX.on() && time>=nextTick && rng.nextInt(7)==0)) {
             if (!pop) nextTick=time+rng.nextInt(110,240);
             world.playLocalSound(x,y,z,pop ? SNAP : TICK,SoundSource.BLOCKS,
                 Mix.FIRE*(pop ? .082f*Mix.SNAP : .034f),(soul ? .8f : .95f)+rng.nextFloat()*.1f,false);
         }
-        return true;
+        return camp ? BURN.on() : FIRE_MESH.on() || SMOKE_FX.on();
     }
 }

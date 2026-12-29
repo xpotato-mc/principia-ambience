@@ -1,5 +1,6 @@
 package net.xpotato.ambience;
 
+import static net.xpotato.ambience.Visuals.Feature.*;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.lang.ref.WeakReference;
 import java.util.HashMap;
@@ -43,6 +44,7 @@ public final class FlameMesh extends Particle {
     // Use the nearest campfire only, with priority for a nearby active burst.
     static Vector4f light(Vector4f output) {
         output.zero();
+        if(!LIGHT.on()) return output;
         Sources group=current.get();
         var game=Minecraft.getInstance();
         ClientLevel w=game.level;
@@ -66,6 +68,7 @@ public final class FlameMesh extends Particle {
     // w is the horizontal radius in blocks. Compress the heated region below a ceiling.
     static void heat(Vector4f[] slots) {
         for(var v:slots)v.zero();
+        if(!HEAT.on())return;
         var group=current.get();
         var game=Minecraft.getInstance();
         if(group==null || game.level==null)return;
@@ -93,7 +96,7 @@ public final class FlameMesh extends Particle {
     // Signal lifetime is independent of the configurable flame radius.
     private static final HashMap<BlockPos,WeakReference<Signal>> signals=new HashMap<>();
     public static boolean signal(Level level,BlockPos p) {
-        if(!ACTIVE || !(level instanceof ClientLevel w) || Boolean.getBoolean("ambience.vanillaSignal")) return false;
+        if(!SIGNAL_FX.on() || !ACTIVE || !(level instanceof ClientLevel w) || Boolean.getBoolean("ambience.vanillaSignal")) return false;
         var previous=signals.get(p);
         Signal old=previous==null?null:previous.get();
         if(old!=null && old.world==w && old.isAlive())return true;
@@ -120,7 +123,7 @@ public final class FlameMesh extends Particle {
         }
         @Override public ParticleRenderType getRenderType(){return ParticleRenderType.TERRAIN_SHEET;}
         @Override public void tick(){
-            if(!world.hasChunkAt(pos.getX(),pos.getZ())){super.remove();return;}
+            if(!SIGNAL_FX.on() || !world.hasChunkAt(pos.getX(),pos.getZ())){super.remove();return;}
             var state=world.getBlockState(pos);
             if(kind(state)!=CAMP || !state.getValue(CampfireBlock.SIGNAL_FIRE)){super.remove();return;}
             if(ticks++%10==0){
@@ -134,7 +137,7 @@ public final class FlameMesh extends Particle {
             var eye=camera.getPosition();
             double dx=pos.getX()+.5-eye.x,dy=pos.getY()-eye.y,dz=pos.getZ()+.5-eye.z;
             double fade=Visuals.fade(dx*dx+dz*dz,Visuals.signal);
-            if(fade<=0)return;
+            if(!SIGNAL_FX.on() || fade<=0)return;
             var sprite=Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(HAZE);
             double age=ticks+partial;
             if(TRACE && reported!=ticks && ticks%20==0){
@@ -314,6 +317,11 @@ public final class FlameMesh extends Particle {
             trail(out,t,px,py,pz,fade);
             if(type!=OVEN)return;
         }
+        if(!FIRE_MESH.on()){
+            if(type!=OVEN)trail(out,t,px,py,pz,fade);
+            sparks(out,t,px,py,pz,fade);
+            return;
+        }
         double flash=FlameMotion.pulse(t-burstAt);
         boolean torch=type==TORCH_KIND, oven=type==OVEN;
         // Cover only the lit mouth while the close-range flames are active.
@@ -411,7 +419,7 @@ public final class FlameMesh extends Particle {
     }
 
     private void trail(VertexConsumer out,double t,double x,double y,double z,double fade){
-        if(smoke==SmokeRules.Mode.NONE || (type==CAMP && state.getValue(CampfireBlock.SIGNAL_FIRE)))return;
+        if(!SMOKE_FX.on() || smoke==SmokeRules.Mode.NONE || (type==CAMP && state.getValue(CampfireBlock.SIGNAL_FIRE)))return;
         if(low && (type==TORCH_KIND || type==FOOD))return;
         double fx=0,fz=0;
         if(type==OVEN || type==BLAST){
@@ -481,6 +489,7 @@ public final class FlameMesh extends Particle {
     }
 
     private void sparks(VertexConsumer out,double t,double x,double y,double z,double fade){
+        if(!SPARKS.on())return;
         boolean hearth=type==CAMP || type==OPEN, oven=type==OVEN;
         if(low && !oven && !hearth)return;
         if(oven){

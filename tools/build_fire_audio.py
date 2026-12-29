@@ -70,6 +70,23 @@ mix=warm+crackle
 d=np.abs(np.diff(mix,prepend=mix[-1]))
 index=np.argmin((d+np.abs(mix)*.1+rms(mix,120)*.1)[R:2*R])+R
 warm,crackle,mix=[np.roll(v,-index) for v in (warm,crackle,mix)]
+# Preserve the original loop phase and the upper-band transients.
+# Reduce steady rumble below the crossover and damp low-end swells.
+floor=rms(warm,3800)
+warm*=.48*np.minimum(1,(np.median(floor)/(floor+1e-10))**.65)
+warm=s.sosfiltfilt(s.butter(2,235,fs=R,btype='highpass',output='sos'),np.tile(warm,3))[len(warm):2*len(warm)]
+# Retain a continuous floor between pops. The gain is shared so it never
+# changes the bass/treble ratio, and the transient guard keeps attacks intact.
+for _ in range(3):
+    mixed=warm+crackle
+    level=np.sqrt(nd.uniform_filter1d(mixed*mixed,320,mode='wrap').clip(1e-12))
+    soft=nd.minimum_filter1d(level,190,mode='wrap')
+    gain=nd.uniform_filter1d(np.clip(.0127/(soft+1e-9),1,1.55),140,mode="wrap")
+    guard=nd.maximum_filter1d(np.abs(mixed),130,mode="wrap")
+    gain=np.maximum(1,np.minimum(gain,.46/(guard+1e-9)))
+    warm*=gain
+    crackle*=gain
+mix=warm+crackle
 for name,a in [('low',warm),('detail',crackle)]:
     write(scratch/(name+'.wav'),R,a.astype('float32'))
 bed=render('embers0',mix)

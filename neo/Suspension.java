@@ -1,5 +1,6 @@
 package net.xpotato.ambience;
 
+import static net.xpotato.ambience.Visuals.Feature.*;
 import java.util.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -63,6 +64,7 @@ public final class Suspension {
         return b;
     }
     public static void sign(BlockPos p,PoseStack pose,float partial){
+        if(!SWAY.on())return;
         var world=Minecraft.getInstance().level;
         if(world==null || !(world.getBlockState(p).getBlock() instanceof CeilingHangingSignBlock))return;
         enter(world);
@@ -108,6 +110,7 @@ public final class Suspension {
     }
     public static void fill(Vector4f[] anchor,Vector4f[] tilt){
         for(var v:anchor)v.zero();
+        if(!SWAY.on()){for(var v:tilt)v.zero();clear();return;}
         var game=Minecraft.getInstance();
         if(game.level==null){clear();return;}
         enter(game.level);
