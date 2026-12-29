@@ -11,7 +11,7 @@ Ambience は Minecraft Java 版の環境音と、松明や焚き火の炎・火�
 
 **[配布ファイルとリリースノート](https://github.com/xpotato-mc/principia-ambience/releases/tag/v0.1.0-rc.2)** · [野鳥4種を試聴する（MP3・48秒）](https://github.com/xpotato-mc/principia-ambience/releases/download/v0.1.0-rc.2/Ambience-RC1-Birds.mp3)
 
-[開発版 0.2.0-dev.6 の炎、音量設定、Vesper 連携](FIRE.md)
+[開発版 0.2.0-dev.7 の白煙・黒煙・無煙、陽炎、音量設定](FIRE.md)
 
 ## 焚き火と松明
 
@@ -66,7 +66,7 @@ Minecraft Java 1.21.1 と Java 21 を使用します。プレイする環境に�
 
 - **Principia Weather** を NeoForge で併用すると、季節・気温・湿度が鳴き声に反映されます。北風なら北から風音が聞こえ、煙や火の粉は南へ流れます。Weather がない場合はバニラの時刻と天候、地形を使います。
 - **Strata** の対応バイオームにも鳴き声を割り当てています。登録された生き物が近くにいると、その種の環境音を抑えます。
-- **Vesper** の風に連動する描画には、風の情報を受け取れるシェーダーが必要です。今回の配布物にシェーダーは含まれません。
+- **Vesper** で陽炎を表示するには、[開発版の連携手順](FIRE.md) に従ってください。Vesper 本体は別途入手してください。
 
 ## ライセンスとMODパックへの同梱
 

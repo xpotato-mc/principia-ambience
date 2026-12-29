@@ -61,6 +61,33 @@ public final class FlameMesh extends Particle {
         }
         return output;
     }
+    // w is the horizontal radius in blocks. Compress the heated region below a ceiling.
+    static void heat(Vector4f[] slots) {
+        for(var v:slots)v.zero();
+        var group=current.get();
+        var game=Minecraft.getInstance();
+        if(group==null || game.level==null)return;
+        var eye=game.gameRenderer.getMainCamera().getPosition();
+        for(var f:group.live.values()){
+            if(f.world!=game.level || f.lease<=0 || !f.isAlive())continue;
+            double r=switch(f.type){case CAMP->f.low?.21:.39;case TORCH_KIND->f.low?.052:.136;case OVEN->.145;default->.32;};
+            double h=switch(f.type){case CAMP->f.low?.49:1.04;case TORCH_KIND->f.low?.11:.405;case OVEN->.245;default->.85;};
+            float x=(float)(f.baseX-eye.x+f.air.dx()*h*.68),y=(float)(f.baseY-eye.y+h),z=(float)(f.baseZ-eye.z+f.air.dz()*h*.68);
+            if(f.type==OVEN) {
+                var face=f.state.getValue(AbstractFurnaceBlock.FACING);
+                x+=.09f*face.getStepX(); z+=.09f*face.getStepZ();
+            }
+            float d=x*x+y*y+z*z;
+            if(d>81 || d<.04)continue;
+            for(int i=0;i<slots.length;i++) {
+                var v=slots[i];
+                if(v.w!=0 && (v.lengthSquared()-v.w*v.w)<=d) continue;
+                for(int j=slots.length-1;j>i;j--)slots[j].set(slots[j-1]);
+                v.set(x,y,z,(float)r);
+                break;
+            }
+        }
+    }
     private static long at;
     static void flash(Level w, BlockPos p, long time) {
         lastWorld=new WeakReference<>(w);
@@ -109,6 +136,9 @@ public final class FlameMesh extends Particle {
     private final BlockState state;
     private final int type;
     private final boolean soul;
+    private final SmokeRules.Mode setting;
+    private SmokeRules.Mode smoke=SmokeRules.Mode.NONE;
+    private final BlockPos below;
     private final double baseX,baseY,baseZ,seed;
     private int lease=15,silent,ageTicks;
     private Wind air=Wind.CALM;
@@ -118,6 +148,9 @@ public final class FlameMesh extends Particle {
     private FlameMesh(ClientLevel w,BlockPos p,BlockState s) {
         super(w,p.getX()+.5,p.getY()+.5,p.getZ()+.5);
         world=w;pos=p;state=s;type=kind(s);
+        below=new BlockPos(p.getX(),p.getY()-1,p.getZ());
+        setting=SmokeRules.setting(type==CAMP?"campfire":type==OVEN?"furnace":"torch",
+                w.dimension().location().toString(),p.getX(),p.getY(),p.getZ());
         above=new BlockPos(p.getX(),p.getY()+1,p.getZ());
         var b=s.getBlock();
         wall=b==Blocks.WALL_TORCH || b==Blocks.SOUL_WALL_TORCH;
@@ -143,7 +176,11 @@ public final class FlameMesh extends Particle {
             super.remove();return;
         }
         if(ageTicks%5==0) low=!world.getBlockState(above).isAir();
-        if(ageTicks++%10==0) exposed=type!=OVEN && world.canSeeSky(above);
+        if(ageTicks++%10==0) {
+            exposed=type!=OVEN && world.canSeeSky(above);
+            if(type!=OPEN) smoke=SmokeRules.choose(setting,soul,exposed && world.isRainingAt(above),
+                    world.getBlockState(below).getBlock()==Blocks.COAL_BLOCK,type==CAMP);
+        }
         air=exposed && (Object)world instanceof Wind.Receiver r?r.ambience$wind():Wind.CALM;
     }
     @Override public ParticleRenderType getRenderType() { return ParticleRenderType.TERRAIN_SHEET; }
@@ -256,7 +293,8 @@ public final class FlameMesh extends Particle {
     private void debris(VertexConsumer out,double t,double x,double y,double z,double ux,double uz,double fade,boolean spark) {
         boolean camp=type==CAMP, oven=type==OVEN;
         if(low && !oven && !camp) return;
-        if(!spark && camp && state.getValue(CampfireBlock.SIGNAL_FIRE)) return;
+        if(!spark && (smoke==SmokeRules.Mode.NONE || (camp && state.getValue(CampfireBlock.SIGNAL_FIRE)))) return;
+        boolean soot=smoke==SmokeRules.Mode.BLACK;
         if(oven) {
             var face=state.getValue(AbstractFurnaceBlock.FACING);
             x+=face.getStepX()*.027;z+=face.getStepZ()*.027;
@@ -287,9 +325,9 @@ public final class FlameMesh extends Particle {
             double width=spark?(camp?.011:.006)*(1-.44*a):(camp?.15:oven?.055:.049)*(1+1.5*a);
             double length=spark?width*(2.7-1.4*a):width*1.24;
             double fadeOut=low && !oven?Math.min(1,Math.max(0,(pos.getY()+1-baseY-h-length)*8)):1;
-            int alpha=(int)(fade*fadeOut*FlameMotion.envelope(a,spark)*(spark?255:camp?112:84));
+            int alpha=(int)(fade*fadeOut*FlameMotion.envelope(a,spark)*(spark?255:soot?185:camp?116:91));
             if(alpha<27)continue;
-            int r=spark?(soul?95:255):155, g=spark?(soul?211:(int)(210-124*a)):151, b=spark?(soul?255:51):146;
+            int r=spark?(soul?95:255):soot?36:202, g=spark?(soul?211:(int)(210-124*a)):soot?33:202, b=spark?(soul?255:51):soot?32:201;
             for(int j=0;j<4;j++){
                 int sign=j==0 || j==3?-1:1;
                 double dy=j<2?-length:length;

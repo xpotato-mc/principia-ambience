@@ -10,6 +10,11 @@ for loader in ('fabric','neoforge'):
             path='assets/ambience/textures/block/'+name+'.png'
             assert int.from_bytes(z.read(path)[20:24],'big')==size*56
             assert json.loads(z.read(path+'.mcmeta'))['animation']['frametime']==1
+        for snippet in ("heat","apply","light"):
+            path="heat/"+snippet+".glsl"
+            assert z.read(path)==pathlib.Path(path).read_bytes()
+        for cls in ("VesperPack","SmokeRules"):
+            assert "net/xpotato/ambience/"+cls+".class" in z.namelist()
         hearth="assets/ambience/textures/block/hearth.png"
         assert int.from_bytes(z.read(hearth)[20:24],"big")==32*56
         assert json.loads(z.read(hearth+".mcmeta"))["animation"]["frametime"]==1

@@ -136,6 +136,7 @@ public final class Scene {
 
     private final FlameMesh.Sources flames = new FlameMesh.Sources();
     public void sample(ClientLevel world,int cx,int cy,int cz) {
+        VesperPack.discover();
         if (remaining>0 && --remaining==0) calendarDay=0;
         if(climateAge>0 && --climateAge==0) temp=humidity=Double.NaN;
         flow=filter.advance();

@@ -1,5 +1,5 @@
 diff --git a/shaders/lib/occlusion.glsl b/shaders/lib/occlusion.glsl
-index 166224f..27c27cf 100644
+index 5dfd234..28294c3 100644
 --- a/shaders/lib/occlusion.glsl
 +++ b/shaders/lib/occlusion.glsl
 @@ -1,3 +1,4 @@
@@ -7,9 +7,9 @@ index 166224f..27c27cf 100644
  // Stop at the light cell. Starting just outside the receiver avoids self-shadowing.
  vec3 transmission(vec3 start,ivec3 target,float distanceToLamp){
      vec3 ray=vec3(target)+.5-start;
-@@ -86,6 +87,11 @@ vec3 lampFilter(vec3 p,vec3 n,bool solidWall,out vec3 fire){
+@@ -92,6 +93,11 @@ vec3 lampFilter(vec3 p,vec3 n,bool solidWall,bool ground,out vec3 fire){
                  if(slot==2){
-                     vec3 hue=(code&0x400000u)!=0u ? vec3(.16,.76,1.) : vec3(1.,.55,.18);
+                     vec3 hue=(code&soulFlag)!=0u ? vec3(.16,.76,1.) : vec3(1.,.55,.18);
                      float wrap=.52+.48*clamp(facing/max(.01,dist),0.,1.);
 +                    // Preserve the original light path and transmission through glass.
 +                    if(vesperAmbienceFire.w>0. && all(equal(lamp,ivec3(floor(gridPos(vesperAmbienceFire.xyz)))))){
@@ -20,39 +20,54 @@ index 166224f..27c27cf 100644
                  }
              }
 diff --git a/shaders/world0/composite.fsh b/shaders/world0/composite.fsh
-index 0909e9c..3ca03ff 100644
+index 0909e9c..b2bc63d 100644
 --- a/shaders/world0/composite.fsh
 +++ b/shaders/world0/composite.fsh
-@@ -19,6 +19,7 @@ uniform ivec2 eyeBrightnessSmooth;
+@@ -19,6 +19,24 @@ uniform ivec2 eyeBrightnessSmooth;
  uniform vec3 cameraPosition;
  uniform sampler2D shadowtex0, shadowcolor0;
  #include "/lib/beam.glsl"
-+uniform vec4 vesperAmbienceFire;
++uniform vec4 vesperHeat0, vesperHeat1, vesperHeat2, vesperHeat3;
++void hotAir(vec4 src, vec3 ray, float surface, inout vec2 offset) {
++    if(src.w<=0.)return;
++    vec3 scale=vec3(1.,.55,1.);
++    vec3 dir=ray*scale;
++    float along=dot(src.xyz*scale,dir)/dot(dir,dir);
++    if(along<.15 || along>=surface)return;
++    vec3 delta=(ray*along-src.xyz)/src.w;
++    float d=length(delta*scale);
++    if(d>=1.)return;
++    float mask=(1.-smoothstep(.12,1.,d))*(1.-smoothstep(6.,9.,along));
++    mask*=smoothstep(0.,src.w,surface-along)*smoothstep(.15,.65,along);
++    vec2 p=vec2(dot(delta.xz,vec2(.73,.68)),delta.y);
++    float a=p.y*7.-frameTimeCounter*9.+2.*sin(3.*p.x+frameTimeCounter*2.);
++    float b=p.y*13.-frameTimeCounter*15.+p.x*5.+.8*sin(a);
++    vec2 wave=vec2(.66*sin(a)+.34*sin(b),.26*cos(b-.4*a));
++    offset+=mask*wave*min(.0032,.009*src.w/max(.7,along));
++}
  in vec2 uv;
  /* RENDERTARGETS: 0 */
  layout(location=0) out vec4 color;
-@@ -27,6 +28,26 @@ void main(){
+@@ -27,6 +45,24 @@ void main(){
  #if VESPER_DIAGNOSTIC != 0
      return;
  #endif
-+    // Limit heat shimmer to the air above a visible nearby fire.
-+    if(vesperAmbienceFire.w>0. && isEyeInWater==0){
-+        vec3 center=vesperAmbienceFire.xyz+vec3(0.,.82,0.);
-+        vec4 view=gbufferProjectionInverse*vec4(uv*2.-1.,1.,1.);
-+        vec3 direction=mat3(gbufferModelViewInverse)*normalize(view.xyz);
-+        float along=dot(center,direction);
-+        vec3 gap=direction*along-center;
-+        gap.y*=.60;
-+        float mask=1.-smoothstep(.02,.16,dot(gap,gap));
-+        if(mask>0. && along>.45){
-+            float z0=texture(depthtex0,uv).r;
-+            vec4 front=gbufferProjectionInverse*vec4(uv*2.-1.,z0*2.-1.,1.);
-+            if(length(front.xyz)>along*front.w){
-+                vec2 wave=sin(vec2(13.,8.)*frameTimeCounter+gap.y*vec2(-32.,-19.)+gap.xz*16.);
-+                vec2 sampleUV=clamp(uv+wave*vec2(.0014,.0006)*mask*vesperAmbienceFire.w/max(1.,along*.45),.001,.999);
-+                float z1=texture(depthtex0,sampleUV).r;
-+                if(abs(z1-z0)<.003) color.rgb=texture(colortex0,sampleUV).rgb;
-+            }
++    if(vesperHeat0.w>0. && isEyeInWater==0 && vesperImmersion<.001){
++        float z0=texture(depthtex0,uv).r;
++        vec4 scenePoint=gbufferProjectionInverse*vec4(uv*2.-1.,z0*2.-1.,1.);
++        float surface=length(scenePoint.xyz)/max(scenePoint.w,1e-6);
++        vec3 ray=mat3(gbufferModelViewInverse)*normalize(scenePoint.xyz);
++        vec2 shift=vec2(0.);
++        hotAir(vesperHeat0,ray,surface,shift);
++        hotAir(vesperHeat1,ray,surface,shift);
++        hotAir(vesperHeat2,ray,surface,shift);
++        hotAir(vesperHeat3,ray,surface,shift);
++        if(dot(shift,shift)>1e-10){
++            vec2 target=clamp(uv+clamp(shift,vec2(-.0035),vec2(.0035)),.001,.999);
++            float z1=texture(depthtex0,target).r;
++            vec4 other=gbufferProjectionInverse*vec4(target*2.-1.,z1*2.-1.,1.);
++            float distance1=length(other.xyz)/max(other.w,1e-6);
++            if(abs(distance1-surface)<max(.035,.04*surface))color.rgb=texture(colortex0,target).rgb;
 +        }
 +    }
      float immersion=isEyeInWater<=1 ? clamp(vesperImmersion,0.,1.) : 0.;

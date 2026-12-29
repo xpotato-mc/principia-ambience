@@ -24,6 +24,18 @@ public final class IrisWind {
         uniforms.uniform3f(UniformUpdateFrequency.PER_FRAME,"vesperAmbienceOffset",()->snapshot(false));
         Vector4f flame=new Vector4f();
         uniforms.uniform4f(UniformUpdateFrequency.PER_FRAME,"vesperAmbienceFire",()->FlameMesh.light(flame));
+        if(!Boolean.getBoolean("ambience.disableHeat")) {
+            Vector4f[] heat={new Vector4f(),new Vector4f(),new Vector4f(),new Vector4f()};
+            float[] last={Float.NaN};
+            for(int i=0;i<heat.length;i++){
+                final int slot=i;
+                uniforms.uniform4f(UniformUpdateFrequency.PER_FRAME,"vesperHeat"+i,()->{
+                    float now=SystemTimeUniforms.TIMER.getFrameTimeCounter();
+                    if(last[0]!=now){ FlameMesh.heat(heat); last[0]=now; }
+                    return heat[slot];
+                });
+            }
+        }
         if(TRACE) System.out.println("Ambience Iris: uniforms registered");
     }
 
