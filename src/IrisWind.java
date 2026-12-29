@@ -6,6 +6,7 @@ import net.irisshaders.iris.gl.uniform.UniformHolder;
 import net.irisshaders.iris.gl.uniform.UniformUpdateFrequency;
 import net.irisshaders.iris.uniforms.SystemTimeUniforms;
 import org.joml.Vector3f;
+import org.joml.Vector4f;
 
 /** Loaded only via the optional Iris hook. All passes see the same frame snapshot. */
 public final class IrisWind {
@@ -21,6 +22,8 @@ public final class IrisWind {
         UniformHolder uniforms=(UniformHolder)holder;
         uniforms.uniform3f(UniformUpdateFrequency.PER_FRAME,"vesperAmbienceWind",()->snapshot(true));
         uniforms.uniform3f(UniformUpdateFrequency.PER_FRAME,"vesperAmbienceOffset",()->snapshot(false));
+        Vector4f flame=new Vector4f();
+        uniforms.uniform4f(UniformUpdateFrequency.PER_FRAME,"vesperAmbienceFire",()->FlameMesh.light(flame));
         if(TRACE) System.out.println("Ambience Iris: uniforms registered");
     }
 

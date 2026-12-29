@@ -17,7 +17,32 @@ names.update(unwrapKey='method_40230', location='method_29177', hasSkyLight='com
 names.update(Block='class_2248',SNOW='field_10477',SNOW_BLOCK='field_10491',POWDER_SNOW='field_27879',coldEnoughToSnow='method_33599')
 names.update(TagKey='class_6862',Registries='class_7924',EntityType='class_1299',LivingEntity='class_1309',AABB='class_238',ENTITY_TYPE='field_41266',getEntitiesOfClass='method_8390',getType='method_5864',isAlive='method_5805',distanceToSqr='method_5649')
 names.update(GLOW='field_28479',setLifetime='method_3077',scale='method_3087',isAir='method_26215',FOX='field_17943',WOLF='field_6055')
+flame_names = dict(isAlive='method_3086',Particle='class_703',ParticleRenderType='class_3999',Camera='class_4184',VertexConsumer='class_4588',
+    AbstractFurnaceBlock='class_2363',TextureAtlas='class_1059',MutableBlockPos='class_2339',
+    TERRAIN_SHEET='field_17827', LOCATION_BLOCKS='field_5275', FIRE='field_10036', SOUL_FIRE='field_22089', FURNACE='field_10181',
+    getPosition='method_19326',getTextureAtlas='method_1549',getRenderType='method_18122',render='method_3074',
+    getU0='method_4594',getU1='method_4577',getV0='method_4593',getV1='method_4575',
+    addVertex='method_22912',setUv='method_22913',setLight='method_60803')
+names.update(AbstractSoundInstance='class_1102',getVolume='method_4781',getLocation='method_4775',getSource='method_4774',
+             getNamespace='method_12836',getPath='method_12832',PLAYERS='field_15248',FIRE_AMBIENT='field_14993',
+             FURNACE_FIRE_CRACKLE='field_15006',CAMPFIRE_CRACKLE='field_17483')
 def convert(s):
+    s=s.replace('AbstractFurnaceBlock.LIT','AbstractFurnaceBlock.field_11105')
+    if 'class Scene ' in s:
+        s=s.replace('MutableBlockPos','class_2339').replace('probe.set(', 'probe.method_10103(')
+        for k,v in [('FIRE','field_10036'),('SOUL_FIRE','field_22089'),('FURNACE','field_10181'),('AbstractFurnaceBlock','class_2363')]:
+            s=re.sub(r'\b'+k+r'\b',v,s) if k!='FIRE' else s.replace('Blocks.FIRE','Blocks.field_10036')
+    if 'class FlameMesh ' in s:
+        s=s.replace('import com.mojang.blaze3d.vertex.VertexConsumer;','')
+        s=s.replace('AbstractFurnaceBlock.FACING','AbstractFurnaceBlock.field_11104')
+        s=s.replace('cursor.set(', 'cursor.method_10103(').replace('game.level','game.field_1687')
+        s=s.replace('game.gameRenderer.getMainCamera()', 'game.field_1773.method_19418()')
+        s=s.replace('game.getTimer().getGameTimeDeltaPartialTick(', 'game.method_60646().method_60637(')
+        s=s.replace('particleEngine.add(', 'particleEngine.method_3058(').replace('super.remove()', 'super.method_3085()')
+        s=s.replace('.setColor(','.method_1336(').replace('void tick()', 'void method_3070()')
+        for axis,field in zip('xyz',(1352,1351,1350)):
+            s=s.replace('eye.'+axis,'eye.field_'+str(field))
+        s=re.sub(r'\b\w+\b',lambda m:flame_names.get(m[0],m[0]),s)
     s=s.replace('TagKey.create(', 'TagKey.method_40092(').replace('.getType().is(tag)', '.getType().method_20210(tag)')
     s=s.replace('.value().coldEnoughToSnow(','.comp_349().coldEnoughToSnow(')
     s=s.replace('Minecraft.getInstance().level','Minecraft.getInstance().field_1687')
@@ -36,6 +61,8 @@ for loader in sys.argv[1:] or ['fabric','neoforge']:
     src=out/'src';dest=out/'jar'
     src.mkdir(parents=True);dest.mkdir()
     shutil.copytree('assets',dest/'assets')
+    import flame_texture
+    flame_texture.generate(dest)
     soundfile=dest/'assets/ambience/sounds.json'
     events=json.loads(soundfile.read_text())
     for key in 'blackbird dove treefrog plover willowtit woodpigeon cuckoo bluetit greattit warbler toad owl wolf fox deer uguisu lessercuckoo turtledove crossbill nuthatch drum toucan coqui howler gull tern scops nightjar minmin tsukutsuku kuma matsu kane emma mejiro umineko toratsugumi yotaka sankocho oruri kibitaki isohiyo mozu'.split():
@@ -54,7 +81,7 @@ for loader in sys.argv[1:] or ['fabric','neoforge']:
     if loader=='neoforge': shutil.copy('neo/WeatherLink.java',src)
     cp=os.environ[loader.upper()+'_JAR']+os.pathsep+os.environ['LIBS']
     subprocess.run(['java','-m','jdk.compiler/com.sun.tools.javac.Main','-proc:none','-source','21','-target','21','-sourcepath',str(src),'-classpath',cp,'-d',str(dest),*map(str,src.glob('*.java'))],check=True)
-    (dest/'ambience.mixins.json').write_text(json.dumps({'required':True,'minVersion':'0.8','package':'net.xpotato.ambience.mixin','compatibilityLevel':'JAVA_21','client':['FireMixin','SceneMixin','SmokeMixin','IrisMixin'],'injectors':{'defaultRequire':1}}))
+    (dest/'ambience.mixins.json').write_text(json.dumps({'required':True,'minVersion':'0.8','package':'net.xpotato.ambience.mixin','compatibilityLevel':'JAVA_21','client':['FireMixin','SceneMixin','SmokeMixin','IrisMixin','MixMixin'],'injectors':{'defaultRequire':1}}))
     if loader=='fabric':
         (dest/'fabric.mod.json').write_text(json.dumps(dict(schemaVersion=1,id='principia_ambience',version=version,name='Principia: Ambience',license=LICENSE,environment='client',mixins=['ambience.mixins.json'],depends=dict({'fabric-resource-loader-v0':'*'},minecraft='1.21.1',fabricloader='>=0.16.0',java='>=21'))))
     else:

@@ -1,0 +1,194 @@
+package net.xpotato.ambience;
+
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.lang.ref.WeakReference;
+import java.util.HashMap;
+import org.joml.Vector4f;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.Particle;
+import net.minecraft.client.particle.ParticleRenderType;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.BlockState;
+
+/** A stationary particle batches all ribbons of one source in the existing terrain pass. */
+public final class FlameMesh extends Particle {
+    static final boolean ACTIVE=Fire.ENABLED && !Boolean.getBoolean("ambience.disableFlames");
+    private static final ResourceLocation WARM=texture("amber"), COOL=texture("azure");
+    private static ResourceLocation texture(String name) {
+        return ResourceLocation.fromNamespaceAndPath("ambience","block/"+name);
+    }
+
+    private static WeakReference<Level> lastWorld=new WeakReference<>(null);
+    private static BlockPos burst;
+    private static WeakReference<Sources> current=new WeakReference<>(null);
+    static boolean covers(Level w,BlockPos p) {
+        Sources group=current.get();
+        FlameMesh f=group==null?null:group.live.get(p);
+        return f!=null && f.world==w && f.isAlive() && f.lease>0;
+    }
+
+    // Camera-relative coordinates avoid losing precision near the world border.
+    // Use the nearest campfire only, with priority for a nearby active burst.
+    static Vector4f light(Vector4f output) {
+        output.zero();
+        Sources group=current.get();
+        var game=Minecraft.getInstance();
+        ClientLevel w=game.level;
+        if(group==null || w==null) return output;
+        var eye=game.gameRenderer.getMainCamera().getPosition();
+        double now=w.getGameTime()+game.getTimer().getGameTimeDeltaPartialTick(false);
+        double best=100;
+        for(FlameMesh f:group.live.values()) {
+            if(f.world!=w || f.type!=CAMP || f.lease<=0 || !f.isAlive()) continue;
+            double dx=f.baseX-eye.x, dy=f.pos.getY()+.5-eye.y, dz=f.baseZ-eye.z;
+            double sq=dx*dx+dy*dy+dz*dz;
+            double pop=f.pos.equals(burst) && lastWorld.get()==w ? FlameMotion.pulse(now-at):0;
+            double score=sq-pop*100;
+            if(sq>=100 || score>=best) continue;
+            best=score;
+            double intensity=1+.33*(FlameMotion.height(now,f.seed)-1)+.21*pop;
+            output.set((float)dx,(float)dy,(float)dz,(float)(intensity*FlameMotion.fade(sq)));
+        }
+        return output;
+    }
+    private static long at;
+    static void flash(Level w, BlockPos p, long time) {
+        lastWorld=new WeakReference<>(w);
+        burst=new BlockPos(p.getX(),p.getY(),p.getZ());
+        at=time;
+    }
+    private static final int TORCH_KIND=1, CAMP=2, OPEN=3, OVEN=4;
+    private static int kind(BlockState s) {
+        var b=s.getBlock();
+        if (b==Blocks.TORCH || b==Blocks.WALL_TORCH || b==Blocks.SOUL_TORCH || b==Blocks.SOUL_WALL_TORCH) return TORCH_KIND;
+        if (b==Blocks.CAMPFIRE || b==Blocks.SOUL_CAMPFIRE) return s.getValue(CampfireBlock.LIT)?CAMP:0;
+        if (b==Blocks.FIRE || b==Blocks.SOUL_FIRE) return OPEN;
+        if (b==Blocks.FURNACE && s.getValue(AbstractFurnaceBlock.LIT)) return OVEN;
+        return 0;
+    }
+    static final class Sources {
+        private final HashMap<BlockPos,FlameMesh> live=new HashMap<>();
+        private final BlockPos.MutableBlockPos cursor=new BlockPos.MutableBlockPos();
+        private int slice;
+        void sample(ClientLevel w,int cx,int cy,int cz) {
+            if(current.get()!=this) current=new WeakReference<>(this);
+            live.values().removeIf(f->!f.isAlive() || --f.lease<=0 || ++f.silent>10);
+            // One fifth of the sphere per tick. Never request an unloaded column.
+            for(int i=-10+slice;i<=10;i+=5) for(int k=-10;k<=10;k++) {
+                int r=100-i*i-k*k;
+                if (r<0 || !w.hasChunkAt(cx+i,cz+k)) continue;
+                int reach=(int)Math.sqrt(r);
+                for(int j=-reach;j<=reach;j++) {
+                    cursor.set(cx+i,cy+j,cz+k);
+                    var s=w.getBlockState(cursor);
+                    if (s.isAir() || kind(s)==0) continue;
+                    FlameMesh f=live.get(cursor);
+                    if(f!=null) { f.lease=15; continue; }
+                    if(live.size()>=96) continue;
+                    var p=new BlockPos(cx+i,cy+j,cz+k);
+                    f=new FlameMesh(w,p,s);
+                    live.put(p,f);
+                    Minecraft.getInstance().particleEngine.add(f);
+                }
+            }
+            slice=(slice+1)%5;
+        }
+    }
+    private final ClientLevel world;
+    private final BlockPos pos;
+    private final BlockState state;
+    private final int type;
+    private final boolean soul;
+    private final double baseX,baseY,baseZ,seed;
+    private int lease=15,silent,ageTicks;
+    private Wind air=Wind.CALM;
+    private boolean exposed;
+    private FlameMesh(ClientLevel w,BlockPos p,BlockState s) {
+        super(w,p.getX()+.5,p.getY()+.5,p.getZ()+.5);
+        world=w;pos=p;state=s;type=kind(s);
+        var b=s.getBlock();
+        soul=b==Blocks.SOUL_FIRE || b==Blocks.SOUL_CAMPFIRE || b==Blocks.SOUL_TORCH || b==Blocks.SOUL_WALL_TORCH;
+        double px=p.getX()+.5,pz=p.getZ()+.5;
+        double py=p.getY()+switch(type){case TORCH_KIND->.606;case CAMP->.31;case OVEN->.126;default->.02;};
+        if (b==Blocks.WALL_TORCH || b==Blocks.SOUL_WALL_TORCH) {
+            var facing=s.getValue(WallTorchBlock.FACING);
+            px-=.27*facing.getStepX();pz-=.27*facing.getStepZ();py+=.22;
+        } else if(type==OVEN) {
+            var facing=s.getValue(AbstractFurnaceBlock.FACING);
+            px+=.502*facing.getStepX();pz+=.502*facing.getStepZ();
+        }
+        baseX=px;baseY=py;baseZ=pz;seed=(p.hashCode()*7919 & 65535)*.001;
+        if(Boolean.getBoolean("ambience.trace")) System.out.println("Ambience flame "+b+" "+p);
+    }
+    @Override public void tick() {
+        silent=0;
+        if(lease<=0 || !world.hasChunkAt(pos.getX(),pos.getZ()) || world.getBlockState(pos)!=state) {
+            super.remove();return;
+        }
+        if(ageTicks++%10==0) exposed=type!=OVEN && world.canSeeSky(new BlockPos(pos.getX(),pos.getY()+1,pos.getZ()));
+        air=exposed && (Object)world instanceof Wind.Receiver r?r.ambience$wind():Wind.CALM;
+    }
+    @Override public ParticleRenderType getRenderType() { return ParticleRenderType.TERRAIN_SHEET; }
+    @Override public void render(VertexConsumer out, Camera camera, float partial) {
+        var eye=camera.getPosition();
+        double px=baseX-eye.x, py=baseY-eye.y, pz=baseZ-eye.z;
+        double sq=px*px+py*py+pz*pz;
+        double fade=FlameMotion.fade(sq);
+        if(fade<=0 || lease<=0) return;
+        double t=world.getGameTime()+partial;
+        double flash=type==CAMP && pos.equals(burst) && lastWorld.get()==world ? FlameMotion.pulse(t-at):0;
+        boolean torch=type==TORCH_KIND, oven=type==OVEN;
+        int count=oven?3:torch?2:7;
+        int steps=sq<25?9:4;
+        var sprite=Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(soul?COOL:WARM);
+        float left=sprite.getU0(), right=sprite.getU1(), bottom=sprite.getV1(), top=sprite.getV0();
+        double yaw=Math.atan2(-px,-pz);
+        double windX=air.dx(),windZ=air.dz();
+        for(int n=0;n<count;n++) {
+            double strength=fade*(n<3 || torch?1:Math.min(1,Math.max(0,(49-sq)/20)));
+            if(strength<=0) break;
+            double q=seed+n*2.4;
+            double angle=yaw+(n==0 || oven?0:.72*Math.sin(q));
+            double off=n==0?0:torch?.026:.19+.064*Math.sin(q*4);
+            double rx=px+Math.cos(q)*off, rz=pz+Math.sin(q)*off;
+            double ux=Math.cos(angle), uz=-Math.sin(angle);
+            if(oven) {
+                var face=state.getValue(AbstractFurnaceBlock.FACING);
+                ux=face.getStepZ();uz=-face.getStepX();
+                rx=px+(n-1)*.155*ux;rz=pz+(n-1)*.155*uz;
+            }
+            double tall=oven?.146:torch?(n==0?.265:.162):n==0?.78:.49+.18*Math.sin(q*3);
+            double height=tall*FlameMotion.height(t,q)*(1+.24*flash);
+            double half=oven?.085:torch?(n==0?.07:.037):n==0?.205:.143;
+            double phase=.26*t+q;
+            float ax=0,ay=0,az=0,bx=0,bz=0,v=bottom;
+            int alpha=(int)(strength*(torch?252:218+36*flash));
+            for(int j=0;j<=steps;j++) {
+                double h=(double)j/steps;
+                double side=height*FlameMotion.bend(h,phase,0);
+                double cx=rx+side*ux+height*h*h*windX;
+                double cz=rz+side*uz+height*h*h*windZ;
+                double width=half*FlameMotion.width(h,t,q);
+                float lx=(float)(cx-width*ux),lz=(float)(cz-width*uz);
+                float hx=(float)(cx+width*ux),hz=(float)(cz+width*uz);
+                float vy=(float)(py+height*h),uv=(float)(bottom+(top-bottom)*h);
+                if(j>0) {
+                    vertex(out,ax,ay,az,left,v,alpha);
+                    vertex(out,bx,ay,bz,right,v,alpha);
+                    vertex(out,hx,vy,hz,right,uv,alpha);
+                    vertex(out,lx,vy,lz,left,uv,alpha);
+                }
+                ax=lx;az=lz;bx=hx;bz=hz;ay=vy;v=uv;
+            }
+        }
+    }
+    private static void vertex(VertexConsumer out,float px,float py,float pz,float u,float v,int alpha) {
+        out.addVertex(px,py,pz).setUv(u,v).setColor(255,255,255,alpha).setLight(0xf000f0);
+    }
+}

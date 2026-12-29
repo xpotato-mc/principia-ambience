@@ -14,7 +14,7 @@ public final class Fire {
     private static final SoundEvent TICK = sound("wick");
     private static final SoundEvent SNAP = sound("snap");
 
-    static final boolean ENABLED = !Boolean.getBoolean("ambience.disableFire");
+    public static final boolean ENABLED = !Boolean.getBoolean("ambience.disableFire");
     private static long lastTick = Long.MIN_VALUE;
     private static long nextSnap, nextTick;
     private static int levelId;
@@ -58,9 +58,14 @@ public final class Fire {
         }
         lastTick=time;
         boolean pop = camp && time>=nextSnap && rng.nextInt(4)==0;
-        if (pop) nextSnap=time+rng.nextInt(230,540);
-        world.addParticle(soul ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.FLAME,
-            x, y, z, gust*.12+sway, pop ? .031 : .009, cross*.12+sway*.55);
+        if (pop) {
+            nextSnap=time+rng.nextInt(230,540);
+            if(Boolean.getBoolean("ambience.trace")) System.out.println("Ambience snap "+pos+" time="+time);
+        }
+        if (pop && FlameMesh.ACTIVE) FlameMesh.flash(world, pos, time);
+        if (!FlameMesh.ACTIVE || !FlameMesh.covers(world,pos))
+            world.addParticle(soul ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.FLAME,
+                x, y, z, gust*.12+sway, pop ? .031 : .009, cross*.12+sway*.55);
         if (pop) {
             for (int i=0; i<3; i++) {
                 world.addParticle(soul ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.SMALL_FLAME,
@@ -70,7 +75,7 @@ public final class Fire {
         if (pop || (!camp && time>=nextTick && rng.nextInt(7)==0)) {
             if (!pop) nextTick=time+rng.nextInt(110,240);
             world.playLocalSound(x,y,z,pop ? SNAP : TICK,SoundSource.BLOCKS,
-                pop ? .082f : .034f,(soul ? .8f : .95f)+rng.nextFloat()*.1f,false);
+                Mix.FIRE*(pop ? .082f*Mix.SNAP : .034f),(soul ? .8f : .95f)+rng.nextFloat()*.1f,false);
         }
         return true;
     }
