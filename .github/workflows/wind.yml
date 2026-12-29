@@ -1,0 +1,23 @@
+name: Wind client
+on: [push]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: |
+          curl -fsSL 'https://cdn.modrinth.com/data/YL57xq9U/versions/KduFYu4t/iris-neoforge-1.8.14-beta.1%2Bmc1.21.1.jar' -o iris.jar
+          echo '33fddb430e16222902eac75b8b3d57c381b0f3cc729f3b56c4628df12ca108f23a0b11e2feb167923d6d14d1fc7e8ee1a977ec421b19d1951bdca74c4092b9c5  iris.jar' | sha512sum -c
+          python3 -m pip install pillow numpy
+          ./gradlew --no-daemon windBuild
+          jar tf principia-ambience-neoforge-*.jar | grep -E 'Suspension|SignWind|WeatherLink'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ambience-wind-test
+          path: principia-ambience-neoforge-*.jar

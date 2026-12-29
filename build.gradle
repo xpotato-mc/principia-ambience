@@ -1,0 +1,10 @@
+plugins { id 'net.neoforged.moddev' version '2.0.151' }
+neoForge { version = '21.1.268' }
+tasks.register('windBuild', Exec) {
+    dependsOn tasks.named('createMinecraftArtifacts')
+    doFirst {
+        environment 'NEOFORGE_JAR', file('iris.jar').absolutePath
+        environment 'LIBS', sourceSets.main.compileClasspath.asPath
+    }
+    commandLine 'python3','build.py','neoforge'
+}
