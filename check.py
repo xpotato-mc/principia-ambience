@@ -39,12 +39,18 @@ for loader in ('fabric','neoforge'):
             assert z.read(notice)==pathlib.Path(notice).read_bytes()
         if loader=='fabric':
             mod=json.loads(z.read('fabric.mod.json'))
+            assert 'modmenu' not in mod['depends']
+            assert mod['entrypoints']['modmenu']==['net.xpotato.ambience.AmbienceMenu']
+            assert 'net/xpotato/ambience/AmbienceMenu.class' in z.namelist()
+            assert not any(n.startswith('com/terraformersmc/') for n in z.namelist())
             assert mod['license']==LICENSE and mod['version']==VERSION
         else:
+            assert 'net/xpotato/ambience/AmbienceMenu.class' not in z.namelist()
             lines=z.read('META-INF/neoforge.mods.toml').decode().splitlines()
             assert f'license="{LICENSE}"' in lines and f'version="{VERSION}"' in lines
         assert all('principia-core' not in path and 'qa/' not in path for path in z.namelist())
         meta=json.loads(z.read('ambience.mixins.json'))
+        assert 'OptionsMixin' in meta['client']
         for mixin in meta['client']:
             assert meta['package'].replace('.','/')+'/'+mixin+'.class' in z.namelist()
         base='assets/ambience/'
