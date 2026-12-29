@@ -32,20 +32,29 @@ def field(x, h, t, kind):
     thread = noise(16+u*12+fine*.7, 12*h-23*t, 23)
     plume = .58*wide + .29*fine + .13*thread
     if kind == 'wick':
-        # A small steady wick feeds a single, translucent plume.
-        u = x + h*h*(.19*drift+.11*wide) + h*.05*fine
-        radius = (.86-.54*h-.21*h*h) * (.91+.12*wide)
-        density = 1-abs(u)/radius + h*(.17*fine+.07*thread)
-        opacity = clamp(density*1.8)*clamp((.97-h+.044*wide)*3.1)
-        return clamp(.23+.70*density-.42*h+.08*fine), opacity
+        u = x + h*(.19*drift+.13*wide+.08*fine)
+        radius = (.89-.50*h-.15*h*h) * (.98+.11*wide)
+        side = abs(u)/radius
+        sheet = 1-side + (.12+.17*h)*fine + .09*thread
+        core = clamp(1-abs(u+.065*wide)*2.1)
+        heat = clamp(.21+.56*core+.18*wide+.14*fine+.15*sheet-.38*h)
+        opacity = clamp(sheet*1.45) * clamp((.93-h+.09*plume)*3.3)
+        return heat, opacity*clamp((1-abs(x))*10)
     if kind == 'bed':
-        # Keep the crossed block planes low so they never outline the tips.
-        rim = .485-.68*u*u + .127*plume + .068*fine - h
-        return clamp(.41+rim*1.45+.17*thread), float(rim>0)
-    edge = abs(u+.05*fine)
-    density = .84-.78*h-.85*edge + (.19+.36*h)*plume
-    opacity = clamp((density+.10)*2.5)*clamp((1-h)*6)*clamp((1-abs(x))*8)
-    heat = clamp(.23+.86*density+.16*fine+.085*thread-.14*h)
+        # Opaque cutouts stay below the logs. The upper fire uses alpha blending.
+        rim = .058-.34*x*x + .041*fine + .032*thread - h
+        return clamp(.08+rim+.10*thread), float(rim>0 and fine>-.22)
+    if kind == 'coal':
+        radius = x*x + (2*h-1)**2
+        c = noise(14+10*x, 18*h, 24)
+        heat = clamp(.36+.33*wide+.24*fine+.48*c+.07*drift)
+        return heat, clamp((.94-radius+.13*fine)*4)
+    # Turbulent reaction zone around a clearer inner core.
+    edge = abs(u+.13*fine+.07*thread)
+    density = .83-.67*h-.96*edge + (.19+.40*h)*plume + .085*thread
+    rim = clamp(1-abs(density-.32)*3.2)
+    opacity = clamp((density+.014)*2.2)*clamp((1-h)*6)*clamp((1-abs(x))*9)
+    heat = clamp(.08+.56*density+.32*rim+.20*fine+.13*thread-.15*h)
     return heat, opacity
 
 
@@ -55,7 +64,8 @@ def chunk(kind, data):
 
 def generate(dest):
     for kind, size, names in [('column',64,('amber','azure')),
-                              ('wick',32,('wick','soul_wick')),
+                              ('coal',32,('charcoal','soul_charcoal')),
+                              ('wick',64,('wick','soul_wick')),
                               ('bed',32,('campfire_fire','soul_campfire_fire'))]:
         out = dest / 'assets' / ('minecraft' if kind=='bed' else 'ambience') / 'textures/block'
         out.mkdir(parents=True, exist_ok=True)
@@ -67,7 +77,10 @@ def generate(dest):
                 for col in range(size):
                     heat, alpha = field((col+.5)*2/size-1, 1-(row+.5)/size, frame/FRAMES, kind)
                     a = round(alpha*255)
-                    warm.extend((255, round(112+143*heat), round(22+181*heat**2), a))
+                    if kind=='coal':
+                        warm.extend((round(53+202*clamp(heat*1.8)),round(15+177*heat**2),round(9+44*heat**3),a))
+                    else:
+                        warm.extend((255, round(78+177*clamp(heat*1.18)), round(8+201*heat**2), a))
                     cold.extend((round(24+186*heat**2), round(144+111*heat), 255, a))
         header = pack('>IIBBBBB',size,size*FRAMES,8,6,0,0,0)
         for name, pixels in zip(names, (warm, cold)):

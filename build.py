@@ -63,6 +63,8 @@ for loader in sys.argv[1:] or ['fabric','neoforge']:
     shutil.copytree('assets',dest/'assets')
     import flame_texture
     flame_texture.generate(dest)
+    import torch_model
+    torch_model.generate(dest)
     soundfile=dest/'assets/ambience/sounds.json'
     events=json.loads(soundfile.read_text())
     for key in 'blackbird dove treefrog plover willowtit woodpigeon cuckoo bluetit greattit warbler toad owl wolf fox deer uguisu lessercuckoo turtledove crossbill nuthatch drum toucan coqui howler gull tern scops nightjar minmin tsukutsuku kuma matsu kane emma mejiro umineko toratsugumi yotaka sankocho oruri kibitaki isohiyo mozu'.split():

@@ -21,6 +21,7 @@ public final class FlameMesh extends Particle {
     static final boolean ACTIVE=Fire.ENABLED && !Boolean.getBoolean("ambience.disableFlames");
     private static final ResourceLocation WARM=texture("amber"), COOL=texture("azure");
     private static final ResourceLocation WICK=texture("wick"), SOUL_WICK=texture("soul_wick");
+    private static final ResourceLocation COAL=texture("charcoal"), BLUE_COAL=texture("soul_charcoal");
     private static ResourceLocation texture(String name) {
         return ResourceLocation.fromNamespaceAndPath("ambience","block/"+name);
     }
@@ -121,7 +122,7 @@ public final class FlameMesh extends Particle {
         low=wall && !w.getBlockState(above).isAir();
         soul=b==Blocks.SOUL_FIRE || b==Blocks.SOUL_CAMPFIRE || b==Blocks.SOUL_TORCH || b==Blocks.SOUL_WALL_TORCH;
         double px=p.getX()+.5,pz=p.getZ()+.5;
-        double py=p.getY()+switch(type){case TORCH_KIND->.625-FlameMotion.OVERLAP;case CAMP->.31;case OVEN->.126;default->.02;};
+        double py=p.getY()+switch(type){case TORCH_KIND->.625-FlameMotion.OVERLAP;case CAMP->.124;case OVEN->.126;default->.02;};
         if (wall) {
             var facing=s.getValue(WallTorchBlock.FACING);
             px-=FlameMotion.WALL_INSET*facing.getStepX();
@@ -153,38 +154,59 @@ public final class FlameMesh extends Particle {
         double t=world.getGameTime()+partial;
         double flash=type==CAMP && pos.equals(burst) && lastWorld.get()==world ? FlameMotion.pulse(t-at):0;
         boolean torch=type==TORCH_KIND, oven=type==OVEN;
+        if(type==CAMP && py<0) {
+            var bed=Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(soul?BLUE_COAL:COAL);
+            float l=(float)px-.25f, r=(float)px+.25f, near=(float)pz+.25f, far=(float)pz-.25f;
+            float floor=(float)py+.014f;
+            int glow=(int)(fade*255);
+            vertex(out,l,floor,near,bed.getU0(),bed.getV1(),glow);
+            vertex(out,r,floor,near,bed.getU1(),bed.getV1(),glow);
+            vertex(out,r,floor,far,bed.getU1(),bed.getV0(),glow);
+            vertex(out,l,floor,far,bed.getU0(),bed.getV0(),glow);
+        }
         int count=oven?3:torch?1:7;
         int steps=sq<25?9:4;
         var sprite=Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(torch?(soul?SOUL_WICK:WICK):(soul?COOL:WARM));
         float left=sprite.getU0(), right=sprite.getU1(), bottom=sprite.getV1(), top=sprite.getV0();
         double yaw=Math.atan2(-px,-pz);
         double windX=.72*air.dx(),windZ=.72*air.dz();
-        for(int n=0;n<count;n++) {
+        // Draw the more distant plumes first. Keep the cross sections parallel
+        // so the depth buffer cannot slice one flame diagonally through another.
+        double rightX=Math.cos(yaw), rightZ=-Math.sin(yaw);
+        for(int order=0;order<count;order++) {
+            int n=count==7 ? switch(order){case 0->5;case 1->2;case 2->4;case 3->0;case 4->1;case 5->6;default->3;} : order;
             double strength=fade*(n<3 || torch?1:Math.min(1,Math.max(0,(49-sq)/20)));
-            if(strength<=0) break;
+            if(strength<=0) continue;
             double q=seed+n*2.4;
-            double angle=yaw+(n==0 || oven?0:.72*Math.sin(q));
-            double off=n==0?0:.16+.055*Math.sin(q*4);
-            double rx=px+Math.cos(q)*off, rz=pz+Math.sin(q)*off;
-            double ux=Math.cos(angle), uz=-Math.sin(angle);
+            double depth=count==7 ? (order-3)*.057 : 0;
+            double across=n==0?0:.175*Math.sin(n*2.4);
+            double rx=px+across*rightX-depth*rightZ, rz=pz+across*rightZ+depth*rightX;
+            double ux=rightX, uz=rightZ;
             if(oven) {
                 var face=state.getValue(AbstractFurnaceBlock.FACING);
                 ux=face.getStepZ();uz=-face.getStepX();
                 rx=px+(n-1)*.155*ux;rz=pz+(n-1)*.155*uz;
             }
-            double tall=oven?.172:n==0?.72:.545+.115*Math.sin(q*3);
+            double tall=oven?.172:n==0?.85:.595+.15*Math.sin(q*3);
             double height=torch?FlameMotion.torchHeight(t,q,low):tall*FlameMotion.height(t,q)*(1+.052*flash);
-            double half=oven?.103:torch?.069:n==0?.238:.153;
+            double half=oven?.103:torch?.095:n==0?.275:.169;
             double phase=.105*t+q*11;
             boolean flip=(n&1)!=0;
             float u0=flip?right:left, u1=flip?left:right;
             float ax=0,ay=0,az=0,bx=0,bz=0,v=bottom;
-            int alpha=(int)(strength*(torch?252:174+19*flash));
+            int alpha=(int)(strength*(torch?251:151+24*flash));
             for(int j=0;j<=steps;j++) {
                 double h=(double)j/steps;
                 double side=height*FlameMotion.bend(h,phase,0)*(torch?.74:1);
+                double rise=height*h;
                 double cx=rx+side*ux+height*h*h*windX;
                 double cz=rz+side*uz+height*h*h*windZ;
+                if(type==CAMP) {
+                    // From above, keep the hot base visible between the logs.
+                    double lean=Math.min(1, Math.max(0, -py/Math.sqrt(Math.max(.0001,sq))-.5));
+                    cx+=rightZ*lean*rise*.52;
+                    cz-=rightX*lean*rise*.52;
+                }
                 double width=half*(torch?1-.32*h*h:FlameMotion.width(h,t,q));
                 float lx=(float)(cx-width*ux),lz=(float)(cz-width*uz);
                 float hx=(float)(cx+width*ux),hz=(float)(cz+width*uz);

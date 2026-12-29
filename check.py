@@ -6,6 +6,19 @@ for loader in ('fabric','neoforge'):
     jar=pathlib.Path('principia-ambience-'+loader+'-1.21.1-'+VERSION+'.jar')
     with zipfile.ZipFile(jar) as z:
         assert z.testzip() is None
+        for prefix in ('','soul_'):
+            for model in ('torch','wall_torch'):
+                obj=json.loads(z.read('assets/minecraft/models/block/'+prefix+model+'.json'))
+                assert len(obj['elements'])==5
+                for key in ('wood','band','coal'):
+                    domain,path=obj['textures'][key].split(':')
+                    assert z.read(f'assets/{domain}/textures/{path}.png').startswith(b'\x89PNG')
+            for sprite,size in [('wick',64),('charcoal',32)]:
+                name='assets/ambience/textures/block/'+prefix+sprite+'.png'
+                png=z.read(name)
+                assert int.from_bytes(png[16:20],'big')==size
+                assert int.from_bytes(png[20:24],'big')==size*56
+                assert json.loads(z.read(name+'.mcmeta'))['animation']['frametime']==1
         for notice in NOTICES:
             assert z.namelist().count(notice)==1
             assert z.read(notice)==pathlib.Path(notice).read_bytes()
