@@ -21,6 +21,7 @@ public final class FlameMesh extends Particle {
     static final boolean ACTIVE=Fire.ENABLED && !Boolean.getBoolean("ambience.disableFlames");
     private static final ResourceLocation WARM=texture("amber"), COOL=texture("azure");
     private static final ResourceLocation WICK=texture("wick"), SOUL_WICK=texture("soul_wick");
+    private static final ResourceLocation HEARTH=texture("hearth");
     private static final ResourceLocation COAL=texture("charcoal"), BLUE_COAL=texture("soul_charcoal");
     private static ResourceLocation texture(String name) {
         return ResourceLocation.fromNamespaceAndPath("ambience","block/"+name);
@@ -29,7 +30,7 @@ public final class FlameMesh extends Particle {
     private static WeakReference<Level> lastWorld=new WeakReference<>(null);
     private static BlockPos burst;
     private static WeakReference<Sources> current=new WeakReference<>(null);
-    static boolean covers(Level w,BlockPos p) {
+    public static boolean covers(Level w,BlockPos p) {
         Sources group=current.get();
         FlameMesh f=group==null?null:group.live.get(p);
         return f!=null && f.world==w && f.isAlive() && f.lease>0;
@@ -122,7 +123,7 @@ public final class FlameMesh extends Particle {
         low=wall && !w.getBlockState(above).isAir();
         soul=b==Blocks.SOUL_FIRE || b==Blocks.SOUL_CAMPFIRE || b==Blocks.SOUL_TORCH || b==Blocks.SOUL_WALL_TORCH;
         double px=p.getX()+.5,pz=p.getZ()+.5;
-        double py=p.getY()+switch(type){case TORCH_KIND->.625-FlameMotion.OVERLAP;case CAMP->.124;case OVEN->.126;default->.02;};
+        double py=p.getY()+switch(type){case TORCH_KIND->.625-FlameMotion.OVERLAP;case CAMP->.124;case OVEN->.043;default->.02;};
         if (wall) {
             var facing=s.getValue(WallTorchBlock.FACING);
             px-=FlameMotion.WALL_INSET*facing.getStepX();
@@ -154,6 +155,21 @@ public final class FlameMesh extends Particle {
         double t=world.getGameTime()+partial;
         double flash=type==CAMP && pos.equals(burst) && lastWorld.get()==world ? FlameMotion.pulse(t-at):0;
         boolean torch=type==TORCH_KIND, oven=type==OVEN;
+        // Cover only the lit mouth while the close-range flames are active.
+        if(oven) {
+            var face=state.getValue(AbstractFurnaceBlock.FACING);
+            double dx=face.getStepX(), dz=face.getStepZ();
+            if(px*dx+pz*dz>=0) return;
+            var hearth=Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(HEARTH);
+            float x=(float)(px-.001*dx), z=(float)(pz-.001*dz);
+            float u=(float)(.3125*dz), v=(float)(-.3125*dx);
+            float floor=(float)(pos.getY()-eye.y), ceiling=floor+.3125f;
+            int glow=(int)(fade*255);
+            vertex(out,x-u,floor,z-v,hearth.getU0(),hearth.getV1(),glow);
+            vertex(out,x+u,floor,z+v,hearth.getU1(),hearth.getV1(),glow);
+            vertex(out,x+u,ceiling,z+v,hearth.getU1(),hearth.getV0(),glow);
+            vertex(out,x-u,ceiling,z-v,hearth.getU0(),hearth.getV0(),glow);
+        }
         if(type==CAMP && py<0) {
             var bed=Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(soul?BLUE_COAL:COAL);
             float l=(float)px-.25f, r=(float)px+.25f, near=(float)pz+.25f, far=(float)pz-.25f;
@@ -166,7 +182,7 @@ public final class FlameMesh extends Particle {
         }
         boolean camp=type==CAMP;
         int count=oven?3:torch?1:camp?5:7;
-        int steps=sq<25?9:4;
+        int steps=sq<25?12:5;
         var sprite=Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(torch?(soul?SOUL_WICK:WICK):(soul?COOL:WARM));
         float left=sprite.getU0(), right=sprite.getU1(), bottom=sprite.getV1(), top=sprite.getV0();
         double yaw=Math.atan2(-px,-pz);
@@ -179,7 +195,8 @@ public final class FlameMesh extends Particle {
             double strength=fade*(n<3 || torch?1:Math.min(1,Math.max(0,(49-sq)/20)));
             if(strength<=0) continue;
             double q=seed+n*2.4;
-            double life=camp && n!=0 ? FlameMotion.tongue(t,q) : 1;
+            double life=camp && n!=0 ? FlameMotion.tongue(t,q)
+                    : oven ? .47+.53*FlameMotion.tongue(t*1.32,q) : 1;
             strength*=life;
             if(strength<.004) continue;
             double depth=camp ? (order-2)*.068 : count==7 ? (order-3)*.057 : 0;
@@ -191,18 +208,21 @@ public final class FlameMesh extends Particle {
                 ux=face.getStepZ();uz=-face.getStepX();
                 rx=px+(n-1)*.155*ux;rz=pz+(n-1)*.155*uz;
             }
-            double tall=oven?.172:n==0?.85:.595+.15*Math.sin(q*3);
+            double tall=oven?.144+.119*life:n==0?.85:.595+.15*Math.sin(q*3);
             if(camp) tall=n==0?.68:.28+.50*life;
             double height=torch?FlameMotion.torchHeight(t,q,low):tall*FlameMotion.height(t,q)*(1+.052*flash);
-            double half=oven?.103:torch?.096:camp?(n==0?.315:.10+.065*life):n==0?.275:.169;
+            double half=oven?.138:torch?.096:camp?(n==0?.315:.10+.065*life):n==0?.275:.169;
             double phase=.105*t+q*11;
+            double rate=oven?1.38:torch?1.13:1;
+            double curlScale=oven?.47:torch?.76:camp?.85:.66;
             boolean flip=(n&1)!=0;
             float u0=flip?right:left, u1=flip?left:right;
             float ax=0,ay=0,az=0,bx=0,bz=0,v=bottom;
             int alpha=(int)(strength*(torch?251:camp && n==0?242:188+24*flash));
             for(int j=0;j<=steps;j++) {
                 double h=(double)j/steps;
-                double side=height*FlameMotion.bend(h,phase,0)*(torch?.74:1);
+                double side=height*(FlameMotion.bend(h,phase,0)*.56
+                        +curlScale*FlameMotion.curl(h,t*rate,q));
                 double rise=height*h;
                 double cx=rx+side*ux+height*h*h*windX;
                 double cz=rz+side*uz+height*h*h*windZ;
@@ -212,7 +232,8 @@ public final class FlameMesh extends Particle {
                     cx+=rightZ*lean*rise*.52;
                     cz-=rightX*lean*rise*.52;
                 }
-                double width=half*(torch?1-.32*h*h:FlameMotion.width(h,t,q));
+                double width=half*(torch?1-.12*h*h:1-.47*h*h)
+                        *FlameMotion.spread(h,t*rate,q);
                 float lx=(float)(cx-width*ux),lz=(float)(cz-width*uz);
                 float hx=(float)(cx+width*ux),hz=(float)(cz+width*uz);
                 float vy=(float)(py+height*h),uv=(float)(bottom+(top-bottom)*h);

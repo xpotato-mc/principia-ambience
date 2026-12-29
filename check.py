@@ -6,6 +6,9 @@ for loader in ('fabric','neoforge'):
     jar=pathlib.Path('principia-ambience-'+loader+'-1.21.1-'+VERSION+'.jar')
     with zipfile.ZipFile(jar) as z:
         assert z.testzip() is None
+        hearth="assets/ambience/textures/block/hearth.png"
+        assert int.from_bytes(z.read(hearth)[20:24],"big")==32*56
+        assert json.loads(z.read(hearth+".mcmeta"))["animation"]["frametime"]==1
         for prefix in ('','soul_'):
             for model in ('torch','wall_torch'):
                 obj=json.loads(z.read('assets/minecraft/models/block/'+prefix+model+'.json'))

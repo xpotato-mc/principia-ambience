@@ -30,6 +30,14 @@ public final class FlameMotion {
         double ripple=noise(t*.18-h*2.6+seed*17);
         return (1-h*h*h)*(.94+.06*ripple);
     }
+    // Two rising scales of motion. The root stays fixed even in a gust.
+    static double curl(double h,double t,double seed) {
+        double p=t*.152-seed*7.7-h*3.2;
+        return h*(.118*noise(p)+.061*noise(t*.27+seed*13-h*5.8+.53*noise(p)));
+    }
+    static double spread(double h,double t,double seed) {
+        return 1+h*(.27*noise(t*.16+seed*23-h*3.7)+.14*noise(t*.26-seed*11-h*6));
+    }
     static double tongue(double t,double seed) {
         double x=.55+.92*noise(t*.084+seed*19)+.21*noise(t*.153+seed*31);
         x=Math.max(0,Math.min(1,x));

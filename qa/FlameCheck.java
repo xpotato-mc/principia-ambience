@@ -21,6 +21,14 @@ public final class FlameCheck {
         check(Integer.bitCount(seen)>=4);
         for(int t=0;t<1000;t++){
             check(FlameMotion.bend(0,t,.5)==0);
+            check(FlameMotion.curl(0,t,5)==0 && FlameMotion.spread(0,t,5)==1);
+            for(int j=1;j<=12;j++){
+                double h=j/12.0;
+                double c=FlameMotion.curl(h,t,5), w=FlameMotion.spread(h,t,5);
+                check(Math.abs(c)<=.18*h && w>=.59 && w<=1.41);
+                check(Math.abs(c-FlameMotion.curl(h,t+.05,5))<.01);
+                check(Math.abs(w-FlameMotion.spread(h,t+.05,5))<.025);
+            }
             check(FlameMotion.width(1,t,10)==0);
             check(Math.abs(FlameMotion.height(t,5)-1)<=.075);
             check(Math.abs(FlameMotion.bend(1,t,0))<=.059);

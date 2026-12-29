@@ -23,7 +23,7 @@ flame_names = dict(isAlive='method_3086',Particle='class_703',ParticleRenderType
     getPosition='method_19326',getTextureAtlas='method_1549',getRenderType='method_18122',render='method_3074',
     getU0='method_4594',getU1='method_4577',getV0='method_4593',getV1='method_4575',
     addVertex='method_22912',setUv='method_22913',setLight='method_60803')
-names.update(AbstractSoundInstance='class_1102',getVolume='method_4781',getLocation='method_4775',getSource='method_4774',
+names.update(FurnaceBlock='class_3865',AbstractSoundInstance='class_1102',getVolume='method_4781',getLocation='method_4775',getSource='method_4774',
              getNamespace='method_12836',getPath='method_12832',PLAYERS='field_15248',FIRE_AMBIENT='field_14993',
              FURNACE_FIRE_CRACKLE='field_15006',CAMPFIRE_CRACKLE='field_17483')
 def convert(s):
@@ -83,7 +83,7 @@ for loader in sys.argv[1:] or ['fabric','neoforge']:
     if loader=='neoforge': shutil.copy('neo/WeatherLink.java',src)
     cp=os.environ[loader.upper()+'_JAR']+os.pathsep+os.environ['LIBS']
     subprocess.run(['java','-m','jdk.compiler/com.sun.tools.javac.Main','-proc:none','-source','21','-target','21','-sourcepath',str(src),'-classpath',cp,'-d',str(dest),*map(str,src.glob('*.java'))],check=True)
-    (dest/'ambience.mixins.json').write_text(json.dumps({'required':True,'minVersion':'0.8','package':'net.xpotato.ambience.mixin','compatibilityLevel':'JAVA_21','client':['FireMixin','SceneMixin','SmokeMixin','IrisMixin','MixMixin'],'injectors':{'defaultRequire':1}}))
+    (dest/'ambience.mixins.json').write_text(json.dumps({'required':True,'minVersion':'0.8','package':'net.xpotato.ambience.mixin','compatibilityLevel':'JAVA_21','client':['FireMixin','FurnaceMixin','SceneMixin','SmokeMixin','IrisMixin','MixMixin'],'injectors':{'defaultRequire':1}}))
     if loader=='fabric':
         (dest/'fabric.mod.json').write_text(json.dumps(dict(schemaVersion=1,id='principia_ambience',version=version,name='Principia: Ambience',license=LICENSE,environment='client',mixins=['ambience.mixins.json'],depends=dict({'fabric-resource-loader-v0':'*'},minecraft='1.21.1',fabricloader='>=0.16.0',java='>=21'))))
     else:
