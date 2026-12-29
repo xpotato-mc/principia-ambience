@@ -58,7 +58,7 @@ for loader in ('fabric','neoforge'):
         for key in 'blackbird dove treefrog plover willowtit woodpigeon cuckoo bluetit greattit warbler toad owl wolf fox deer uguisu lessercuckoo turtledove crossbill nuthatch drum toucan coqui howler gull tern scops nightjar minmin tsukutsuku kuma matsu kane emma mejiro umineko toratsugumi yotaka sankocho oruri kibitaki isohiyo mozu'.split():
             for i,sound in enumerate(events[key]['sounds']):
                 assert events.pop(f'{key}_{i}')==dict(subtitle=events[key]['subtitle'],sounds=[sound])
-        assert set(events)==set('embers leaves stream rain still abura higurashi bell bush ash field wick snap wind abura_far higurashi_far bell_far field_far ash_far bush_far blackbird dove treefrog plover willowtit woodpigeon cuckoo bluetit greattit warbler toad owl wolf fox deer uguisu lessercuckoo turtledove crossbill nuthatch drum toucan coqui howler gull tern scops nightjar minmin tsukutsuku kuma matsu kane emma mejiro umineko toratsugumi yotaka sankocho oruri kibitaki isohiyo mozu canopy0 canopy1 canopy2 canopy3 canopy4 canopy5 canopy6 canopy7 brook0 brook1 brook2 brook3 brook4 brook5 brook6 brook7 creak0 creak1 rustle0 rustle1 drop0 splash0'.split())
+        assert set(events)==set('embers leaves stream rain patter pondrain still abura higurashi bell bush ash field wick snap wind abura_far higurashi_far bell_far field_far ash_far bush_far blackbird dove treefrog plover willowtit woodpigeon cuckoo bluetit greattit warbler toad owl wolf fox deer uguisu lessercuckoo turtledove crossbill nuthatch drum toucan coqui howler gull tern scops nightjar minmin tsukutsuku kuma matsu kane emma mejiro umineko toratsugumi yotaka sankocho oruri kibitaki isohiyo mozu canopy0 canopy1 canopy2 canopy3 canopy4 canopy5 canopy6 canopy7 brook0 brook1 brook2 brook3 brook4 brook5 brook6 brook7 creak0 creak1 rustle0 rustle1 drop0 splash0'.split())
         for loc in ('ja_jp','en_us'):
             assert set(json.loads(z.read(base+'lang/'+loc+'.json')))=={v['subtitle'] for v in events.values()}
         count=0
@@ -67,7 +67,7 @@ for loader in ('fabric','neoforge'):
                 data=z.read(base+'sounds/'+sound['name'].split(':')[1]+'.ogg')
                 subprocess.run(['ffmpeg','-v','error','-xerror','-i','-','-f','null','-'],input=data,check=True)
                 count+=1
-        assert count==176
+        assert count==178
         print(jar.name,'OK')
         for ns,n in [('minecraft',64),('strata',10)]:
             name=ns+'.csv'

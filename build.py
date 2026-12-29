@@ -58,6 +58,10 @@ def convert(s):
             s=s.replace('sound.get'+axis.upper()+'()', 'sound.method_'+str(method)+'()')
             s=s.replace('eye.'+axis,'eye.field_'+str(field))
     if 'class Scene ' in s:
+        s=s.replace('Heightmap.Types.MOTION_BLOCKING','class_2902.class_2903.field_13197')
+        s=s.replace('world.getHeight(', 'world.method_8624(').replace('world.getRainLevel(', 'world.method_8430(')
+        s=s.replace('.gameRenderer.getMainCamera().getFluidInCamera()', '.field_1773.method_19418().method_19334()')
+        s=s.replace('FogType.WATER','class_5636.field_27886').replace('SoundEvents.WEATHER_RAIN_ABOVE','SoundEvents.field_15020')
         s=s.replace('LiquidBlock.LEVEL','LiquidBlock.field_11278')
         s=s.replace('MutableBlockPos','class_2339').replace('probe.set(', 'probe.method_10103(')
         for k,v in [('FIRE','field_10036'),('SOUL_FIRE','field_22089'),('FURNACE','field_10181'),('SMOKER','field_16334'),('BLAST_FURNACE','field_16333'),('AbstractFurnaceBlock','class_2363')]:

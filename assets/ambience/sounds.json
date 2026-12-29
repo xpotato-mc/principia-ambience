@@ -1127,5 +1127,23 @@
         "attenuation_distance": 12
       }
     ]
+  },
+  "patter": {
+    "subtitle": "ambience.subtitle.rain",
+    "sounds": [
+      {
+        "name": "ambience:patter0",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "pondrain": {
+    "subtitle": "ambience.subtitle.rain",
+    "sounds": [
+      {
+        "name": "ambience:pondrain0",
+        "attenuation_distance": 16
+      }
+    ]
   }
 }

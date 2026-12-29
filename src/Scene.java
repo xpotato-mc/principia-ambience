@@ -13,6 +13,8 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.material.FogType;
+import net.minecraft.world.level.levelgen.Heightmap;
 
 public final class Scene {
     private static final boolean TRACE = Boolean.getBoolean("ambience.trace");
@@ -21,7 +23,10 @@ public final class Scene {
     private final Layer furnace=new Layer("furnace",Mix.FURNACE,1f);
     private final Layer smoker=new Layer("smoker",Mix.SMOKER,.92f);
     private final Layer blast=new Layer("blast",Mix.BLAST,.84f);
-    private final Layer rain = new Layer("rain", SoundSource.WEATHER, .21f, true);
+    private final Layer rain = new Layer("rain", SoundSource.WEATHER, .165f, true);
+    private final Layer patter = new Layer("patter",SoundSource.WEATHER,.105f,true);
+    private final Layer pondRain=new Layer("pondrain",SoundSource.WEATHER,.115f,true);
+    private final RainField rainField=new RainField();
     private final Layer air = new Layer("still", SoundSource.AMBIENT,.014f,true);
     public final Wind.Filter filter=new Wind.Filter();
     public Wind flow=Wind.CALM;
@@ -30,7 +35,7 @@ public final class Scene {
     private final Layer leafBed=new Layer("leaves",SoundSource.AMBIENT,.085f*Mix.LEAVES,true,"leaves",.973f);
     private final Layer waterBed=new Layer("stream",SoundSource.BLOCKS,.23f,true,"stream",.969f);
     private final Voices forest=new Voices(leafBed,"canopy",.42), river=new Voices(waterBed,"brook",.60);
-    private final Layer[] layers = {leafBed,waterBed,fire,furnace,smoker,blast,rain,air,wind};
+    private final Layer[] layers = {leafBed,waterBed,fire,furnace,smoker,blast,rain,patter,pondRain,air,wind};
     private final Caller[] insects = {
         new Caller("abura",.032f),new Caller("higurashi",.046f),new Caller("bell",.040f),
         new Caller("bush",.036f),new Caller("ash",.030f),new Caller("field",.041f)
@@ -96,7 +101,8 @@ public final class Scene {
             return BURN.on() && Fire.ENABLED && fire.active();
         if (event==SoundEvents.FURNACE_FIRE_CRACKLE) return BURN.on() && Fire.ENABLED && furnace.active();
         if (event == SoundEvents.WATER_AMBIENT) return STREAM.on() && (river.active() || waterBed.active());
-        return RAIN_AUDIO.on() && event == SoundEvents.WEATHER_RAIN && rain.active();
+        return (event==SoundEvents.WEATHER_RAIN || event==SoundEvents.WEATHER_RAIN_ABOVE)
+            && RAIN_AUDIO.on() && rain.level>0 && (submerged() || rain.active() || patter.active() || pondRain.active());
     }
 
     private int climateAge,afterRain;
@@ -143,6 +149,36 @@ public final class Scene {
     }
 
     private final FlameMesh.Sources flames = new FlameMesh.Sources();
+    private static boolean submerged(){
+        return Minecraft.getInstance().gameRenderer.getMainCamera().getFluidInCamera()==FogType.WATER;
+    }
+
+    private void rainfall(ClientLevel world,BlockPos here,boolean exposed){
+        float intensity=world.getRainLevel(1f);
+        if(!RAIN_AUDIO.on() || rain.level==0 || intensity<=0 || !world.dimensionType().hasSkyLight())return;
+        if(submerged()){
+            if(TRACE)System.out.println("Ambience rain submerged");
+            return;
+        }
+        rainField.clear();
+        for(int dx=-4;dx<=4;dx+=2)for(int dz=-4;dz<=4;dz+=2){
+            int ax=here.getX()+dx,az=here.getZ()+dz;
+            if(!world.hasChunkAt(ax,az))continue;
+            int top=world.getHeight(Heightmap.Types.MOTION_BLOCKING,ax,az);
+            int delta=top-here.getY();
+            boolean receives=delta>-26 && delta<12 && world.isRainingAt(new BlockPos(ax,top,az));
+            var receivingBlock=receives?world.getBlockState(new BlockPos(ax,top-1,az)).getBlock():null;
+            rainField.add(dx*dx+dz*dz,delta,receivingBlock instanceof LeavesBlock,receives,receivingBlock==Blocks.WATER);
+        }
+        rain.multiplier=rainField.bed(exposed)*intensity;
+        patter.multiplier=rainField.impacts()*intensity;
+        pondRain.multiplier=rainField.waterHits()*intensity;
+        if(pondRain.multiplier>.002f)pondRain.offer(0,here,false);
+        if(rain.multiplier>.002f)rain.offer(0,here,false);
+        if(patter.multiplier>.002f)patter.offer(0,here,false);
+        if(TRACE)System.out.println("Ambience rain height="+here.getY()+" wash="+rain.multiplier+" hits="+patter.multiplier+" pond="+pondRain.multiplier);
+    }
+
     public void sample(ClientLevel world,int cx,int cy,int cz) {
         VesperPack.discover();
         if (remaining>0 && --remaining==0) calendarDay=0;
@@ -165,7 +201,7 @@ public final class Scene {
         }
         boolean wet=world.isRainingAt(here);
         long hour=Math.floorMod(world.getDayTime(),24000L);
-        if (wet && RAIN_AUDIO.on()) rain.offer(0,here,false);
+        rainfall(world,here,wet);
         String biome=world.getBiome(here).unwrapKey().map(key -> key.location().toString()).orElse("");
         if (outside && AIR.on()) air.offer(0,here,false);
         double strength=flow.strength();
@@ -392,17 +428,20 @@ public final class Scene {
     }
 
     private static final class Loop extends AbstractTickableSoundInstance {
+        final boolean precipitation;
         float goal,rate;
         BlockPos anchor;
         Loop(Layer layer,float gain) {
             super(layer.event,layer.bus,SoundInstance.createUnseededRandom());
+            precipitation=layer.bus==SoundSource.WEATHER && layer.centered;
             looping=true; relative=layer.centered;
             volume=Math.min(.001f,gain); goal=gain; anchor=layer.position;
             pitch=rate=layer.blue ? .96f : layer.speed;
             if (!relative) { x=anchor.getX()+.5; y=anchor.getY()+.5; z=anchor.getZ()+.5; }
         }
         @Override public void tick() {
-            volume+=(goal-volume)*(relative ? .055f : .085f);
+            if(precipitation && submerged()){volume=goal=0;stop();return;}
+            volume+=(goal-volume)*(precipitation && goal==0?.33f:relative?.055f:.085f);
             pitch+=(rate-pitch)*.08f;
             if (!relative) {
                 x+=(anchor.getX()+.5-x)*.18;

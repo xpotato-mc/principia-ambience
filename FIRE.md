@@ -1,4 +1,4 @@
-# Ambience 0.2.1-dev.3 の炎と音量
+# Ambience 0.2.1-dev.4 の炎と音量
 
 Minecraft Java 1.21.1、Java 21 用の開発版です。旧版を外し、Fabric 版か NeoForge 版のどちらか一方だけを `mods` に入れてください。Fabric では Fabric API または fabric-resource-loader-v0 も必要です。
 
@@ -117,3 +117,13 @@ minecraft:overworld 12 64 -8=black
 
 - `python qa/check_fire_audio.py` で10ミリ秒ごとの音量とループの継ぎ目、3種類の破裂音を5か所に重ねたときの音量差を確認します。ffmpeg が必要です。
 - `javac -d build/check src/FlameMotion.java src/Mix.java qa/FlameCheck.java` の後に `java -cp build/check net.xpotato.ambience.FlameCheck` で動き、距離による減衰と音量の適用範囲を確認できます。
+
+### 雨音
+
+「音響 → 雨音」がオンのとき、10 tick ごとに周囲9×9ブロックの25地点で降雨面を調べます。樹冠の下では周囲の雨音が残ります。降雨面から上下に9ブロック以上離れると、その面の打音は消えます。カメラが水中に入ると雨音を停止します。オフにするとバニラの雨音に戻ります。
+
+水面には池の雨音を割り当てます。足元だけが水に入ったときは屋根の下と区別し、岸辺では陸と水の打音を混ぜます。
+
+### 煙の流れ
+
+屋外の煙は煙柱の中心と周辺が同じ風下へ流れます。Weather が接続されているときは無風を含めて受信した風に従います。未接続時は煙の描画用に全地点で共通の緩やかな風を使います。風音やゲーム内の物理には影響しません。

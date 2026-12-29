@@ -19,7 +19,7 @@ def pulse(s,amp,low,high,tau):
     x[i:i+len(u)]+=amp*(1-np.exp(-u/.0016))*a*np.exp(-u/tau)
 events=json.loads((root/'sounds.json').read_text())
 lang={k:json.loads((root/'lang'/(k+'.json')).read_text()) for k in lang}
-spec=[('stream',29,10,'水が流れる','Water burbles'),('rain',41,16,'雨が降る','Rain falls')]
+spec=[('stream',29,10,'水が流れる','Water burbles')]
 for index,(name,length,radius,ja,en) in enumerate(spec,2):
     files=[];key='ambience.subtitle.'+name
     lang['ja_jp'][key]=ja;lang['en_us'][key]=en
@@ -27,11 +27,7 @@ for index,(name,length,radius,ja,en) in enumerate(spec,2):
         r=np.random.default_rng(309+index*17+v)
         fade=sr*2 if length>1 else 0
         n=int(length*sr)+fade;t=np.arange(n)/sr
-        if name=='rain':
-            x=(noise(150,760,n)*.37+noise(570,3600,n)*.28+noise(3500,8200,n)*.09)*(.68+.32*drift(.27))
-            for s in r.uniform(0,t[-1],2300):
-                f=r.uniform(390,2100);pulse(s,r.uniform(.15,1.4),f,f*1.8,r.uniform(.007,.032))
-        elif name=='stream':
+        if name=='stream':
             x=(noise(170,820,n)*.41+noise(780,3300,n)*.21)*(.65+.35*drift(1))
             for s in r.uniform(0,t[-1]-.1,1350):
                 i=int(s*sr);u=t[:2400];f=r.uniform(320,1470)

@@ -3,6 +3,12 @@ package net.xpotato.ambience;
 public final class FlameCheck {
     static void check(boolean ok) { if (!ok) throw new AssertionError(); }
     public static void main(String[] args) {
+        for(int t=0;t<24000;t+=10){
+            Wind first=Plume.breeze(t),next=Plume.breeze(t+10);
+            check(first.speed()>2 && first.speed()<3.3);
+            check(Math.hypot(next.dx()-first.dx(),next.dz()-first.dz())<.002);
+            check(Plume.strandOffset(1,Math.sin(t)*1.5)<.85);
+        }
         for(int face=0;face<4;face++){
             int dx=FireFaces.DX[face],dz=FireFaces.DZ[face];
             check(FireFaces.inward(dx,dz,face)==1 && FireFaces.inward(-dx,-dz,face)==0);

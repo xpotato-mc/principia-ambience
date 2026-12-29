@@ -113,6 +113,10 @@ public final class FlameMesh extends Particle {
         Minecraft.getInstance().particleEngine.add(s);
         return true;
     }
+    private static Wind smokeWind(ClientLevel world){
+        if((Object)world instanceof Wind.Receiver r && r.ambience$connected())return r.ambience$wind();
+        return Plume.breeze(world.getGameTime());
+    }
     private static final class Signal extends Particle {
         private final Skin skin=new Skin();
         final ClientLevel world;
@@ -135,7 +139,8 @@ public final class FlameMesh extends Particle {
                 ceiling=1;
                 while(ceiling<28 && world.getBlockState(new BlockPos(pos.getX(),pos.getY()+ceiling,pos.getZ())).isAir())ceiling++;
             }
-            Wind wind=ceiling>=28 && (Object)world instanceof Wind.Receiver r?r.ambience$wind():Wind.CALM;
+            Wind wind=ceiling>=28?smokeWind(world):Wind.CALM;
+            if(ticks==1){east=wind.dx();south=wind.dz();}
             east+=(wind.dx()-east)*.035;south+=(wind.dz()-south)*.035;
         }
         @Override public void render(VertexConsumer out,Camera camera,float partial){
@@ -147,7 +152,7 @@ public final class FlameMesh extends Particle {
             double age=ticks+partial;
             if(TRACE && reported!=ticks && ticks%20==0){
                 reported=ticks;
-                System.out.println("Ambience signal render "+pos+" offset="+dx+","+dy+","+dz+" tick="+ticks);
+                System.out.println("Ambience signal render "+pos+" offset="+dx+","+dy+","+dz+" tick="+ticks+" drift="+east+","+south);
             }
             column(skin,out,dx,dy,dz,east,south,seed,age,fade,ceiling,Math.min(1,age/208),
                     SIGNAL,SmokeRules.Mode.WHITE,0,0,sprite.getU0(),sprite.getU1(),sprite.getV1(),sprite.getV0());
@@ -257,7 +262,7 @@ public final class FlameMesh extends Particle {
     private final BlockPos below;
     private final double baseX,baseY,baseZ,seed;
     private int lease=15,silent,ageTicks;
-    private Wind air=Wind.CALM;
+    private Wind air=Wind.CALM, plumeAir=Wind.CALM;
     private boolean exposed,low;
     private final boolean wall;
     private final int attachments;
@@ -311,6 +316,7 @@ public final class FlameMesh extends Particle {
             burstAt=world.getGameTime();
             nextBurst=burstAt+90+Math.floorMod((int)(seed*151+burstAt*19),149);
         }
+        plumeAir=exposed?smokeWind(world):Wind.CALM;
         air=exposed && (Object)world instanceof Wind.Receiver r?r.ambience$wind():Wind.CALM;
     }
     @Override public ParticleRenderType getRenderType() { return ParticleRenderType.TERRAIN_SHEET; }
@@ -446,7 +452,8 @@ public final class FlameMesh extends Particle {
             double wx=air.dx()-dx*clip,wz=air.dz()-dz*clip;
             double bx=x+dx*FireFaces.offset(face),bz=z+dz*FireFaces.offset(face);
             if(SMOKE_FX.on() && smoke!=SmokeRules.Mode.NONE && !top){
-                column(skin,out,x+dx*.34,y,z+dz*.34,wx,wz,q,t,weight,low?.99:4,1,OPEN,smoke,0,0,
+                double intoWall=FireFaces.inward(plumeAir.dx(),plumeAir.dz(),face);
+                column(skin,out,x+dx*.34,y,z+dz*.34,plumeAir.dx()-dx*intoWall,plumeAir.dz()-dz*intoWall,q,t,weight,low?.99:4,1,OPEN,smoke,0,0,
                         fog.getU0(),fog.getU1(),fog.getV1(),fog.getV0());
             }
             sparks(out,t,bx,y,bz,weight,face);
@@ -483,7 +490,7 @@ public final class FlameMesh extends Particle {
         }
         var sprite=Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(HAZE);
         double ceiling=low && fx==0 && fz==0?pos.getY()+1-baseY:4;
-        column(skin,out,x,y,z,air.dx(),air.dz(),seed,t,fade,ceiling,1,type,smoke,fx,fz,
+        column(skin,out,x,y,z,plumeAir.dx(),plumeAir.dz(),seed,t,fade,ceiling,1,type,smoke,fx,fz,
                 sprite.getU0(),sprite.getU1(),sprite.getV1(),sprite.getV0());
     }
 
@@ -502,6 +509,9 @@ public final class FlameMesh extends Particle {
         double span=torch?.68:kind==BLAST?1.30:mouth?1.68:1.84;
         double startRadius=torch?.031:mouth?.065:kind==FOOD?.089:.116;
         double strength=signal?190:mode==SmokeRules.Mode.BLACK?183:kind==FOOD?147:torch?95:136;
+        double speed=Math.hypot(east,south);
+        double alongX=speed>.001?east/speed:Math.cos(seed);
+        double alongZ=speed>.001?south/speed:Math.sin(seed);
         for(int lane=0;lane<strands;lane++){
             boolean core=lane==0;
             double q=seed+lane*3.11,ux=Math.cos(q),uz=Math.sin(q);
@@ -524,10 +534,12 @@ public final class FlameMesh extends Particle {
                 }
                 double push=mouth?.08+.21*(1-Math.exp(-a*7)):0;
                 double twist=.5*wave+.54*curl;
-                double offset=core?0:r*(.78+.79*a+.52*twist);
-                double sway=r*Math.min(1,6*a)*.62;
-                double cx=x+ex+fx*push+sway*wave+offset*(ux-uz*curl*.72);
-                double cz=z+ez+fz*push+sway*curl+offset*(uz+ux*curl*.72);
+                double offset=core?0:(lane==1?1:-1)*r*Plume.strandOffset(a,twist);
+                double sway=r*Math.min(1,6*a);
+                double lateral=sway*.24*wave+offset;
+                double forward=sway*.10*curl+Math.abs(offset)*.22;
+                double cx=x+ex+fx*push+alongX*forward-alongZ*lateral;
+                double cz=z+ez+fz*push+alongZ*forward+alongX*lateral;
                 double width=core?r:r*(.31+.12*twist);
                 double density=core?.78+.16*twist+.23*FlameMotion.smokeFlow(a*2.8,t,period/2.8,seed+31):.84*detail*FlameMotion.strand(a,t,period,q+2);
                 int alpha=(int)(fade*strength*opacity*density);
