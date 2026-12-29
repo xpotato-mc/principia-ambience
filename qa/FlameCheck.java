@@ -7,6 +7,14 @@ public final class FlameCheck {
         check(Math.abs(FlameMotion.WALL_INSET-.26082285)<1e-6);
         check(FlameMotion.OVERLAP>0 && FlameMotion.OVERLAP<.025);
         double base=FlameMotion.WALL_TOP-FlameMotion.OVERLAP;
+        for(boolean spark:new boolean[]{true,false}){
+            check(FlameMotion.envelope(0,spark)==0 && FlameMotion.envelope(1,spark)==0);
+            for(int n=1;n<=100;n++){
+                double a=n*.01;
+                check(FlameMotion.rise(a,spark)>FlameMotion.rise(a-.01,spark));
+                check(FlameMotion.envelope(a,spark)>=0 && FlameMotion.envelope(a,spark)<=1);
+            }
+        }
         int seen=0;
         for(int t=0;t<1000;t++){
             int active=0;
@@ -29,6 +37,9 @@ public final class FlameCheck {
                 check(Math.abs(c-FlameMotion.curl(h,t+.05,5))<.01);
                 check(Math.abs(w-FlameMotion.spread(h,t+.05,5))<.025);
             }
+            check(FlameMotion.campHeight(t,10,true,1,true)*1.075*1.052+.124<1.02);
+            check(FlameMotion.campHeight(t,10,true,1,false)>=.87);
+            check(FlameMotion.torchHeight(t,5,false)>.36);
             check(FlameMotion.width(1,t,10)==0);
             check(Math.abs(FlameMotion.height(t,5)-1)<=.075);
             check(Math.abs(FlameMotion.bend(1,t,0))<=.059);

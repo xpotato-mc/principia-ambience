@@ -21,6 +21,7 @@ public final class FlameMesh extends Particle {
     static final boolean ACTIVE=Fire.ENABLED && !Boolean.getBoolean("ambience.disableFlames");
     private static final ResourceLocation WARM=texture("amber"), COOL=texture("azure");
     private static final ResourceLocation WICK=texture("wick"), SOUL_WICK=texture("soul_wick");
+    private static final ResourceLocation HAZE=texture("haze"), CINDER=texture("cinder");
     private static final ResourceLocation HEARTH=texture("hearth");
     private static final ResourceLocation COAL=texture("charcoal"), BLUE_COAL=texture("soul_charcoal");
     private static ResourceLocation texture(String name) {
@@ -120,7 +121,7 @@ public final class FlameMesh extends Particle {
         above=new BlockPos(p.getX(),p.getY()+1,p.getZ());
         var b=s.getBlock();
         wall=b==Blocks.WALL_TORCH || b==Blocks.SOUL_WALL_TORCH;
-        low=wall && !w.getBlockState(above).isAir();
+        low=!w.getBlockState(above).isAir();
         soul=b==Blocks.SOUL_FIRE || b==Blocks.SOUL_CAMPFIRE || b==Blocks.SOUL_TORCH || b==Blocks.SOUL_WALL_TORCH;
         double px=p.getX()+.5,pz=p.getZ()+.5;
         double py=p.getY()+switch(type){case TORCH_KIND->.625-FlameMotion.OVERLAP;case CAMP->.124;case OVEN->.043;default->.02;};
@@ -141,7 +142,7 @@ public final class FlameMesh extends Particle {
         if(lease<=0 || !world.hasChunkAt(pos.getX(),pos.getZ()) || world.getBlockState(pos)!=state) {
             super.remove();return;
         }
-        if(wall) low=!world.getBlockState(above).isAir();
+        if(ageTicks%5==0) low=!world.getBlockState(above).isAir();
         if(ageTicks++%10==0) exposed=type!=OVEN && world.canSeeSky(above);
         air=exposed && (Object)world instanceof Wind.Receiver r?r.ambience$wind():Wind.CALM;
     }
@@ -190,6 +191,7 @@ public final class FlameMesh extends Particle {
         // Draw the more distant plumes first. Keep the cross sections parallel
         // so the depth buffer cannot slice one flame diagonally through another.
         double rightX=Math.cos(yaw), rightZ=-Math.sin(yaw);
+        if(type!=OPEN) debris(out,t,px,py,pz,rightX,rightZ,fade,false);
         for(int order=0;order<count;order++) {
             int n=camp ? switch(order){case 0->3;case 1->1;case 2->0;case 3->2;default->4;} : count==7 ? switch(order){case 0->5;case 1->2;case 2->4;case 3->0;case 4->1;case 5->6;default->3;} : order;
             double strength=fade*(n<3 || torch?1:Math.min(1,Math.max(0,(49-sq)/20)));
@@ -208,10 +210,11 @@ public final class FlameMesh extends Particle {
                 ux=face.getStepZ();uz=-face.getStepX();
                 rx=px+(n-1)*.155*ux;rz=pz+(n-1)*.155*uz;
             }
-            double tall=oven?.144+.119*life:n==0?.85:.595+.15*Math.sin(q*3);
-            if(camp) tall=n==0?.68:.28+.50*life;
-            double height=torch?FlameMotion.torchHeight(t,q,low):tall*FlameMotion.height(t,q)*(1+.052*flash);
-            double half=oven?.138:torch?.096:camp?(n==0?.315:.10+.065*life):n==0?.275:.169;
+            double tall=oven?.168+.093*life:n==0?.85:.595+.15*Math.sin(q*3);
+            if(camp) tall=FlameMotion.campHeight(t,q,n==0,life,low);
+            double height=torch?FlameMotion.torchHeight(t,q,low && wall):tall*FlameMotion.height(t,q)*(1+.052*flash);
+            if(torch && low) height=Math.min(height,wall?.204:.36);
+            double half=oven?.164:torch?(low?.103:.141):camp?(n==0?.382:.13+.082*life):n==0?.275:.169;
             double phase=.105*t+q*11;
             double rate=oven?1.38:torch?1.13:1;
             double curlScale=oven?.47:torch?.76:camp?.85:.66;
@@ -244,6 +247,55 @@ public final class FlameMesh extends Particle {
                     vertex(out,lx,vy,lz,u0,uv,alpha);
                 }
                 ax=lx;az=lz;bx=hx;bz=hz;ay=vy;v=uv;
+            }
+        }
+        if(type!=OPEN) debris(out,t,px,py,pz,rightX,rightZ,fade,true);
+    }
+
+    // Reuse the terrain batch. Each trail has a fixed start and fades before reappearing.
+    private void debris(VertexConsumer out,double t,double x,double y,double z,double ux,double uz,double fade,boolean spark) {
+        boolean camp=type==CAMP, oven=type==OVEN;
+        if(low && !oven && !camp) return;
+        if(!spark && camp && state.getValue(CampfireBlock.SIGNAL_FIRE)) return;
+        if(oven) {
+            var face=state.getValue(AbstractFurnaceBlock.FACING);
+            x+=face.getStepX()*.027;z+=face.getStepZ()*.027;
+        }
+        boolean pop=camp && pos.equals(burst) && lastWorld.get()==world && t>=at && t-at<22;
+        int total=spark?(camp?(pop?7:3):1):(camp?7:3);
+        var sprite=Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(spark?CINDER:HAZE);
+        for(int i=0;i<total;i++){
+            boolean flash=spark && i>=3;
+            double k=seed*17+i*8.31;
+            double period=spark?(camp?39:oven?123:186)+9*Math.sin(k):camp?52:oven?81:54;
+            double clock=t+k*23;
+            double cycle=Math.floor(clock/period);
+            double age=flash?t-at-(i-3)*.85:clock-cycle*period;
+            double q=k+(flash?at:cycle)*3.71;
+            double duration=spark?(camp?17:9)+3*Math.sin(q):(camp?50:oven?19:30);
+            double a=age/duration;
+            if(a<=0 || a>=1) continue;
+            double rise=FlameMotion.rise(a,spark);
+            double base=camp?(spark?.28:.46):oven?(spark?.045:.17):(spark?.16:.255);
+            double travel=camp?(spark?1.10+.35*Math.cos(q):1.54):oven?(spark?.18:.43):(spark?.40:.61);
+            double h=base+travel*rise;
+            double side=(camp?.16:oven?.15:.034)*Math.sin(q)+(camp?.11:.045)*a*Math.sin(q+4*a);
+            double drift=(.24+1.45*a)*h;
+            double tx=oven?state.getValue(AbstractFurnaceBlock.FACING).getStepZ():Math.cos(k);
+            double tz=oven?-state.getValue(AbstractFurnaceBlock.FACING).getStepX():Math.sin(k);
+            double cx=x+side*tx+air.dx()*drift,cz=z+side*tz+air.dz()*drift;
+            double width=spark?(camp?.011:.006)*(1-.44*a):(camp?.15:oven?.055:.049)*(1+1.5*a);
+            double length=spark?width*(2.7-1.4*a):width*1.24;
+            double fadeOut=low && !oven?Math.min(1,Math.max(0,(pos.getY()+1-baseY-h-length)*8)):1;
+            int alpha=(int)(fade*fadeOut*FlameMotion.envelope(a,spark)*(spark?255:camp?112:84));
+            if(alpha<27)continue;
+            int r=spark?(soul?95:255):155, g=spark?(soul?211:(int)(210-124*a)):151, b=spark?(soul?255:51):146;
+            for(int j=0;j<4;j++){
+                int sign=j==0 || j==3?-1:1;
+                double dy=j<2?-length:length;
+                out.addVertex((float)(cx+sign*ux*width+(spark?dy*air.dx():0)),(float)(y+h+dy),(float)(cz+sign*uz*width+(spark?dy*air.dz():0)))
+                    .setUv(sign<0?sprite.getU0():sprite.getU1(),j<2?sprite.getV1():sprite.getV0())
+                    .setColor(r,g,b,Math.min(255,alpha)).setLight(0xf000f0);
             }
         }
     }

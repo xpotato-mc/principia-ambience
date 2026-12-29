@@ -17,7 +17,7 @@ names.update(unwrapKey='method_40230', location='method_29177', hasSkyLight='com
 names.update(Block='class_2248',SNOW='field_10477',SNOW_BLOCK='field_10491',POWDER_SNOW='field_27879',coldEnoughToSnow='method_33599')
 names.update(TagKey='class_6862',Registries='class_7924',EntityType='class_1299',LivingEntity='class_1309',AABB='class_238',ENTITY_TYPE='field_41266',getEntitiesOfClass='method_8390',getType='method_5864',isAlive='method_5805',distanceToSqr='method_5649')
 names.update(GLOW='field_28479',setLifetime='method_3077',scale='method_3087',isAir='method_26215',FOX='field_17943',WOLF='field_6055')
-flame_names = dict(isAlive='method_3086',Particle='class_703',ParticleRenderType='class_3999',Camera='class_4184',VertexConsumer='class_4588',
+flame_names = dict(SIGNAL_FIRE='field_17353',isAlive='method_3086',Particle='class_703',ParticleRenderType='class_3999',Camera='class_4184',VertexConsumer='class_4588',
     AbstractFurnaceBlock='class_2363',TextureAtlas='class_1059',MutableBlockPos='class_2339',
     TERRAIN_SHEET='field_17827', LOCATION_BLOCKS='field_5275', FIRE='field_10036', SOUL_FIRE='field_22089', FURNACE='field_10181',
     getPosition='method_19326',getTextureAtlas='method_1549',getRenderType='method_18122',render='method_3074',

@@ -13,8 +13,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(FurnaceBlock.class)
 abstract class FurnaceMixin {
-    // 1.21.1 emits smoke first, then a flame as its last operation.
-    @Inject(method="animateTick", at=@At(value="INVOKE", ordinal=1,
+    // Both particles follow the furnace sound in 1.21.1.
+    @Inject(method="animateTick", at=@At(value="INVOKE", ordinal=0,
         target="Lnet/minecraft/world/level/Level;addParticle(Lnet/minecraft/core/particles/ParticleOptions;DDDDDD)V"),
         cancellable=true, require=0)
     private void ambience$flame(BlockState state, Level world, BlockPos pos, RandomSource random, CallbackInfo ci) {

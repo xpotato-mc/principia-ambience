@@ -49,7 +49,7 @@ public final class Fire {
             // Only change sparks and sound. Block entity owns cooking and signal smoke.
             x += rng.nextDouble(-.21, .21);
             z += rng.nextDouble(-.21, .21);
-        } else if (rng.nextInt(3) == 0 && (!wall || world.getBlockState(new BlockPos(pos.getX(),pos.getY()+1,pos.getZ())).isAir())) {
+        } else if (!FlameMesh.covers(world,pos) && rng.nextInt(3) == 0 && (!wall || world.getBlockState(new BlockPos(pos.getX(),pos.getY()+1,pos.getZ())).isAir())) {
             world.addParticle(ParticleTypes.SMOKE, x, y+.05, z, gust*.5+sway, .018, cross*.5+sway*.6);
         }
         if (levelId!=System.identityHashCode(world) || time<lastTick) {
@@ -66,7 +66,7 @@ public final class Fire {
         if (!FlameMesh.ACTIVE || !FlameMesh.covers(world,pos))
             world.addParticle(soul ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.FLAME,
                 x, y, z, gust*.12+sway, pop ? .031 : .009, cross*.12+sway*.55);
-        if (pop) {
+        if (pop && !FlameMesh.covers(world,pos)) {
             for (int i=0; i<3; i++) {
                 world.addParticle(soul ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.SMALL_FLAME,
                     x, y, z, gust*.4+rng.nextDouble(-.035,.035), rng.nextDouble(.035,.085), cross*.4+rng.nextDouble(-.035,.035));

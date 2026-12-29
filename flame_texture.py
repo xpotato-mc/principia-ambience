@@ -30,6 +30,11 @@ def field(x, h, t, kind):
     wide = noise(9+u*3, 3*h-5*t, 5)
     fine = noise(12+u*7+.42*wide, 6*h-12*t, 12)
     thread = noise(16+u*12+fine*.7, 12*h-23*t, 23)
+    if kind == 'haze':
+        r = (x+.16*wide)**2 + (2*h-1+.13*fine)**2
+        return 0, clamp((1-r)*(.68+.35*wide+.22*fine+.12*thread))*clamp((1-abs(x))*6)*clamp(min(h,1-h)*10)
+    if kind == 'cinder':
+        return 0, clamp(1.9-2*(x*x+(2*h-1)**2))
     if kind == 'bed':
         # Opaque cutouts stay below the logs. The upper fire uses alpha blending.
         rim = .058-.34*x*x + .041*fine + .032*thread - h
@@ -73,6 +78,7 @@ def chunk(kind, data):
 
 def generate(dest):
     for kind, size, names in [('column',64,('amber','azure')),
+                              ('haze',32,('haze',)), ('cinder',16,('cinder',)),
                               ('hearth',32,('hearth',)),
                               ('coal',16,('charcoal','soul_charcoal')),
                               ('wick',64,('wick','soul_wick')),
@@ -87,7 +93,9 @@ def generate(dest):
                 for col in range(size):
                     heat, alpha = field((col+.5)*2/size-1, 1-(row+.5)/size, frame/FRAMES, kind)
                     a = round(alpha*255)
-                    if kind=='hearth':
+                    if kind in ('haze','cinder'):
+                        warm.extend((255,255,255,a))
+                    elif kind=='hearth':
                         warm.extend((round(28+222*heat),round(18+103*heat**2),round(14+18*heat),a))
                     elif kind=='coal':
                         warm.extend((round(78+174*heat),round(37+90*heat**2),round(19+24*heat**3),a))

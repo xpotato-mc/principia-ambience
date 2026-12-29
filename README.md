@@ -11,7 +11,7 @@ Ambience は Minecraft Java 版の環境音と、松明や焚き火の炎・火�
 
 **[配布ファイルとリリースノート](https://github.com/xpotato-mc/principia-ambience/releases/tag/v0.1.0-rc.2)** · [野鳥4種を試聴する（MP3・48秒）](https://github.com/xpotato-mc/principia-ambience/releases/download/v0.1.0-rc.2/Ambience-RC1-Birds.mp3)
 
-[開発版 0.2.0-dev.5 の炎、音量設定、Vesper 連携](FIRE.md)
+[開発版 0.2.0-dev.6 の炎、音量設定、Vesper 連携](FIRE.md)
 
 ## 焚き火と松明
 

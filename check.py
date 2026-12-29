@@ -6,6 +6,10 @@ for loader in ('fabric','neoforge'):
     jar=pathlib.Path('principia-ambience-'+loader+'-1.21.1-'+VERSION+'.jar')
     with zipfile.ZipFile(jar) as z:
         assert z.testzip() is None
+        for name,size in [('haze',32),('cinder',16)]:
+            path='assets/ambience/textures/block/'+name+'.png'
+            assert int.from_bytes(z.read(path)[20:24],'big')==size*56
+            assert json.loads(z.read(path+'.mcmeta'))['animation']['frametime']==1
         hearth="assets/ambience/textures/block/hearth.png"
         assert int.from_bytes(z.read(hearth)[20:24],"big")==32*56
         assert json.loads(z.read(hearth+".mcmeta"))["animation"]["frametime"]==1

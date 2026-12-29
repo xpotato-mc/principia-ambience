@@ -7,7 +7,17 @@ public final class FlameMotion {
     static final double WALL_INSET=.5-10*Math.sin(Math.PI/8)/16;
     static final double OVERLAP=.016;
     static double torchHeight(double t,double seed,boolean low) {
-        return (low?.192:.246)*(1+.62*(height(t,seed)-1));
+        return (low?.192:.385)*(1+.62*(height(t,seed)-1));
+    }
+    static double campHeight(double t,double seed,boolean main,double life,boolean low) {
+        double h=main?.87+.19*tongue(t*.61,seed):.32+.59*life;
+        return low?Math.min(h,.79):h;
+    }
+    static double rise(double a,boolean spark) {
+        return spark?a*(1.45-.45*a):a;
+    }
+    static double envelope(double a,boolean spark) {
+        return Math.min(1,7*a)*(spark?1-a*a*a:1-a);
     }
     private static double sample(long key) {
         key=(key^(key>>>30))*0xbf58476d1ce4e5b9L;
