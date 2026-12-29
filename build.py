@@ -28,6 +28,12 @@ names.update(SmokerBlock='class_3716',BlastFurnaceBlock='class_3710',FurnaceBloc
              FURNACE_FIRE_CRACKLE='field_15006',CAMPFIRE_CRACKLE='field_17483')
 names.update(KeyboardHandler='class_309',keyPress='method_1466',screen='field_1755',setScreen='method_1507',Screen='class_437',Button='class_4185',GuiGraphics='class_332',Component='class_2561',literal='method_43470',setBoundingBox='method_3067')
 def convert(s):
+    if 'class OptionsMixin ' in s:
+        s=s.replace('Lnet/minecraft/client/gui/layouts/HeaderAndFooterLayout;', 'Lnet/minecraft/class_8132;').replace('Lnet/minecraft/client/gui/layouts/LayoutElement;', 'Lnet/minecraft/class_8021;')
+        ui=dict(OptionsScreen='class_429',init='method_25426',addToFooter='method_48996',
+                LayoutElement='class_8021',LinearLayout='class_8667',horizontal='method_52742',spacing='method_52735',
+                addChild='method_52736',builder='method_46430',width='method_46432',build='method_46431')
+        s=re.sub(r'\b\w+\b',lambda m:ui.get(m[0],m[0]),s)
     if 'class VisualScreen ' in s:
         s=s.replace('Component.translatable("ambience.visual.flames",','Component.method_43469("ambience.visual.flames",').replace('Component.translatable("ambience.visual.signal",','Component.method_43469("ambience.visual.signal",')
         gui=dict(translatable='method_43471',render='method_25394',width='field_22789',height='field_22790',init='method_25426',font='field_22793',title='field_22785',onClose='method_25419',builder='method_46430',bounds='method_46434',build='method_46431',drawCenteredString='method_27534',addRenderableWidget='method_37063')
@@ -98,11 +104,12 @@ for loader in sys.argv[1:] or ['fabric','neoforge']:
         (src/p.name).write_text(convert(s) if loader=='fabric' else s)
     if loader=='neoforge':
         for file in Path('neo').glob('*.java'): shutil.copy(file,src)
+    if loader=='fabric': shutil.copy('fabric/AmbienceMenu.java',src)
     cp=os.environ[loader.upper()+'_JAR']+os.pathsep+os.environ['LIBS']
     subprocess.run(['java','-m','jdk.compiler/com.sun.tools.javac.Main','-proc:none','-source','21','-target','21','-sourcepath',str(src),'-classpath',cp,'-d',str(dest),*map(str,src.glob('*.java'))],check=True)
-    (dest/'ambience.mixins.json').write_text(json.dumps({'required':True,'minVersion':'0.8','package':'net.xpotato.ambience.mixin','compatibilityLevel':'JAVA_21','client':['FireMixin','FurnaceMixin','SceneMixin','SmokeMixin','IrisMixin','MixMixin','VisualKeyMixin']+(['SignWindMixin'] if loader=='neoforge' else []),'injectors':{'defaultRequire':1}}))
+    (dest/'ambience.mixins.json').write_text(json.dumps({'required':True,'minVersion':'0.8','package':'net.xpotato.ambience.mixin','compatibilityLevel':'JAVA_21','client':['FireMixin','FurnaceMixin','SceneMixin','SmokeMixin','IrisMixin','MixMixin','VisualKeyMixin','OptionsMixin']+(['SignWindMixin'] if loader=='neoforge' else []),'injectors':{'defaultRequire':1}}))
     if loader=='fabric':
-        (dest/'fabric.mod.json').write_text(json.dumps(dict(schemaVersion=1,id='principia_ambience',version=version,name='Principia: Ambience',license=LICENSE,environment='client',mixins=['ambience.mixins.json'],depends=dict({'fabric-resource-loader-v0':'*'},minecraft='1.21.1',fabricloader='>=0.16.0',java='>=21'))))
+        (dest/'fabric.mod.json').write_text(json.dumps(dict(schemaVersion=1,id='principia_ambience',version=version,name='Principia: Ambience',license=LICENSE,environment='client',entrypoints={'modmenu':['net.xpotato.ambience.AmbienceMenu']},mixins=['ambience.mixins.json'],depends=dict({'fabric-resource-loader-v0':'*'},minecraft='1.21.1',fabricloader='>=0.16.0',java='>=21'))))
     else:
         (dest/'META-INF').mkdir()
         (dest/'META-INF/neoforge.mods.toml').write_text(f'''modLoader="javafml"

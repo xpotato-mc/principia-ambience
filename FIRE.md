@@ -1,10 +1,14 @@
-# Ambience 0.2.0-dev.10 の炎と音量
+# Ambience 0.2.0-dev.11 の炎と音量
 
 Minecraft Java 1.21.1、Java 21 用の開発版です。旧版を外し、Fabric 版か NeoForge 版のどちらか一方だけを `mods` に入れてください。Fabric では Fabric API または fabric-resource-loader-v0 も必要です。
 
 ## 描画距離を変える
 
-プレイ中に **Shift + F8** を押します。NeoForge では Mods 一覧の Principia: Ambience からも設定画面を開けます。＋と－で距離を変更し、**適用** を押すとその場で反映されます。Esc で変更を破棄できます。
+タイトル画面かポーズメニューで **設定 → Ambience** を選びます。「完了」の右にあるボタンです。Fabric と NeoForge のどちらでも使えます。
+
+Fabric で Mod Menu を導入している場合は、Mods 一覧で Principia: Ambience を選び、歯車からも開けます。NeoForge では Mods 一覧の設定ボタンも利用できます。プレイ中のショートカットは **Shift + F8** です。
+
+＋と－で距離を変更し、**適用** を押すとその場で反映されます。Esc で変更を破棄できます。
 
 | 設定 | 初期値 | 範囲 | 保存先のキー |
 |---|---:|---:|---|
