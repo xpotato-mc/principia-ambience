@@ -29,10 +29,17 @@ names.update(SmokerBlock='class_3716',BlastFurnaceBlock='class_3710',FurnaceBloc
 def convert(s):
     if "class VesperPack " in s or "class SmokeRules " in s: return s
     s=s.replace('AbstractFurnaceBlock.LIT','AbstractFurnaceBlock.field_11105')
+    if 'class MixMixin ' in s:
+        s=s.replace('.gameRenderer.getMainCamera().getPosition()', '.field_1773.method_19418().method_19326()')
+        s=s.replace('sound.isRelative()', 'sound.method_4787()')
+        for axis,method,field in zip('xyz',(4784,4779,4778),(1352,1351,1350)):
+            s=s.replace('sound.get'+axis.upper()+'()', 'sound.method_'+str(method)+'()')
+            s=s.replace('eye.'+axis,'eye.field_'+str(field))
     if 'class Scene ' in s:
         s=s.replace('MutableBlockPos','class_2339').replace('probe.set(', 'probe.method_10103(')
-        for k,v in [('FIRE','field_10036'),('SOUL_FIRE','field_22089'),('FURNACE','field_10181'),('AbstractFurnaceBlock','class_2363')]:
+        for k,v in [('FIRE','field_10036'),('SOUL_FIRE','field_22089'),('FURNACE','field_10181'),('SMOKER','field_16334'),('BLAST_FURNACE','field_16333'),('AbstractFurnaceBlock','class_2363')]:
             s=re.sub(r'\b'+k+r'\b',v,s) if k!='FIRE' else s.replace('Blocks.FIRE','Blocks.field_10036')
+        s=s.replace('Mix.field_10181','Mix.FURNACE').replace('Mix.field_16334','Mix.SMOKER')
     if 'class FlameMesh ' in s:
         s=s.replace('import com.mojang.blaze3d.vertex.VertexConsumer;','')
         s=s.replace('AbstractFurnaceBlock.FACING','AbstractFurnaceBlock.field_11104')

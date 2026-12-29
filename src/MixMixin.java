@@ -1,6 +1,7 @@
 package net.xpotato.ambience.mixin;
 
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractSoundInstance;
 import net.minecraft.sounds.SoundSource;
 import net.xpotato.ambience.Mix;
@@ -19,6 +20,11 @@ abstract class MixMixin {
         if(!"minecraft".equals(id.getNamespace())) return;
         var bus=sound.getSource();
         float factor=Mix.vanilla(id.getPath(),bus==SoundSource.PLAYERS,bus==SoundSource.BLOCKS,Fire.ENABLED);
+        if(Fire.ENABLED && bus==SoundSource.BLOCKS && Mix.appliance(id.getPath()) && !sound.isRelative()){
+            var eye=Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+            double dx=eye.x-sound.getX(),dy=eye.y-sound.getY(),dz=eye.z-sound.getZ();
+            factor*=Mix.distance(dx*dx+dy*dy+dz*dz);
+        }
         if(factor!=1) {
             result.setReturnValue(result.getReturnValueF()*factor);
             if(Boolean.getBoolean("ambience.trace")) System.out.println("Ambience gain "+id+" factor="+factor);

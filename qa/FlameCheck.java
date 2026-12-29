@@ -50,6 +50,15 @@ public final class FlameCheck {
         }
         check(FlameMotion.pulse(-1)==0 && FlameMotion.pulse(0)==1 && FlameMotion.pulse(5)==0);
         check(FlameMotion.fade(64)==1 && FlameMotion.fade(100)==0);
+        check(Mix.bankTrim(1,0,0)==1);
+        check(Math.abs(3*Math.pow(Mix.bankTrim(1,1,1),2)-1)<1e-5);
+        check(Math.abs(Mix.distance(36)-.5)<1e-5);
+        for(String key:new String[]{"block.furnace.fire_crackle","block.smoker.smoke","block.blastfurnace.fire_crackle"}) {
+            check(Mix.appliance(key));
+            check(Mix.vanilla(key,false,true,true)>0 && Mix.vanilla(key,false,true,true)<.10f);
+            check(Mix.vanilla(key,false,true,false)==1);
+            check(Mix.vanilla(key,true,false,true)==1);
+        }
         check(Mix.distance(9)==1 && Mix.distance(81)==0);
         for(int d=1;d<=100;d++) check(Mix.distance(d)<=Mix.distance(d-1));
         check(Mix.vanilla("block.wood.step",true,false,true)==.42f);
