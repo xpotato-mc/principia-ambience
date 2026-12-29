@@ -164,7 +164,8 @@ public final class FlameMesh extends Particle {
             vertex(out,r,floor,far,bed.getU1(),bed.getV0(),glow);
             vertex(out,l,floor,far,bed.getU0(),bed.getV0(),glow);
         }
-        int count=oven?3:torch?1:7;
+        boolean camp=type==CAMP;
+        int count=oven?3:torch?1:camp?5:7;
         int steps=sq<25?9:4;
         var sprite=Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(torch?(soul?SOUL_WICK:WICK):(soul?COOL:WARM));
         float left=sprite.getU0(), right=sprite.getU1(), bottom=sprite.getV1(), top=sprite.getV0();
@@ -174,12 +175,15 @@ public final class FlameMesh extends Particle {
         // so the depth buffer cannot slice one flame diagonally through another.
         double rightX=Math.cos(yaw), rightZ=-Math.sin(yaw);
         for(int order=0;order<count;order++) {
-            int n=count==7 ? switch(order){case 0->5;case 1->2;case 2->4;case 3->0;case 4->1;case 5->6;default->3;} : order;
+            int n=camp ? switch(order){case 0->3;case 1->1;case 2->0;case 3->2;default->4;} : count==7 ? switch(order){case 0->5;case 1->2;case 2->4;case 3->0;case 4->1;case 5->6;default->3;} : order;
             double strength=fade*(n<3 || torch?1:Math.min(1,Math.max(0,(49-sq)/20)));
             if(strength<=0) continue;
             double q=seed+n*2.4;
-            double depth=count==7 ? (order-3)*.057 : 0;
-            double across=n==0?0:.175*Math.sin(n*2.4);
+            double life=camp && n!=0 ? FlameMotion.tongue(t,q) : 1;
+            strength*=life;
+            if(strength<.004) continue;
+            double depth=camp ? (order-2)*.068 : count==7 ? (order-3)*.057 : 0;
+            double across=n==0?0:camp?(n%2==0?1:-1)*(n<=2?.129:.066):.175*Math.sin(n*2.4);
             double rx=px+across*rightX-depth*rightZ, rz=pz+across*rightZ+depth*rightX;
             double ux=rightX, uz=rightZ;
             if(oven) {
@@ -188,13 +192,14 @@ public final class FlameMesh extends Particle {
                 rx=px+(n-1)*.155*ux;rz=pz+(n-1)*.155*uz;
             }
             double tall=oven?.172:n==0?.85:.595+.15*Math.sin(q*3);
+            if(camp) tall=n==0?.68:.28+.50*life;
             double height=torch?FlameMotion.torchHeight(t,q,low):tall*FlameMotion.height(t,q)*(1+.052*flash);
-            double half=oven?.103:torch?.095:n==0?.275:.169;
+            double half=oven?.103:torch?.096:camp?(n==0?.315:.10+.065*life):n==0?.275:.169;
             double phase=.105*t+q*11;
             boolean flip=(n&1)!=0;
             float u0=flip?right:left, u1=flip?left:right;
             float ax=0,ay=0,az=0,bx=0,bz=0,v=bottom;
-            int alpha=(int)(strength*(torch?251:151+24*flash));
+            int alpha=(int)(strength*(torch?251:camp && n==0?242:188+24*flash));
             for(int j=0;j<=steps;j++) {
                 double h=(double)j/steps;
                 double side=height*FlameMotion.bend(h,phase,0)*(torch?.74:1);

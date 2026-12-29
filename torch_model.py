@@ -1,6 +1,5 @@
 """Original block geometry and materials. Item icons are left to the active pack."""
 import json
-from random import Random
 from struct import pack
 from zlib import compress, crc32
 
@@ -22,44 +21,32 @@ def generate(dest):
     images=dest/'assets/ambience/textures/block'
     models=dest/'assets/minecraft/models/block'
     models.mkdir(parents=True,exist_ok=True)
-    rng=Random(84)
-    grain=[rng.uniform(.66,1.22) for _ in range(16)]
+    # Two broad pixels across the handle, one block pixel per row.
+    palette=[(107,67,36),(145,94,46),(180,124,62),(205,153,85)]
+    rows=[(0,1),(1,2),(2,3),(2,2),(1,2),(1,2),(0,1),(1,2),(1,2)]
     def wood(x,y):
-        f=grain[x]*rng.uniform(.85,1.15)*(.42+.58*min(1,y/4))
-        return (121*f,74*f,42*f)
+        return palette[rows[min(y,8)][x%2]]
     png(images/'tinder_wood.png',16,wood)
-    def iron(x,y):
-        f=rng.uniform(.85,1.15)*(.5 if x in (0,15) else 1)
-        return (84*f,66*f,55*f)
-    png(images/'tinder_band.png',16,iron)
     for soul in (False,True):
         prefix='soul_' if soul else ''
         def coal(x,y):
-            # Layered strips of carbonised wrapping with narrow incandescent seams.
-            seam=(y+(x//4)+int(x%4==0 and y%5==2))%5
-            a=rng.uniform(.6,1.1)*max(0,1-y/17)**1.45
-            if seam==0: a*=.2
-            if seam==1: a*=1.32
-            if rng.random()<.17: a*=.25
-            if soul: return (29+55*a*a,24+219*a,27+327*a)
-            return (35+345*a,24+103*a*a,21+13*a*a)
+            warm=[(255,207,109),(227,134,53),(145,76,34),(86,49,30)]
+            cold=[(175,244,242),(70,196,213),(46,112,134),(37,62,76)]
+            return (cold if soul else warm)[min(3,y+int(x%4==1 and y==1))]
         png(images/(prefix+'tinder.png'),16,coal)
         for wall in (False,True):
             x,y=(0,3.5) if wall else (8,0)
             parts=[]
             def segment(lo,hi,r,key,uv,shade=True):
                 faces={d:dict(texture='#'+key,uv=uv) for d in ('north','east','south','west','up','down')}
-                if key=='coal': faces['up']['uv']=[2,0,14,4]
+                if key=='coal': faces['up']['uv']=[0,0,4,1]
                 part=dict(to=[x+r,y+hi,8+r],faces=faces,shade=shade)
                 part['from']=[x-r,y+lo,8-r]
                 if wall: part['rotation']=dict(origin=[0,3.5,8],axis='z',angle=-22.5)
                 parts.append(part)
-            segment(0,6.95,.78,'wood',[0,0,16,16])
-            segment(6.95,7.48,1.02,'band',[0,0,16,4])
-            segment(7.48,9.28,1.09,'coal',[0,4,16,16],False)
-            segment(9.28,9.74,.92,'coal',[0,1,16,5],False)
-            segment(9.74,10,.68,'coal',[0,0,16,3],False)
-            tex=dict(wood='ambience:block/tinder_wood',band='ambience:block/tinder_band',
+            segment(0,9,.90,'wood',[0,0,2,9])
+            segment(9,10,.86,'coal',[0,0,4,4],False)
+            tex=dict(wood='ambience:block/tinder_wood',
                      coal='ambience:block/'+prefix+'tinder',particle='#coal')
             name=prefix+('wall_torch' if wall else 'torch')
             (models/(name+'.json')).write_text(json.dumps(dict(ambientocclusion=False,textures=tex,elements=parts)))

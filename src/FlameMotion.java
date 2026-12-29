@@ -30,6 +30,11 @@ public final class FlameMotion {
         double ripple=noise(t*.18-h*2.6+seed*17);
         return (1-h*h*h)*(.94+.06*ripple);
     }
+    static double tongue(double t,double seed) {
+        double x=.55+.92*noise(t*.084+seed*19)+.21*noise(t*.153+seed*31);
+        x=Math.max(0,Math.min(1,x));
+        return x*x*(3-2*x);
+    }
     public static double fade(double sq) { return Math.max(0,Math.min(1,(100-sq)/36)); }
     public static double pulse(double elapsed) { return elapsed<0?0:Math.max(0,1-elapsed/5); }
 }

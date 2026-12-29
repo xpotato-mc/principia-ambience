@@ -7,6 +7,18 @@ public final class FlameCheck {
         check(Math.abs(FlameMotion.WALL_INSET-.26082285)<1e-6);
         check(FlameMotion.OVERLAP>0 && FlameMotion.OVERLAP<.025);
         double base=FlameMotion.WALL_TOP-FlameMotion.OVERLAP;
+        int seen=0;
+        for(int t=0;t<1000;t++){
+            int active=0;
+            for(int i=1;i<=4;i++){
+                double a=FlameMotion.tongue(t,2.4*i);
+                check(a>=0 && a<=1);
+                check(Math.abs(FlameMotion.tongue(t+.05,2.4*i)-a)<.03);
+                if(a>.5)active++;
+            }
+            seen|=1<<active;
+        }
+        check(Integer.bitCount(seen)>=4);
         for(int t=0;t<1000;t++){
             check(FlameMotion.bend(0,t,.5)==0);
             check(FlameMotion.width(1,t,10)==0);

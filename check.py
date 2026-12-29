@@ -9,11 +9,14 @@ for loader in ('fabric','neoforge'):
         for prefix in ('','soul_'):
             for model in ('torch','wall_torch'):
                 obj=json.loads(z.read('assets/minecraft/models/block/'+prefix+model+'.json'))
-                assert len(obj['elements'])==5
-                for key in ('wood','band','coal'):
+                assert len(obj['elements'])==2
+                shaft,tip=obj['elements']
+                assert tip['to'][0]-tip['from'][0] <= shaft['to'][0]-shaft['from'][0]
+                assert tip['to'][1]-tip['from'][1] == 1 and shaft['to'][1]==tip['from'][1]
+                for key in ('wood','coal'):
                     domain,path=obj['textures'][key].split(':')
                     assert z.read(f'assets/{domain}/textures/{path}.png').startswith(b'\x89PNG')
-            for sprite,size in [('wick',64),('charcoal',32)]:
+            for sprite,size in [('wick',64),('charcoal',16)]:
                 name='assets/ambience/textures/block/'+prefix+sprite+'.png'
                 png=z.read(name)
                 assert int.from_bytes(png[16:20],'big')==size
