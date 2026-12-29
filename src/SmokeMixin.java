@@ -16,6 +16,7 @@ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 abstract class SmokeMixin {
     @Inject(method="makeParticles",at=@At("HEAD"),cancellable=true)
     private static void ambience$nearSmoke(Level world,BlockPos pos,boolean signal,boolean extra,CallbackInfo ci) {
+        if (signal && !extra && FlameMesh.signal(world,pos)) ci.cancel();
         if (!signal && !extra && FlameMesh.covers(world,pos)) ci.cancel();
     }
     @ModifyArgs(method="makeParticles", at=@At(value="INVOKE",

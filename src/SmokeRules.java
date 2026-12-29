@@ -8,7 +8,7 @@ import java.util.Map;
 
 /** Client-side art direction. No synchronized fuel or combustion state is assumed. */
 public final class SmokeRules {
-    enum Mode { AUTO, WHITE, BLACK, NONE }
+    enum Mode { AUTO, WHITE, VIOLET, GRAY, BLACK, NONE }
     private static final Map<String,Mode> rules=load(Path.of("config","ambience-smoke.txt"));
     static Map<String,Mode> load(Path path) {
         Map<String,Mode> result=new HashMap<>();
@@ -26,11 +26,11 @@ public final class SmokeRules {
     static Mode setting(String kind,String dimension,int x,int y,int z) {
         return rules.getOrDefault(dimension+" "+x+" "+y+" "+z,rules.getOrDefault(kind,Mode.AUTO));
     }
-    static Mode choose(Mode setting,boolean soul,boolean rain,boolean coal,boolean camp) {
+    static Mode choose(Mode setting,boolean soul,boolean rain,boolean coal,Mode normal) {
         if(setting!=Mode.AUTO)return setting;
         if(soul)return Mode.NONE;
         if(rain)return Mode.WHITE;
         if(coal)return Mode.BLACK;
-        return camp?Mode.WHITE:Mode.NONE;
+        return normal;
     }
 }

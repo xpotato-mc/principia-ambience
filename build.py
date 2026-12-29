@@ -17,13 +17,13 @@ names.update(unwrapKey='method_40230', location='method_29177', hasSkyLight='com
 names.update(Block='class_2248',SNOW='field_10477',SNOW_BLOCK='field_10491',POWDER_SNOW='field_27879',coldEnoughToSnow='method_33599')
 names.update(TagKey='class_6862',Registries='class_7924',EntityType='class_1299',LivingEntity='class_1309',AABB='class_238',ENTITY_TYPE='field_41266',getEntitiesOfClass='method_8390',getType='method_5864',isAlive='method_5805',distanceToSqr='method_5649')
 names.update(GLOW='field_28479',setLifetime='method_3077',scale='method_3087',isAir='method_26215',FOX='field_17943',WOLF='field_6055')
-flame_names = dict(dimension="method_27983",COAL_BLOCK="field_10381",SIGNAL_FIRE='field_17353',isAlive='method_3086',Particle='class_703',ParticleRenderType='class_3999',Camera='class_4184',VertexConsumer='class_4588',
+flame_names = dict(SMOKER='field_16334',BLAST_FURNACE='field_16333',dimension="method_27983",COAL_BLOCK="field_10381",SIGNAL_FIRE='field_17353',isAlive='method_3086',Particle='class_703',ParticleRenderType='class_3999',Camera='class_4184',VertexConsumer='class_4588',
     AbstractFurnaceBlock='class_2363',TextureAtlas='class_1059',MutableBlockPos='class_2339',
     TERRAIN_SHEET='field_17827', LOCATION_BLOCKS='field_5275', FIRE='field_10036', SOUL_FIRE='field_22089', FURNACE='field_10181',
     getPosition='method_19326',getTextureAtlas='method_1549',getRenderType='method_18122',render='method_3074',
     getU0='method_4594',getU1='method_4577',getV0='method_4593',getV1='method_4575',
     addVertex='method_22912',setUv='method_22913',setLight='method_60803')
-names.update(FurnaceBlock='class_3865',AbstractSoundInstance='class_1102',getVolume='method_4781',getLocation='method_4775',getSource='method_4774',
+names.update(SmokerBlock='class_3716',BlastFurnaceBlock='class_3710',FurnaceBlock='class_3865',AbstractSoundInstance='class_1102',getVolume='method_4781',getLocation='method_4775',getSource='method_4774',
              getNamespace='method_12836',getPath='method_12832',PLAYERS='field_15248',FIRE_AMBIENT='field_14993',
              FURNACE_FIRE_CRACKLE='field_15006',CAMPFIRE_CRACKLE='field_17483')
 def convert(s):

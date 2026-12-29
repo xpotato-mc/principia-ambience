@@ -1,8 +1,10 @@
 # Save as config/ambience-smoke.txt and restart the client.
-# auto / none / white / black
+# auto / none / white / violet / gray / black
 torch=auto
 campfire=auto
 furnace=auto
+smoker=auto
+blast_furnace=auto
 
 # Uncomment a line to override a single block by dimension and X Y Z.
 # minecraft:overworld 12 64 -8=black

@@ -13,7 +13,7 @@ for loader in ('fabric','neoforge'):
         for snippet in ("heat","apply","light"):
             path="heat/"+snippet+".glsl"
             assert z.read(path)==pathlib.Path(path).read_bytes()
-        for cls in ("VesperPack","SmokeRules"):
+        for cls in ("VesperPack","SmokeRules","Plume","FlameMesh$Signal"):
             assert "net/xpotato/ambience/"+cls+".class" in z.namelist()
         hearth="assets/ambience/textures/block/hearth.png"
         assert int.from_bytes(z.read(hearth)[20:24],"big")==32*56

@@ -69,7 +69,7 @@ public final class FlameMesh extends Particle {
         if(group==null || game.level==null)return;
         var eye=game.gameRenderer.getMainCamera().getPosition();
         for(var f:group.live.values()){
-            if(f.world!=game.level || f.lease<=0 || !f.isAlive())continue;
+            if(f.type==FOOD || f.type==BLAST || f.world!=game.level || f.lease<=0 || !f.isAlive())continue;
             double r=switch(f.type){case CAMP->f.low?.21:.39;case TORCH_KIND->f.low?.052:.136;case OVEN->.145;default->.32;};
             double h=switch(f.type){case CAMP->f.low?.49:1.04;case TORCH_KIND->f.low?.11:.405;case OVEN->.245;default->.85;};
             float x=(float)(f.baseX-eye.x+f.air.dx()*h*.68),y=(float)(f.baseY-eye.y+h),z=(float)(f.baseZ-eye.z+f.air.dz()*h*.68);
@@ -88,18 +88,89 @@ public final class FlameMesh extends Particle {
             }
         }
     }
+    // Registered by the block entity, independently of the 10-block flame scan.
+    private static final HashMap<BlockPos,WeakReference<Signal>> signals=new HashMap<>();
+    public static boolean signal(Level level,BlockPos p) {
+        if(!ACTIVE || !(level instanceof ClientLevel w) || Boolean.getBoolean("ambience.vanillaSignal")) return false;
+        var previous=signals.get(p);
+        Signal old=previous==null?null:previous.get();
+        if(old!=null && old.world==w && old.isAlive())return true;
+        signals.values().removeIf(ref->{Signal s=ref.get();return s==null || s.world!=w || !s.isAlive();});
+        if(signals.size()>=64)return false;
+        BlockPos key=new BlockPos(p.getX(),p.getY(),p.getZ());
+        Signal s=new Signal(w,key);
+        signals.put(key,new WeakReference<>(s));
+        Minecraft.getInstance().particleEngine.add(s);
+        return true;
+    }
+    private static final class Signal extends Particle {
+        final ClientLevel world;
+        final BlockPos pos;
+        final double seed;
+        int ticks, ceiling=28;
+        double east,south;
+        Signal(ClientLevel w,BlockPos p){
+            super(w,p.getX()+.5,p.getY()+8,p.getZ()+.5);
+            world=w;pos=p;seed=(p.hashCode()&1023)*.17;
+        }
+        @Override public ParticleRenderType getRenderType(){return ParticleRenderType.TERRAIN_SHEET;}
+        @Override public void tick(){
+            if(!world.hasChunkAt(pos.getX(),pos.getZ())){super.remove();return;}
+            var state=world.getBlockState(pos);
+            if(kind(state)!=CAMP || !state.getValue(CampfireBlock.SIGNAL_FIRE)){super.remove();return;}
+            if(ticks++%10==0){
+                ceiling=1;
+                while(ceiling<28 && world.getBlockState(new BlockPos(pos.getX(),pos.getY()+ceiling,pos.getZ())).isAir())ceiling++;
+            }
+            Wind wind=ceiling>=28 && (Object)world instanceof Wind.Receiver r?r.ambience$wind():Wind.CALM;
+            east+=(wind.dx()-east)*.035;south+=(wind.dz()-south)*.035;
+        }
+        @Override public void render(VertexConsumer out,Camera camera,float partial){
+            var eye=camera.getPosition();
+            double dx=pos.getX()+.5-eye.x,dy=pos.getY()-eye.y,dz=pos.getZ()+.5-eye.z;
+            double yaw=Math.atan2(-dx,-dz),ux=Math.cos(yaw),uz=-Math.sin(yaw);
+            var sprite=Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(HAZE);
+            double age=ticks+partial;
+            for(int i=0;i<52;i++){
+                double born=Math.floor((age-i*4)/208)*208+i*4;
+                if(born<0)continue;
+                double a=(age-born)/208,q=seed+born*.069;
+                double h=Plume.height(a), w=Plume.width(a)*(1+.19*Math.sin(q*3));
+                double length=w*(1.12+.19*Math.cos(q));
+                if(h+Math.hypot(w,length)>ceiling)continue;
+                double bend=Plume.bend(h);
+                double cx=dx+east*bend+w*(.46*Math.sin(q)+.27*Math.sin(4.7*q+a*4));
+                double cz=dz+south*bend+w*(.46*Math.cos(.87*q)+.25*Math.cos(3.4*q+a*5));
+                int alpha=(int)(Plume.strength(a)*(176+23*Math.sin(q*4)));
+                int shade=(int)(116+39*a+17*Math.cos(q*2));
+                double angle=.63*Math.sin(q*3+a*6);
+                double cs=Math.cos(angle),sn=Math.sin(angle);
+                for(int j=0;j<4;j++){
+                    int sign=j==0||j==3?-1:1;
+                    double tside=j<2?-length:length;
+                    double dh=tside*cs+sign*w*sn;
+                    double lateral=sign*w*cs-tside*sn;
+                    out.addVertex((float)(cx+lateral*ux+east*dh),(float)(dy+h+dh),(float)(cz+lateral*uz+south*dh))
+                      .setUv(sign<0?sprite.getU0():sprite.getU1(),j<2?sprite.getV1():sprite.getV0())
+                      .setColor(shade+4,shade+2,shade,alpha).setLight(0xf000f0);
+                }
+            }
+        }
+    }
     private static long at;
     static void flash(Level w, BlockPos p, long time) {
         lastWorld=new WeakReference<>(w);
         burst=new BlockPos(p.getX(),p.getY(),p.getZ());
         at=time;
     }
-    private static final int TORCH_KIND=1, CAMP=2, OPEN=3, OVEN=4;
+    private static final int TORCH_KIND=1, CAMP=2, OPEN=3, OVEN=4, FOOD=5, BLAST=6;
     private static int kind(BlockState s) {
         var b=s.getBlock();
         if (b==Blocks.TORCH || b==Blocks.WALL_TORCH || b==Blocks.SOUL_TORCH || b==Blocks.SOUL_WALL_TORCH) return TORCH_KIND;
         if (b==Blocks.CAMPFIRE || b==Blocks.SOUL_CAMPFIRE) return s.getValue(CampfireBlock.LIT)?CAMP:0;
         if (b==Blocks.FIRE || b==Blocks.SOUL_FIRE) return OPEN;
+        if (b==Blocks.SMOKER && s.getValue(AbstractFurnaceBlock.LIT)) return FOOD;
+        if (b==Blocks.BLAST_FURNACE && s.getValue(AbstractFurnaceBlock.LIT)) return BLAST;
         if (b==Blocks.FURNACE && s.getValue(AbstractFurnaceBlock.LIT)) return OVEN;
         return 0;
     }
@@ -149,7 +220,7 @@ public final class FlameMesh extends Particle {
         super(w,p.getX()+.5,p.getY()+.5,p.getZ()+.5);
         world=w;pos=p;state=s;type=kind(s);
         below=new BlockPos(p.getX(),p.getY()-1,p.getZ());
-        setting=SmokeRules.setting(type==CAMP?"campfire":type==OVEN?"furnace":"torch",
+        setting=SmokeRules.setting(type==CAMP?"campfire":type==OVEN?"furnace":type==FOOD?"smoker":type==BLAST?"blast_furnace":"torch",
                 w.dimension().location().toString(),p.getX(),p.getY(),p.getZ());
         above=new BlockPos(p.getX(),p.getY()+1,p.getZ());
         var b=s.getBlock();
@@ -157,13 +228,13 @@ public final class FlameMesh extends Particle {
         low=!w.getBlockState(above).isAir();
         soul=b==Blocks.SOUL_FIRE || b==Blocks.SOUL_CAMPFIRE || b==Blocks.SOUL_TORCH || b==Blocks.SOUL_WALL_TORCH;
         double px=p.getX()+.5,pz=p.getZ()+.5;
-        double py=p.getY()+switch(type){case TORCH_KIND->.625-FlameMotion.OVERLAP;case CAMP->.124;case OVEN->.043;default->.02;};
+        double py=p.getY()+switch(type){case TORCH_KIND->.625-FlameMotion.OVERLAP;case CAMP->.124;case OVEN->.043;case FOOD->1.02;case BLAST->.32;default->.02;};
         if (wall) {
             var facing=s.getValue(WallTorchBlock.FACING);
             px-=FlameMotion.WALL_INSET*facing.getStepX();
             pz-=FlameMotion.WALL_INSET*facing.getStepZ();
             py=p.getY()+FlameMotion.WALL_TOP-FlameMotion.OVERLAP;
-        } else if(type==OVEN) {
+        } else if(type==OVEN || type==BLAST) {
             var facing=s.getValue(AbstractFurnaceBlock.FACING);
             px+=.502*facing.getStepX();pz+=.502*facing.getStepZ();
         }
@@ -177,9 +248,14 @@ public final class FlameMesh extends Particle {
         }
         if(ageTicks%5==0) low=!world.getBlockState(above).isAir();
         if(ageTicks++%10==0) {
-            exposed=type!=OVEN && world.canSeeSky(above);
+            exposed=world.canSeeSky(above);
             if(type!=OPEN) smoke=SmokeRules.choose(setting,soul,exposed && world.isRainingAt(above),
-                    world.getBlockState(below).getBlock()==Blocks.COAL_BLOCK,type==CAMP);
+                    world.getBlockState(below).getBlock()==Blocks.COAL_BLOCK,switch(type){
+                        case OVEN->SmokeRules.Mode.VIOLET;
+                        case FOOD,CAMP->SmokeRules.Mode.WHITE;
+                        case BLAST->SmokeRules.Mode.GRAY;
+                        default->SmokeRules.Mode.NONE;
+                    });
         }
         air=exposed && (Object)world instanceof Wind.Receiver r?r.ambience$wind():Wind.CALM;
     }
@@ -191,6 +267,10 @@ public final class FlameMesh extends Particle {
         double fade=FlameMotion.fade(sq);
         if(fade<=0 || lease<=0) return;
         double t=world.getGameTime()+partial;
+        if(type==OVEN || type==FOOD || type==BLAST) {
+            flue(out,t,px,py,pz,fade);
+            if(type!=OVEN)return;
+        }
         double flash=type==CAMP && pos.equals(burst) && lastWorld.get()==world ? FlameMotion.pulse(t-at):0;
         boolean torch=type==TORCH_KIND, oven=type==OVEN;
         // Cover only the lit mouth while the close-range flames are active.
@@ -228,7 +308,7 @@ public final class FlameMesh extends Particle {
         // Draw the more distant plumes first. Keep the cross sections parallel
         // so the depth buffer cannot slice one flame diagonally through another.
         double rightX=Math.cos(yaw), rightZ=-Math.sin(yaw);
-        if(type!=OPEN) debris(out,t,px,py,pz,rightX,rightZ,fade,false);
+        if(type!=OPEN && !oven) debris(out,t,px,py,pz,rightX,rightZ,fade,false);
         for(int order=0;order<count;order++) {
             int n=camp ? switch(order){case 0->3;case 1->1;case 2->0;case 3->2;default->4;} : count==7 ? switch(order){case 0->5;case 1->2;case 2->4;case 3->0;case 4->1;case 5->6;default->3;} : order;
             double strength=fade*(n<3 || torch?1:Math.min(1,Math.max(0,(49-sq)/20)));
@@ -289,6 +369,47 @@ public final class FlameMesh extends Particle {
         if(type!=OPEN) debris(out,t,px,py,pz,rightX,rightZ,fade,true);
     }
 
+    private void flue(VertexConsumer out,double t,double x,double y,double z,double fade) {
+        boolean food=type==FOOD, blast=type==BLAST;
+        if(smoke==SmokeRules.Mode.NONE || food && low)return;
+        double yaw=Math.atan2(-x,-z),ux=Math.cos(yaw),uz=-Math.sin(yaw);
+        var face=state.getValue(AbstractFurnaceBlock.FACING);
+        double fx=face.getStepX(),fz=face.getStepZ();
+        var sprite=Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(HAZE);
+        int count=food?11:10;
+        double span=food?57:blast?39:46;
+        for(int i=0;i<count;i++){
+            double clock=t+seed*13+i*span/count;
+            double a=clock/span-Math.floor(clock/span);
+            double q=seed+3.73*Math.floor(clock/span)+i*2.4;
+            double rise=a*(1.22-.22*a);
+            double h=(food?.04:blast?.03:.15)+rise*(food?1.72:blast?1.30:1.68);
+            double push=food?0:.05+.17*(1-Math.exp(-a*7));
+            double side=(.055+.12*a)*Math.sin(q+3*a)+.05*Math.sin(2*q);
+            double drift=Plume.bend(h)*3;
+            double ex=air.dx()*drift,ez=air.dz()*drift;
+            if(!food && baseY-pos.getY()+h<1){
+                double into=Math.min(0,ex*fx+ez*fz);
+                ex-=fx*into;ez-=fz*into;
+            }
+            double cx=x+fx*push+fz*side+ex,cz=z+fz*push-fx*side+ez;
+            double width=(food?.117:.086)*(1+1.7*a),length=width*1.46;
+            int alpha=(int)(fade*Math.min(1,a*9)*(1-a*a)*(food?126:blast?158:118));
+            if(alpha<27)continue;
+            double violet=a*(.73+.23*Math.sin(q+a*3));
+            int r=220,g=219,b=218;
+            if(smoke==SmokeRules.Mode.VIOLET){r-=(int)(65*violet);g-=(int)(85*violet);b-=(int)(8*violet);}
+            if(smoke==SmokeRules.Mode.GRAY){r=132;g=128;b=125;}
+            if(smoke==SmokeRules.Mode.BLACK){r=36;g=33;b=32;}
+            for(int j=0;j<4;j++){
+                int sign=j==0||j==3?-1:1;
+                double dy=j<2?-length:length;
+                out.addVertex((float)(cx+sign*ux*width),(float)(y+h+dy),(float)(cz+sign*uz*width))
+                   .setUv(sign<0?sprite.getU0():sprite.getU1(),j<2?sprite.getV1():sprite.getV0())
+                   .setColor(r,g,b,alpha).setLight(0xf000f0);
+            }
+        }
+    }
     // Reuse the terrain batch. Each trail has a fixed start and fades before reappearing.
     private void debris(VertexConsumer out,double t,double x,double y,double z,double ux,double uz,double fade,boolean spark) {
         boolean camp=type==CAMP, oven=type==OVEN;
@@ -328,6 +449,8 @@ public final class FlameMesh extends Particle {
             int alpha=(int)(fade*fadeOut*FlameMotion.envelope(a,spark)*(spark?255:soot?185:camp?116:91));
             if(alpha<27)continue;
             int r=spark?(soul?95:255):soot?36:202, g=spark?(soul?211:(int)(210-124*a)):soot?33:202, b=spark?(soul?255:51):soot?32:201;
+            if(!spark && smoke==SmokeRules.Mode.GRAY){r=132;g=128;b=125;}
+            if(!spark && smoke==SmokeRules.Mode.VIOLET){r=185;g=179;b=207;}
             for(int j=0;j<4;j++){
                 int sign=j==0 || j==3?-1:1;
                 double dy=j<2?-length:length;

@@ -2,7 +2,7 @@
 from pathlib import Path
 import csv
 
-VERSION = '0.2.0-dev.7'
+VERSION = '0.2.0-dev.8'
 LICENSE = 'All Rights Reserved (modpack exception, see LICENSE)'
 NOTICES = ('LICENSE', 'INSECT-CREDITS.txt', 'AUDIO-CREDITS.csv')
 
