@@ -146,6 +146,9 @@ versionRange="[1.21.1]"
 side="BOTH"
 ''')
     (dest/'pack.mcmeta').write_text(json.dumps(dict(pack=dict(pack_format=34,description='Principia: Ambience'))))
-    with zipfile.ZipFile(f'principia-ambience-{loader}-1.21.1-{version}.jar','w',8) as z:
+    artifact = Path(f'principia-ambience-{loader}-1.21.1-{version}.jar')
+    with zipfile.ZipFile(artifact,'w',8) as z:
         for p in sorted(dest.rglob('*')):
             if p.is_file():z.write(p,p.relative_to(dest))
+    from tools.check_jar import validate
+    validate([artifact], loader=loader)
