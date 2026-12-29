@@ -1,3 +1,9 @@
+Principia: Ambience | Wildlife recording credits
+See AUDIO-CREDITS.csv for the file-by-file index and LICENSE for the modpack exception.
+The MOD license does not override the terms of any recording. Each CC adaptation
+uses the original license and version. No endorsement by recordists is implied.
+The development headings below identify when each recording was introduced.
+
 Insect recordings • Principia: Ambience dev.5
 
 Original recordings from Wikimedia Commons. Edits: mono excerpts, filtering, gain, seam crossfade, Ogg Vorbis encoding. Each adapted recording retains its listed license. No endorsement implied. Other mod files are separate.

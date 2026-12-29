@@ -1,9 +1,20 @@
 """Validate both Gradle-independent development artifacts and their audio."""
 import json,pathlib,subprocess,zipfile
+from distribution import LICENSE, NOTICES, VERSION, verify_credits
+verify_credits()
 for loader in ('fabric','neoforge'):
-    jar=pathlib.Path('principia-ambience-'+loader+'-1.21.1-0.1.0-rc.1.jar')
+    jar=pathlib.Path('principia-ambience-'+loader+'-1.21.1-'+VERSION+'.jar')
     with zipfile.ZipFile(jar) as z:
         assert z.testzip() is None
+        for notice in NOTICES:
+            assert z.namelist().count(notice)==1
+            assert z.read(notice)==pathlib.Path(notice).read_bytes()
+        if loader=='fabric':
+            mod=json.loads(z.read('fabric.mod.json'))
+            assert mod['license']==LICENSE and mod['version']==VERSION
+        else:
+            lines=z.read('META-INF/neoforge.mods.toml').decode().splitlines()
+            assert f'license="{LICENSE}"' in lines and f'version="{VERSION}"' in lines
         assert all('principia-core' not in path and 'qa/' not in path for path in z.namelist())
         meta=json.loads(z.read('ambience.mixins.json'))
         for mixin in meta['client']:
@@ -24,7 +35,6 @@ for loader in ('fabric','neoforge'):
                 count+=1
         assert count==154
         print(jar.name,'OK')
-        assert z.read('INSECT-CREDITS.txt')==pathlib.Path('INSECT-CREDITS.txt').read_bytes()
         for ns,n in [('minecraft',64),('strata',10)]:
             name=ns+'.csv'
             table=z.read('ambience-profiles/'+name)
