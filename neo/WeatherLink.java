@@ -22,6 +22,9 @@ import net.neoforged.neoforge.network.registration.NetworkRegistry;
 public final class WeatherLink {
     private static final class ClientSettings {
         static void register(net.neoforged.fml.ModContainer container){
+            NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.LevelEvent.Unload e)->{
+                if(e.getLevel().isClientSide()) Suspension.clear();
+            });
             container.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class,
                 (mod,parent)->new VisualScreen(parent));
         }

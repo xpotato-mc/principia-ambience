@@ -32,6 +32,7 @@ def convert(s):
         s=s.replace('Component.translatable("ambience.visual.flames",','Component.method_43469("ambience.visual.flames",').replace('Component.translatable("ambience.visual.signal",','Component.method_43469("ambience.visual.signal",')
         gui=dict(translatable='method_43471',render='method_25394',width='field_22789',height='field_22790',init='method_25426',font='field_22793',title='field_22785',onClose='method_25419',builder='method_46430',bounds='method_46434',build='method_46431',drawCenteredString='method_27534',addRenderableWidget='method_37063')
         s=re.sub(r'\b\w+\b',lambda m:gui.get(m[0],m[0]),s)
+    if "class IrisWind " in s: s=s.replace("SuspensionUniforms.bindLines(uniforms);","")
     if "class VesperPack " in s or "class SmokeRules " in s: return s
     s=s.replace('AbstractFurnaceBlock.LIT','AbstractFurnaceBlock.field_11105')
     if 'class MixMixin ' in s:
@@ -95,10 +96,11 @@ for loader in sys.argv[1:] or ['fabric','neoforge']:
     for p in Path('src').glob('*.java'):
         s=p.read_text()
         (src/p.name).write_text(convert(s) if loader=='fabric' else s)
-    if loader=='neoforge': shutil.copy('neo/WeatherLink.java',src)
+    if loader=='neoforge':
+        for file in Path('neo').glob('*.java'): shutil.copy(file,src)
     cp=os.environ[loader.upper()+'_JAR']+os.pathsep+os.environ['LIBS']
     subprocess.run(['java','-m','jdk.compiler/com.sun.tools.javac.Main','-proc:none','-source','21','-target','21','-sourcepath',str(src),'-classpath',cp,'-d',str(dest),*map(str,src.glob('*.java'))],check=True)
-    (dest/'ambience.mixins.json').write_text(json.dumps({'required':True,'minVersion':'0.8','package':'net.xpotato.ambience.mixin','compatibilityLevel':'JAVA_21','client':['FireMixin','FurnaceMixin','SceneMixin','SmokeMixin','IrisMixin','MixMixin','VisualKeyMixin'],'injectors':{'defaultRequire':1}}))
+    (dest/'ambience.mixins.json').write_text(json.dumps({'required':True,'minVersion':'0.8','package':'net.xpotato.ambience.mixin','compatibilityLevel':'JAVA_21','client':['FireMixin','FurnaceMixin','SceneMixin','SmokeMixin','IrisMixin','MixMixin','VisualKeyMixin']+(['SignWindMixin'] if loader=='neoforge' else []),'injectors':{'defaultRequire':1}}))
     if loader=='fabric':
         (dest/'fabric.mod.json').write_text(json.dumps(dict(schemaVersion=1,id='principia_ambience',version=version,name='Principia: Ambience',license=LICENSE,environment='client',mixins=['ambience.mixins.json'],depends=dict({'fabric-resource-loader-v0':'*'},minecraft='1.21.1',fabricloader='>=0.16.0',java='>=21'))))
     else:
