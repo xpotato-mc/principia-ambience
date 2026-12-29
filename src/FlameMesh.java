@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
 /** A stationary particle batches the meshes of one source in the existing terrain pass. */
 public final class FlameMesh extends Particle {
     private static final boolean TRACE=Boolean.getBoolean("ambience.trace");
-    static final boolean ACTIVE=Fire.ENABLED && !Boolean.getBoolean("ambience.disableFlames");
+    public static final boolean ACTIVE=Fire.ENABLED && !Boolean.getBoolean("ambience.disableFlames");
     private static final ResourceLocation WARM=texture("amber"), COOL=texture("azure");
     private static final ResourceLocation WICK=texture("wick"), SOUL_WICK=texture("soul_wick");
     private static final ResourceLocation HAZE=texture("haze"), CINDER=texture("cinder");

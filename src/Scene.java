@@ -19,6 +19,11 @@ import net.minecraft.world.level.levelgen.Heightmap;
 public final class Scene {
     private static final boolean TRACE = Boolean.getBoolean("ambience.trace");
     private final Layer fire = new Layer("embers", SoundSource.BLOCKS, .32f*Mix.FIRE, false);
+    private final Hearths<BlockPos> hearths=new Hearths<>();
+    private final Layer[] camps=new Layer[Hearths.LIMIT];
+    {
+        for(int i=0;i<camps.length;i++)camps[i]=new Layer("camp"+i,1f,Hearths.rate(i));
+    }
     // A single sustained voice per furnace type. Other kinds never steal its anchor.
     private final Layer furnace=new Layer("furnace",Mix.FURNACE,1f);
     private final Layer smoker=new Layer("smoker",Mix.SMOKER,.92f);
@@ -97,7 +102,10 @@ public final class Scene {
     private int delay;
 
     public boolean replaces(SoundEvent event) {
-        if (event==SoundEvents.FIRE_AMBIENT || event==SoundEvents.CAMPFIRE_CRACKLE )
+        if(event==SoundEvents.CAMPFIRE_CRACKLE && BURN.on() && Fire.ENABLED){
+            for(Layer camp:camps)if(camp.active())return true;
+        }
+        if (event==SoundEvents.FIRE_AMBIENT)
             return BURN.on() && Fire.ENABLED && fire.active();
         if (event==SoundEvents.FURNACE_FIRE_CRACKLE) return BURN.on() && Fire.ENABLED && furnace.active();
         if (event == SoundEvents.WATER_AMBIENT) return STREAM.on() && (river.active() || waterBed.active());
@@ -187,6 +195,7 @@ public final class Scene {
         if (FlameMesh.ACTIVE) flames.sample(world,cx,cy,cz);
         if (delay-- > 0) return;
         delay = 9;
+        hearths.clear();
         for (Layer layer : layers) layer.distance = Integer.MAX_VALUE;
         var here = new BlockPos(cx,cy,cz);
         boolean surface=world.dimensionType().hasSkyLight() && !world.getBlockState(here).getFluidState().isSource()
@@ -261,13 +270,11 @@ public final class Scene {
                     if(appliance!=null && d<appliance.distance && state.getValue(AbstractFurnaceBlock.LIT)){
                         appliance.offer(d,new BlockPos(cx+dx,cy+dy,cz+dz),false);
                         appliance.multiplier=Mix.distance(d);
-                    } else if(d<fire.distance){
-                        boolean camp=(b==Blocks.CAMPFIRE || b==Blocks.SOUL_CAMPFIRE) && state.getValue(CampfireBlock.LIT);
-                        boolean open=b==Blocks.FIRE || b==Blocks.SOUL_FIRE;
-                        if(camp || open) {
-                            fire.offer(d,new BlockPos(cx+dx,cy+dy,cz+dz),b==Blocks.SOUL_CAMPFIRE || b==Blocks.SOUL_FIRE);
-                            fire.multiplier=Mix.distance(d)*(open?.75f:1f);
-                        }
+                    } else if((b==Blocks.CAMPFIRE || b==Blocks.SOUL_CAMPFIRE) && state.getValue(CampfireBlock.LIT)){
+                        hearths.offer(new BlockPos(cx+dx,cy+dy,cz+dz),d,b==Blocks.SOUL_CAMPFIRE);
+                    } else if(d<fire.distance && (b==Blocks.FIRE || b==Blocks.SOUL_FIRE)){
+                        fire.offer(d,new BlockPos(cx+dx,cy+dy,cz+dz),b==Blocks.SOUL_FIRE);
+                        fire.multiplier=Mix.distance(d)*.75f;
                     }
                 }
                 if(d>36 || dy< -5 || (b!=Blocks.WATER && !(b instanceof LeavesBlock))) continue;
@@ -284,6 +291,7 @@ public final class Scene {
         canopy.advance(flow);
         forest.mix(world,here,canopy,LEAF.on(),wet,flow,.80+strength*.60);
         river.mix(world,here,streams,STREAM.on(),wet,flow,streams.river());
+        mixCamps(wet);
         float trim=Mix.bankTrim(furnace.weight(),smoker.weight(),blast.weight());
         furnace.multiplier*=trim;smoker.multiplier*=trim;blast.multiplier*=trim;
         for (Layer layer : layers) layer.update(wet);
@@ -308,6 +316,23 @@ public final class Scene {
         else {
             String call=Ecology.pick(biome,hour,calendarDay,outside,frozen,bank!=null,temp,moisture,wet,lastAnimal,id -> local.owns(world,cx,cy,cz,id));
             animal(world,here,bank,call);
+        }
+    }
+
+    private void mixCamps(boolean wet){
+        hearths.assign();
+        float trim=hearths.trim(fire.weight());
+        fire.multiplier*=trim;
+        for(Layer camp:camps)camp.distance=Integer.MAX_VALUE;
+        for(int i=0;i<hearths.size();i++){
+            Layer camp=camps[hearths.slot(i)];
+            if(!hearths.key(i).equals(camp.position))camp.release();
+            camp.offer(hearths.distance(i),hearths.key(i),hearths.blue(i));
+            camp.multiplier=Mix.distance(camp.distance)*trim;
+        }
+        for(Layer camp:camps){
+            if(camp.distance==Integer.MAX_VALUE)camp.release();
+            else camp.update(wet);
         }
     }
 
@@ -400,6 +425,14 @@ public final class Scene {
         boolean active() {
             return voice!=null && voice.goal>0 && !voice.isStopped() && Minecraft.getInstance().getSoundManager().isActive(voice);
         }
+        void release(){
+            if(voice!=null){
+                if(TRACE)System.out.println("Ambience release "+name+" "+position);
+                voice.goal=0;
+                voice=null;
+            }
+            position=null;
+        }
         void update(boolean wet) {
             float gain=distance==Integer.MAX_VALUE ? 0 : level*multiplier;
             if (wet && bus!=SoundSource.WEATHER) gain*=.73f;
@@ -421,9 +454,9 @@ public final class Scene {
             }
             voice.goal=gain;
             voice.anchor=position;
-            voice.rate=blue ? .96f : speed;
+            voice.rate=blue ? .96f*speed : speed;
             if (TRACE && bus==SoundSource.BLOCKS)
-                System.out.println("Ambience bed "+name+" d2="+distance+" goal="+gain+" rate="+voice.rate);
+                System.out.println("Ambience bed "+name+" d2="+distance+" goal="+gain+" rate="+voice.rate+" pos="+position);
         }
     }
 
@@ -436,7 +469,7 @@ public final class Scene {
             precipitation=layer.bus==SoundSource.WEATHER && layer.centered;
             looping=true; relative=layer.centered;
             volume=Math.min(.001f,gain); goal=gain; anchor=layer.position;
-            pitch=rate=layer.blue ? .96f : layer.speed;
+            pitch=rate=layer.blue ? .96f*layer.speed : layer.speed;
             if (!relative) { x=anchor.getX()+.5; y=anchor.getY()+.5; z=anchor.getZ()+.5; }
         }
         @Override public void tick() {

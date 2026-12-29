@@ -86,6 +86,10 @@ def convert(s):
     s=s.replace('.value().coldEnoughToSnow(','.comp_349().coldEnoughToSnow(')
     s=s.replace('Minecraft.getInstance().level','Minecraft.getInstance().field_1687')
     s=s.replace('Lnet/minecraft/world/level/Level;', 'Lnet/minecraft/class_1937;').replace('Lnet/minecraft/core/particles/ParticleOptions;', 'Lnet/minecraft/class_2394;')
+    if 'class RainImpactMixin' in s:
+        s=s.replace('LevelRenderer','class_761').replace('tickRain','method_22713')
+        s=s.replace('Lnet/minecraft/client/multiplayer/ClientLevel;', 'Lnet/minecraft/class_638;')
+        s=s.replace('ParticleTypes.RAIN','ParticleTypes.field_11242').replace('CampfireBlock.SIGNAL_FIRE','CampfireBlock.'+flame_names['SIGNAL_FIRE'])
     if 'class SceneMixin' in s:
         s=s.replace('animateTick','method_2941').replace('net/minecraft/sounds/SoundEvent;', 'net/minecraft/class_3414;').replace('net/minecraft/sounds/SoundSource;', 'net/minecraft/class_3419;')
 
@@ -128,7 +132,7 @@ for loader in sys.argv[1:] or ['fabric','neoforge']:
     if loader=='fabric': shutil.copy('fabric/AmbienceMenu.java',src)
     cp=os.environ[loader.upper()+'_JAR']+os.pathsep+os.environ['LIBS']
     subprocess.run(['java','-m','jdk.compiler/com.sun.tools.javac.Main','-proc:none','-source','21','-target','21','-sourcepath',str(src),'-classpath',cp,'-d',str(dest),*map(str,src.glob('*.java'))],check=True)
-    (dest/'ambience.mixins.json').write_text(json.dumps({'required':True,'minVersion':'0.8','package':'net.xpotato.ambience.mixin','compatibilityLevel':'JAVA_21','client':['FirePackMixin','FireMixin','OpenFireMixin','FurnaceMixin','SceneMixin','SmokeMixin','IrisMixin','MixMixin','VisualKeyMixin','OptionsMixin']+(['SignWindMixin'] if loader=='neoforge' else []),'injectors':{'defaultRequire':1}}))
+    (dest/'ambience.mixins.json').write_text(json.dumps({'required':True,'minVersion':'0.8','package':'net.xpotato.ambience.mixin','compatibilityLevel':'JAVA_21','client':['FirePackMixin','FireMixin','OpenFireMixin','RainImpactMixin','FurnaceMixin','SceneMixin','SmokeMixin','IrisMixin','MixMixin','VisualKeyMixin','OptionsMixin']+(['SignWindMixin'] if loader=='neoforge' else []),'injectors':{'defaultRequire':1}}))
     if loader=='fabric':
         (dest/'fabric.mod.json').write_text(json.dumps(dict(schemaVersion=1,id='principia_ambience',version=version,name='Principia: Ambience',license=LICENSE,environment='client',entrypoints={'modmenu':['net.xpotato.ambience.AmbienceMenu']},mixins=['ambience.mixins.json'],depends=dict({'fabric-resource-loader-v0':'*'},minecraft='1.21.1',fabricloader='>=0.16.0',java='>=21'))))
     else:

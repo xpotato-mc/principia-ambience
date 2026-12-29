@@ -90,6 +90,7 @@ for loader in ('fabric','neoforge'):
             assert parts[0]['apply']['model']=='ambience:block/'+name+'_base'
             assert len(json.loads(z.read('assets/ambience/models/block/'+name+'_base.json'))['elements'])==3
         assert 'OpenFireMixin' in json.loads(z.read('ambience.mixins.json'))['client']
+        assert 'RainImpactMixin' in json.loads(z.read('ambience.mixins.json'))['client']
         for stem in ['embers0','snap0','snap1','snap2']:
             key='assets/ambience/sounds/'+stem+'.ogg'
             assert z.read(key)==pathlib.Path(key).read_bytes()
