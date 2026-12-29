@@ -1,15 +1,34 @@
 package net.xpotato.ambience;
 
-/** Positions are in blocks, time in client ticks. The base is fixed at h=0. */
+/** Continuous, position-seeded motion in ticks. The root never moves. */
 public final class FlameMotion {
+    // The vanilla wall model rotates a ten-pixel shaft around (0,3.5,8).
+    static final double WALL_TOP=(3.5+10*Math.cos(Math.PI/8))/16;
+    static final double WALL_INSET=.5-10*Math.sin(Math.PI/8)/16;
+    static final double OVERLAP=.016;
+    static double torchHeight(double t,double seed,boolean low) {
+        return (low?.192:.246)*(1+.62*(height(t,seed)-1));
+    }
+    private static double sample(long key) {
+        key=(key^(key>>>30))*0xbf58476d1ce4e5b9L;
+        key=(key^(key>>>27))*0x94d049bb133111ebL;
+        return ((key^(key>>>31))>>>11)*0x1.0p-52-1;
+    }
+    private static double noise(double t) {
+        long i=(long)Math.floor(t);
+        double r=t-i, a=sample(i);
+        return a+(sample(i+1)-a)*r*r*(3-2*r);
+    }
     public static double bend(double h,double phase,double gust) {
-        return h*h*(gust+.123*Math.sin(phase-3.4*h)+.054*Math.sin(phase*1.73-5*h));
+        double up=phase-h*1.5;
+        return h*h*(gust+.043*noise(up)+.016*noise(2.1*up+23));
     }
     public static double height(double t,double seed) {
-        return 1+.13*Math.sin(.31*t+seed)+.075*Math.sin(.57*t+seed*2.31);
+        return 1+.051*noise(t*.093+seed*13)+.024*noise(t*.24+seed*29);
     }
     public static double width(double h,double t,double seed) {
-        return (.67+.44*Math.sin(3.9*h))*(1-h*h)*(.95+.095*Math.sin(.37*t+seed*1.7));
+        double ripple=noise(t*.18-h*2.6+seed*17);
+        return (1-h*h*h)*(.94+.06*ripple);
     }
     public static double fade(double sq) { return Math.max(0,Math.min(1,(100-sq)/36)); }
     public static double pulse(double elapsed) { return elapsed<0?0:Math.max(0,1-elapsed/5); }

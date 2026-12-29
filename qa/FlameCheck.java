@@ -3,10 +3,18 @@ package net.xpotato.ambience;
 public final class FlameCheck {
     static void check(boolean ok) { if (!ok) throw new AssertionError(); }
     public static void main(String[] args) {
+        check(Math.abs(FlameMotion.WALL_TOP-.7961747)<1e-6);
+        check(Math.abs(FlameMotion.WALL_INSET-.26082285)<1e-6);
+        check(FlameMotion.OVERLAP>0 && FlameMotion.OVERLAP<.025);
+        double base=FlameMotion.WALL_TOP-FlameMotion.OVERLAP;
         for(int t=0;t<1000;t++){
             check(FlameMotion.bend(0,t,.5)==0);
             check(FlameMotion.width(1,t,10)==0);
-            check(FlameMotion.height(t,5)>.79 && FlameMotion.height(t,5)<1.21);
+            check(Math.abs(FlameMotion.height(t,5)-1)<=.075);
+            check(Math.abs(FlameMotion.bend(1,t,0))<=.059);
+            check(base+FlameMotion.torchHeight(t,5,true)<.99);
+            check(FlameMotion.torchHeight(t,5,true)<FlameMotion.torchHeight(t,5,false));
+            check(Math.abs(FlameMotion.height(t+.05,5)-FlameMotion.height(t,5))<.002);
             check(Math.abs(FlameMotion.bend(1,t,.5)-FlameMotion.bend(1,t,0)-.5)<1e-6);
         }
         check(FlameMotion.pulse(-1)==0 && FlameMotion.pulse(0)==1 && FlameMotion.pulse(5)==0);

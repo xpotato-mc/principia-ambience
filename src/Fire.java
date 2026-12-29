@@ -33,11 +33,11 @@ public final class Fire {
         if (camp && !state.getValue(CampfireBlock.LIT)) return false;
         boolean soul = b == Blocks.SOUL_CAMPFIRE || b == Blocks.SOUL_TORCH || b == Blocks.SOUL_WALL_TORCH;
         double x = pos.getX() + .5, z = pos.getZ() + .5;
-        double y = pos.getY() + (camp ? .46 : wall ? .92 : .70);
+        double y = pos.getY() + (camp ? .46 : wall ? FlameMotion.WALL_TOP+.044 : .67);
         if (wall) {
             var face = state.getValue(WallTorchBlock.FACING);
-            x -= .27 * face.getStepX();
-            z -= .27 * face.getStepZ();
+            x -= FlameMotion.WALL_INSET * face.getStepX();
+            z -= FlameMotion.WALL_INSET * face.getStepZ();
         }
         long time = world.getGameTime();
         var rng = ThreadLocalRandom.current();
@@ -49,7 +49,7 @@ public final class Fire {
             // Only change sparks and sound. Block entity owns cooking and signal smoke.
             x += rng.nextDouble(-.21, .21);
             z += rng.nextDouble(-.21, .21);
-        } else if (rng.nextInt(3) != 0) {
+        } else if (rng.nextInt(3) == 0 && (!wall || world.getBlockState(new BlockPos(pos.getX(),pos.getY()+1,pos.getZ())).isAir())) {
             world.addParticle(ParticleTypes.SMOKE, x, y+.05, z, gust*.5+sway, .018, cross*.5+sway*.6);
         }
         if (levelId!=System.identityHashCode(world) || time<lastTick) {
