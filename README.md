@@ -1,8 +1,10 @@
 # Principia: Ambience
 
-### 0.2.1-dev.2（開発版）
+### 0.2.1-dev.3（開発版）
 
-「設定 → Ambience」で立体炎・通常の煙・狼煙・火の粉を個別に切り替えられます。焚き火の[実録音](FIRE-AUDIO.md)は低音を抑えました。以前の音は「音響 → 低音を抑える」をオフにすると選べます。[描画・音響の詳細](FIRE.md)と[開発版の配布ページ](https://github.com/xpotato-mc/principia-ambience/releases/tag/v0.2.1-dev.2)を参照してください。下記は安定版の案内です。
+[葉擦れと流水](FIELD-AUDIO.md)は両耳に届く背景音、最大8方向の連続音、枝のきしみや水しぶきの単発音を重ねます。木材の側面に火が付くと、その面に沿って立体炎が立ち上がります。
+
+「設定 → Ambience」で立体炎・通常の煙・狼煙・火の粉を個別に切り替えられます。焚き火の[実録音](FIRE-AUDIO.md)は低音を抑えました。以前の音は「音響 → 低音を抑える」をオフにすると選べます。[描画・音響の詳細](FIRE.md)と[開発版の配布ページ](https://github.com/xpotato-mc/principia-ambience/releases/tag/v0.2.1-dev.3)を参照してください。下記は安定版の案内です。
 
 ### NeoForge 0.2.0
 

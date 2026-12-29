@@ -78,6 +78,11 @@ public final class FlameMesh extends Particle {
             double r=switch(f.type){case CAMP->f.low?.21:.39;case TORCH_KIND->f.low?.052:.136;case OVEN->.145;default->.32;};
             double h=switch(f.type){case CAMP->f.low?.49:1.04;case TORCH_KIND->f.low?.11:.405;case OVEN->.245;default->.85;};
             float x=(float)(f.baseX-eye.x+f.air.dx()*h*.68),y=(float)(f.baseY-eye.y+h),z=(float)(f.baseZ-eye.z+f.air.dz()*h*.68);
+            if(f.attachments!=0){
+                int face=Integer.numberOfTrailingZeros(f.attachments);
+                x+=.38f*FireFaces.DX[face];z+=.38f*FireFaces.DZ[face];
+                y=(float)(f.pos.getY()-eye.y+(face==4?.82:.70));r=.19;
+            }
             if(f.type==OVEN) {
                 var face=f.state.getValue(AbstractFurnaceBlock.FACING);
                 x+=.09f*face.getStepX(); z+=.09f*face.getStepZ();
@@ -255,6 +260,7 @@ public final class FlameMesh extends Particle {
     private Wind air=Wind.CALM;
     private boolean exposed,low;
     private final boolean wall;
+    private final int attachments;
     private final BlockPos above;
     private FlameMesh(ClientLevel w,BlockPos p,BlockState s) {
         super(w,p.getX()+.5,p.getY()+.5,p.getZ()+.5);
@@ -265,6 +271,8 @@ public final class FlameMesh extends Particle {
                 w.dimension().location().toString(),p.getX(),p.getY(),p.getZ());
         above=new BlockPos(p.getX(),p.getY()+1,p.getZ());
         var b=s.getBlock();
+        attachments=b==Blocks.FIRE? (s.getValue(FireBlock.NORTH)?1:0) | (s.getValue(FireBlock.EAST)?2:0)
+                | (s.getValue(FireBlock.SOUTH)?4:0) | (s.getValue(FireBlock.WEST)?8:0) | (s.getValue(FireBlock.UP)?16:0):0;
         wall=b==Blocks.WALL_TORCH || b==Blocks.SOUL_WALL_TORCH;
         low=!w.getBlockState(above).isAir();
         soul=b==Blocks.SOUL_FIRE || b==Blocks.SOUL_CAMPFIRE || b==Blocks.SOUL_TORCH || b==Blocks.SOUL_WALL_TORCH;
@@ -313,6 +321,10 @@ public final class FlameMesh extends Particle {
         double fade=Visuals.fade(sq,Visuals.flames);
         if(fade<=0 || lease<=0) return;
         double t=world.getGameTime()+partial;
+        if(attachments!=0){
+            attached(out,t,px,py-.02,pz,fade,sq);
+            return;
+        }
         if(type==OVEN || type==FOOD || type==BLAST) {
             trail(out,t,px,py,pz,fade);
             if(type!=OVEN)return;
@@ -418,6 +430,49 @@ public final class FlameMesh extends Particle {
         sparks(out,t,px,py,pz,fade);
     }
 
+    private void attached(VertexConsumer out,double t,double x,double y,double z,double fade,double sq){
+        var atlas=Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS);
+        var flame=atlas.apply(WARM);
+        var fog=atlas.apply(HAZE);
+        int sides=sq<36?10:6, steps=sq<36?10:5;
+        double weight=fade/Math.sqrt(Integer.bitCount(attachments));
+        for(int face=0;face<=4;face++){
+            if((attachments&(1<<face))==0)continue;
+            boolean top=face==FireFaces.TOP;
+            double dx=FireFaces.DX[face],dz=FireFaces.DZ[face];
+            double ux=top?1:-dz, uz=top?0:dx;
+            double q=seed+face*31.2,root=FireFaces.root(face);
+            double clip=FireFaces.inward(air.dx(),air.dz(),face);
+            double wx=air.dx()-dx*clip,wz=air.dz()-dz*clip;
+            double bx=x+dx*FireFaces.offset(face),bz=z+dz*FireFaces.offset(face);
+            if(SMOKE_FX.on() && smoke!=SmokeRules.Mode.NONE && !top){
+                column(skin,out,x+dx*.34,y,z+dz*.34,wx,wz,q,t,weight,low?.99:4,1,OPEN,smoke,0,0,
+                        fog.getU0(),fog.getU1(),fog.getV1(),fog.getV0());
+            }
+            sparks(out,t,bx,y,bz,weight,face);
+            if(!FIRE_MESH.on())continue;
+            for(int strand=-1;strand<=1;strand++){
+                double phase=q+strand*2.71;
+                double life=strand==0?1:.55+.45*FlameMotion.tongue(t,phase);
+                double tall=(top?.29:.93)*life*FlameMotion.height(t,phase);
+                if(low)tall=Math.min(tall,top?.39:.86);
+                skin.clear();
+                for(int j=0;j<=steps;j++){
+                    double a=(double)j/steps;
+                    double wave=Math.sin(phase+t*.13-5*a);
+                    double along=strand*.235+.085*a*wave;
+                    double radius=(strand==0?.25:.166)*(1-a*a)*(1+.15*wave);
+                    double cx=x+ux*along+dx*FireFaces.spread(face,a)+a*a*wx*.54;
+                    double cz=z+uz*along+dz*FireFaces.spread(face,a)+a*a*wz*.54;
+                    double cy=y+root+(top?-1:1)*tall*a;
+                    float v=(float)(flame.getV1()+(flame.getV0()-flame.getV1())*a);
+                    skin.ring(out,sides,cx,cy,cz,ux,uz,radius,top?.70:.22,a,wave,Math.sin(phase),
+                            (int)(248*fade*life),255,255,255,flame.getU0(),flame.getU1(),v,false);
+                }
+            }
+        }
+    }
+
     private void trail(VertexConsumer out,double t,double x,double y,double z,double fade){
         if(!SMOKE_FX.on() || smoke==SmokeRules.Mode.NONE || (type==CAMP && state.getValue(CampfireBlock.SIGNAL_FIRE)))return;
         if(low && (type==TORCH_KIND || type==FOOD))return;
@@ -489,12 +544,15 @@ public final class FlameMesh extends Particle {
     }
 
     private void sparks(VertexConsumer out,double t,double x,double y,double z,double fade){
+        sparks(out,t,x,y,z,fade,-1);
+    }
+    private void sparks(VertexConsumer out,double t,double x,double y,double z,double fade,int face){
         if(!SPARKS.on())return;
         boolean hearth=type==CAMP || type==OPEN, oven=type==OVEN;
         if(low && !oven && !hearth)return;
         if(oven){
-            var face=state.getValue(AbstractFurnaceBlock.FACING);
-            x+=face.getStepX()*.027;z+=face.getStepZ()*.027;
+            var mouthDir=state.getValue(AbstractFurnaceBlock.FACING);
+            x+=mouthDir.getStepX()*.027;z+=mouthDir.getStepZ()*.027;
         }
         double elapsed=t-burstAt;
         int normal=hearth?3:1;
@@ -502,7 +560,7 @@ public final class FlameMesh extends Particle {
         var sprite=Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(CINDER);
         for(int i=0;i<normal+extra;i++){
             boolean flash=i>=normal;
-            double k=seed*17+i*8.31;
+            double k=seed*17+i*8.31+(face+1)*2.85;
             double period=(hearth?39:oven?123:186)+9*Math.sin(k);
             double clock=t+k*23,cycle=Math.floor(clock/period);
             double age=flash?elapsed-(i-normal)*.44:clock-cycle*period;
@@ -520,6 +578,12 @@ public final class FlameMesh extends Particle {
             double tx=oven?state.getValue(AbstractFurnaceBlock.FACING).getStepZ():Math.cos(q);
             double tz=oven?-state.getValue(AbstractFurnaceBlock.FACING).getStepX():Math.sin(q);
             double cx=x+side*tx+air.dx()*drift,cz=z+side*tz+air.dz()*drift;
+            if(face>=0){
+                double inside=FireFaces.inward(cx-x,cz-z,face);
+                cx-=FireFaces.DX[face]*(inside+.14*a);
+                cz-=FireFaces.DZ[face]*(inside+.14*a);
+                if(face==FireFaces.TOP)h=.94-.52*a*a;
+            }
             double width=(flash?.018+.005*Math.cos(k):hearth?.012:.006)*(1-.55*a);
             double length=width*(2.5-1.3*a);
             double edge=low && !oven?Math.clamp((pos.getY()+1-baseY-h-length)*8,0.,1.):1;

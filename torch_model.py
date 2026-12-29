@@ -51,7 +51,7 @@ def generate(dest):
             name=prefix+('wall_torch' if wall else 'torch')
             (models/(name+'.json')).write_text(json.dumps(dict(ambientocclusion=False,textures=tex,elements=parts)))
     # A low animated footprint remains visible beyond the particle budget.
-    # Only floor fires are replaced; attached faces still use the active pack.
+    # Keep a narrow animated footprint behind each wall flame and below ceilings.
     states=dest/'assets/minecraft/blockstates'
     states.mkdir(parents=True,exist_ok=True)
     for prefix in ('','soul_'):
@@ -71,7 +71,16 @@ def generate(dest):
         if not prefix:
             axes=['north','east','south','west','up']
             floor['when']=dict.fromkeys(axes,'false')
+            for which in ('side','up'):
+                tex=dict(flame='ambience:block/amber',particle='#flame')
+                side=which=='side'
+                face=dict(texture='#flame',uv=[0,0,16,16])
+                plane={'from':[2,1,0.35] if side else [2,15.6,2],
+                       'to':[14,6,0.35] if side else [14,15.6,14],
+                       'shade':False,'faces':{'south' if side else 'down':face}}
+                (models2/('fire_'+which+'.json')).write_text(json.dumps(
+                    dict(ambientocclusion=False,textures=tex,elements=[plane])))
             for i,d in enumerate(axes):
-                variants=['minecraft:block/fire_'+('up' if d=='up' else 'side')+suffix for suffix in ('0','1','_alt0','_alt1')]
-                rules.append(dict(when={d:'true'},apply=[dict(model=m,y=(i%4)*90) for m in variants]))
+                model='ambience:block/fire_'+('up' if d=='up' else 'side')
+                rules.append(dict(when={d:'true'},apply=dict(model=model,y=(i%4)*90)))
         (states/(name+'.json')).write_text(json.dumps(dict(multipart=rules)))

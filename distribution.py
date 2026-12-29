@@ -2,13 +2,15 @@
 from pathlib import Path
 import csv
 
-VERSION = '0.2.1-dev.2'
+VERSION = '0.2.1-dev.3'
 LICENSE = 'All Rights Reserved (modpack exception, see LICENSE)'
-NOTICES = ('FIRE-AUDIO.md', 'LICENSE', 'INSECT-CREDITS.txt', 'AUDIO-CREDITS.csv')
+NOTICES = ('FIELD-AUDIO.md', 'field-sources.json', 'FIRE-AUDIO.md', 'LICENSE', 'INSECT-CREDITS.txt', 'AUDIO-CREDITS.csv')
 
 def verify_credits():
     effects = {f'{stem}{i}.ogg' for stem in ('wick','snap') for i in range(3)}
     effects.update(f'{stem}0.ogg' for stem in ('still','wind','embers','rain','stream','leaves'))
+    effects.update(f'{stem}{i}.ogg' for stem in ('canopy','brook') for i in range(8))
+    effects.update('creak0.ogg creak1.ogg rustle0.ogg rustle1.ogg drop0.ogg splash0.ogg'.split())
     sounds = {p.name for p in Path('assets/ambience/sounds').glob('*.ogg')}
     with open('AUDIO-CREDITS.csv',encoding='utf-8',newline='') as f:
         rows = list(csv.DictReader(f))

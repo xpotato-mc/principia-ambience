@@ -3,6 +3,12 @@ package net.xpotato.ambience;
 public final class FlameCheck {
     static void check(boolean ok) { if (!ok) throw new AssertionError(); }
     public static void main(String[] args) {
+        for(int face=0;face<4;face++){
+            int dx=FireFaces.DX[face],dz=FireFaces.DZ[face];
+            check(FireFaces.inward(dx,dz,face)==1 && FireFaces.inward(-dx,-dz,face)==0);
+            check(FireFaces.offset(face)>.4 && FireFaces.spread(face,1)<FireFaces.offset(face));
+        }
+        check(FireFaces.root(FireFaces.TOP)>.9);
         check(Math.abs(FlameMotion.WALL_TOP-.7961747)<1e-6);
         check(Math.abs(FlameMotion.WALL_INSET-.26082285)<1e-6);
         check(FlameMotion.OVERLAP>0 && FlameMotion.OVERLAP<.025);

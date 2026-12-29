@@ -21,8 +21,6 @@ public final class Scene {
     private final Layer furnace=new Layer("furnace",Mix.FURNACE,1f);
     private final Layer smoker=new Layer("smoker",Mix.SMOKER,.92f);
     private final Layer blast=new Layer("blast",Mix.BLAST,.84f);
-    private final Layer leaves = new Layer("leaves", SoundSource.AMBIENT, .085f*Mix.LEAVES, false);
-    private final Layer water = new Layer("stream", SoundSource.BLOCKS, .23f, false);
     private final Layer rain = new Layer("rain", SoundSource.WEATHER, .21f, true);
     private final Layer air = new Layer("still", SoundSource.AMBIENT,.014f,true);
     public final Wind.Filter filter=new Wind.Filter();
@@ -31,7 +29,8 @@ public final class Scene {
     private final SoundField canopy=new SoundField(), streams=new SoundField();
     private final Layer leafBed=new Layer("leaves",SoundSource.AMBIENT,.085f*Mix.LEAVES,true,"leaves",.973f);
     private final Layer waterBed=new Layer("stream",SoundSource.BLOCKS,.23f,true,"stream",.969f);
-    private final Layer[] layers = {leafBed,waterBed,fire,furnace,smoker,blast,leaves,water,rain,air,wind};
+    private final Voices forest=new Voices(leafBed,"canopy",.42), river=new Voices(waterBed,"brook",.60);
+    private final Layer[] layers = {leafBed,waterBed,fire,furnace,smoker,blast,rain,air,wind};
     private final Caller[] insects = {
         new Caller("abura",.032f),new Caller("higurashi",.046f),new Caller("bell",.040f),
         new Caller("bush",.036f),new Caller("ash",.030f),new Caller("field",.041f)
@@ -96,7 +95,7 @@ public final class Scene {
         if (event==SoundEvents.FIRE_AMBIENT || event==SoundEvents.CAMPFIRE_CRACKLE )
             return BURN.on() && Fire.ENABLED && fire.active();
         if (event==SoundEvents.FURNACE_FIRE_CRACKLE) return BURN.on() && Fire.ENABLED && furnace.active();
-        if (event == SoundEvents.WATER_AMBIENT) return STREAM.on() && (water.active() || waterBed.active());
+        if (event == SoundEvents.WATER_AMBIENT) return STREAM.on() && (river.active() || waterBed.active());
         return RAIN_AUDIO.on() && event == SoundEvents.WEATHER_RAIN && rain.active();
     }
 
@@ -241,13 +240,14 @@ public final class Scene {
                     var above=new BlockPos(cx+dx,cy+dy+1,cz+dz);
                     if(world.getBlockState(above).isAir() && world.canSeeSky(above) && ThreadLocalRandom.current().nextInt(++surfaces)==0)bank=p;
                 }
-                if (b==Blocks.WATER && !state.getFluidState().isSource()) streams.add(dx,dz,d);
+                if (b==Blocks.WATER && !state.getFluidState().isSource()) streams.add(dx,dy,dz,state.getValue(LiquidBlock.LEVEL));
                 else if (b instanceof LeavesBlock && world.dimensionType().hasSkyLight() && world.canSeeSky(new BlockPos(cx+dx,cy+dy+1,cz+dz)))
-                    canopy.add(dx,dz,d);
+                    canopy.add(dx,dy,dz,0);
             }
         }
-        if(LEAF.on())spread(canopy,here,leafBed,leaves,.80+strength*.60,.42,3);
-        if(STREAM.on())spread(streams,here,waterBed,water,1,.60,0);
+        canopy.advance(flow);
+        forest.mix(world,here,canopy,LEAF.on(),wet,flow,.80+strength*.60);
+        river.mix(world,here,streams,STREAM.on(),wet,flow,streams.river());
         float trim=Mix.bankTrim(furnace.weight(),smoker.weight(),blast.weight());
         furnace.multiplier*=trim;smoker.multiplier*=trim;blast.multiplier*=trim;
         for (Layer layer : layers) layer.update(wet);
@@ -275,14 +275,61 @@ public final class Scene {
         }
     }
 
-    private static void spread(SoundField field,BlockPos here,Layer bed,Layer direct,double gain,double limit,int height) {
-        double power=gain*field.level();
-        if(power<=0) return;
-        double pan=field.bias()*limit;
-        bed.offer(0,here,false);
-        bed.multiplier=(float)(power*Math.sqrt(1-pan*pan));
-        direct.offer(0,new BlockPos(here.getX()+field.offsetEast(),here.getY()+height,here.getZ()+field.offsetSouth()),false);
-        direct.multiplier=(float)(power*Math.max(.001,pan));
+    private static final class Voices {
+        final Layer bed;
+        final Layer[] directions=new Layer[8];
+        final double limit;
+        int cooldown=8;
+        Voices(Layer bed,String prefix,double limit){
+            this.bed=bed;this.limit=limit;
+            for(int i=0;i<8;i++) directions[i]=new Layer(prefix+i,bed.bus,bed.level,false);
+        }
+        boolean active(){for(Layer layer:directions)if(layer.active())return true;return false;}
+        void mix(ClientLevel world,BlockPos here,SoundField field,boolean enabled,boolean wet,Wind wind,double gain){
+            boolean trees=bed.bus==SoundSource.AMBIENT;
+            double power=enabled && bed.level>0?gain*field.level():0;
+            double total=0;
+            for(var s:field.sectors) total+=s.mass;
+            double pan=total>0?limit:0;
+            if(power>0){
+                bed.offer(0,here,false);
+                bed.multiplier=(float)(power*Math.sqrt(1-pan*pan));
+            }
+            var random=ThreadLocalRandom.current();
+            SoundField.Sector point=null;
+            int occupied=0;
+            for(int i=0;i<8;i++){
+                var s=field.sectors[i];
+                Layer layer=directions[i];
+                layer.distance=Integer.MAX_VALUE;
+                if(power>0 && s.mass>0){
+                    double swell=trees?.78+.22*field.gust(s,wind):1;
+                    layer.multiplier=(float)(power*pan*Math.sqrt(s.mass/total)*swell);
+                    layer.offer(0,new BlockPos(here.getX()+s.dx,here.getY()+s.dy,here.getZ()+s.dz),false);
+                    if(random.nextInt(++occupied)==0)point=s;
+                }
+                layer.update(wet);
+            }
+            if(power<=0){cooldown=8;return;}
+            if(--cooldown>0)return;
+            boolean impact=!trees && field.fall()>0;
+            if(impact){
+                var below=world.getBlockState(new BlockPos(here.getX()+field.footX(),here.getY()+field.footY()-1,here.getZ()+field.footZ()));
+                if(below.isAir() || (below.getBlock()==Blocks.WATER && below.getValue(LiquidBlock.LEVEL)>=8))
+                    impact=false;
+            }
+            if(point==null && !impact){cooldown=8;return;}
+            String id=trees?(random.nextDouble()<.22+.2*wind.strength()?"creak":"rustle")+random.nextInt(2)
+                :impact?"splash0":"drop0";
+            int ax=here.getX()+(impact?field.footX():point.dx);
+            int ay=here.getY()+(impact?field.footY():point.dy);
+            int az=here.getZ()+(impact?field.footZ():point.dz);
+            var event=SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath("ambience",id));
+            float volume=(float)(bed.level*power*(trees?.74:.48)*(wet?.73:1));
+            world.playLocalSound(ax+.5,ay+.5,az+.5,event,bed.bus,volume,random.nextFloat(.92f,1.06f),false);
+            cooldown=random.nextInt(16,35)-(int)(trees?6*wind.strength():Math.min(6,field.fall()));
+            if(TRACE)System.out.println("Ambience local "+id+" "+ax+","+ay+","+az+" sectors="+occupied+" fall="+field.fall());
+        }
     }
 
     private static final class Layer {

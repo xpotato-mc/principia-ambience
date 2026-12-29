@@ -55,5 +55,9 @@
   "ambience.subtitle.oruri": "オオルリがさえずる",
   "ambience.subtitle.kibitaki": "キビタキがさえずる",
   "ambience.subtitle.isohiyo": "イソヒヨドリがさえずる",
-  "ambience.subtitle.mozu": "モズが鳴く"
+  "ambience.subtitle.mozu": "モズが鳴く",
+  "ambience.subtitle.creak": "枝がきしむ",
+  "ambience.subtitle.rustle": "葉がざわめく",
+  "ambience.subtitle.drop": "水滴が落ちる",
+  "ambience.subtitle.splash": "水しぶきが上がる"
 }

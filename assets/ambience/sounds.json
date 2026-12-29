@@ -929,5 +929,203 @@
         "attenuation_distance": 16
       }
     ]
+  },
+  "canopy0": {
+    "subtitle": "ambience.subtitle.leaves",
+    "sounds": [
+      {
+        "name": "ambience:canopy0",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "canopy1": {
+    "subtitle": "ambience.subtitle.leaves",
+    "sounds": [
+      {
+        "name": "ambience:canopy1",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "canopy2": {
+    "subtitle": "ambience.subtitle.leaves",
+    "sounds": [
+      {
+        "name": "ambience:canopy2",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "canopy3": {
+    "subtitle": "ambience.subtitle.leaves",
+    "sounds": [
+      {
+        "name": "ambience:canopy3",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "canopy4": {
+    "subtitle": "ambience.subtitle.leaves",
+    "sounds": [
+      {
+        "name": "ambience:canopy4",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "canopy5": {
+    "subtitle": "ambience.subtitle.leaves",
+    "sounds": [
+      {
+        "name": "ambience:canopy5",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "canopy6": {
+    "subtitle": "ambience.subtitle.leaves",
+    "sounds": [
+      {
+        "name": "ambience:canopy6",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "canopy7": {
+    "subtitle": "ambience.subtitle.leaves",
+    "sounds": [
+      {
+        "name": "ambience:canopy7",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "brook0": {
+    "subtitle": "ambience.subtitle.stream",
+    "sounds": [
+      {
+        "name": "ambience:brook0",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "brook1": {
+    "subtitle": "ambience.subtitle.stream",
+    "sounds": [
+      {
+        "name": "ambience:brook1",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "brook2": {
+    "subtitle": "ambience.subtitle.stream",
+    "sounds": [
+      {
+        "name": "ambience:brook2",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "brook3": {
+    "subtitle": "ambience.subtitle.stream",
+    "sounds": [
+      {
+        "name": "ambience:brook3",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "brook4": {
+    "subtitle": "ambience.subtitle.stream",
+    "sounds": [
+      {
+        "name": "ambience:brook4",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "brook5": {
+    "subtitle": "ambience.subtitle.stream",
+    "sounds": [
+      {
+        "name": "ambience:brook5",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "brook6": {
+    "subtitle": "ambience.subtitle.stream",
+    "sounds": [
+      {
+        "name": "ambience:brook6",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "brook7": {
+    "subtitle": "ambience.subtitle.stream",
+    "sounds": [
+      {
+        "name": "ambience:brook7",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "creak0": {
+    "subtitle": "ambience.subtitle.creak",
+    "sounds": [
+      {
+        "name": "ambience:creak0",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "creak1": {
+    "subtitle": "ambience.subtitle.creak",
+    "sounds": [
+      {
+        "name": "ambience:creak1",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "rustle0": {
+    "subtitle": "ambience.subtitle.rustle",
+    "sounds": [
+      {
+        "name": "ambience:rustle0",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "rustle1": {
+    "subtitle": "ambience.subtitle.rustle",
+    "sounds": [
+      {
+        "name": "ambience:rustle1",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "drop0": {
+    "subtitle": "ambience.subtitle.drop",
+    "sounds": [
+      {
+        "name": "ambience:drop0",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "splash0": {
+    "subtitle": "ambience.subtitle.splash",
+    "sounds": [
+      {
+        "name": "ambience:splash0",
+        "attenuation_distance": 12
+      }
+    ]
   }
 }

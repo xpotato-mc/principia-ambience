@@ -27,6 +27,7 @@ names.update(SmokerBlock='class_3716',BlastFurnaceBlock='class_3710',FurnaceBloc
              getNamespace='method_12836',getPath='method_12832',PLAYERS='field_15248',FIRE_AMBIENT='field_14993',
              FURNACE_FIRE_CRACKLE='field_15006',CAMPFIRE_CRACKLE='field_17483')
 names.update(KeyboardHandler='class_309',keyPress='method_1466',screen='field_1755',setScreen='method_1507',Screen='class_437',Button='class_4185',GuiGraphics='class_332',Component='class_2561',literal='method_43470',setBoundingBox='method_3067')
+names.update(FireBlock='class_2358',LiquidBlock='class_2404')
 names.update(PackLocationInfo='class_9224',PackResources='class_3262',PackType='class_3264',
              AbstractPackResources='class_3255',PackRepository='class_3283',PackSource='class_5352',
              IoSupplier='class_7367',ResourceOutput='class_7664',BUILT_IN='field_25348',CLIENT_RESOURCES='field_14188',
@@ -57,13 +58,16 @@ def convert(s):
             s=s.replace('sound.get'+axis.upper()+'()', 'sound.method_'+str(method)+'()')
             s=s.replace('eye.'+axis,'eye.field_'+str(field))
     if 'class Scene ' in s:
+        s=s.replace('LiquidBlock.LEVEL','LiquidBlock.field_11278')
         s=s.replace('MutableBlockPos','class_2339').replace('probe.set(', 'probe.method_10103(')
         for k,v in [('FIRE','field_10036'),('SOUL_FIRE','field_22089'),('FURNACE','field_10181'),('SMOKER','field_16334'),('BLAST_FURNACE','field_16333'),('AbstractFurnaceBlock','class_2363')]:
             s=re.sub(r'\b'+k+r'\b',v,s) if k!='FIRE' else s.replace('Blocks.FIRE','Blocks.field_10036')
         s=s.replace('Mix.field_10181','Mix.FURNACE').replace('Mix.field_16334','Mix.SMOKER')
     if 'class FlameMesh ' in s:
         s=s.replace('import com.mojang.blaze3d.vertex.VertexConsumer;','')
-        s=s.replace('CampfireBlock.FACING','CampfireBlock.field_17564')
+        for side,num in zip(('NORTH','EAST','SOUTH','WEST','UP'),(11096,11094,11089,11088,11093)):
+            s=s.replace('FireBlock.'+side,'FireBlock.field_'+str(num))
+        s=s.replace('CampfireBlock.FACING' ,'CampfireBlock.field_17564')
         s=s.replace('AbstractFurnaceBlock.FACING','AbstractFurnaceBlock.field_11104')
         s=s.replace('part.getBlockState(', 'part.method_12254(')
         s=s.replace('cursor.set(', 'cursor.method_10103(').replace('game.level','game.field_1687')
