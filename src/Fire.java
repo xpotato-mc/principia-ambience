@@ -57,12 +57,13 @@ public final class Fire {
             nextSnap=time+80; nextTick=time+40;
         }
         lastTick=time;
-        boolean pop = camp && time>=nextSnap && rng.nextInt(4)==0;
+        boolean tracked=camp && FlameMesh.covers(world,pos);
+        boolean pop = camp && (tracked ? FlameMesh.tryBurst(world,pos,time,rng) :
+                time>=nextSnap && rng.nextInt(4)==0);
         if (pop) {
-            nextSnap=time+rng.nextInt(230,540);
+            if(!tracked) nextSnap=time+rng.nextInt(230,540);
             if(Boolean.getBoolean("ambience.trace")) System.out.println("Ambience snap "+pos+" time="+time);
         }
-        if (pop && FlameMesh.ACTIVE) FlameMesh.flash(world, pos, time);
         if (!FlameMesh.ACTIVE || !FlameMesh.covers(world,pos))
             world.addParticle(soul ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.FLAME,
                 x, y, z, gust*.12+sway, pop ? .031 : .009, cross*.12+sway*.55);

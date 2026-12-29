@@ -2,9 +2,9 @@
 from pathlib import Path
 import csv
 
-VERSION = '0.2.0'
+VERSION = '0.2.1-dev.1'
 LICENSE = 'All Rights Reserved (modpack exception, see LICENSE)'
-NOTICES = ('LICENSE', 'INSECT-CREDITS.txt', 'AUDIO-CREDITS.csv')
+NOTICES = ('FIRE-AUDIO.md', 'LICENSE', 'INSECT-CREDITS.txt', 'AUDIO-CREDITS.csv')
 
 def verify_credits():
     effects = {f'{stem}{i}.ogg' for stem in ('wick','snap') for i in range(3)}

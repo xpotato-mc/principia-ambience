@@ -27,7 +27,10 @@ public final class Scene {
     public final Wind.Filter filter=new Wind.Filter();
     public Wind flow=Wind.CALM;
     private final Layer wind = new Layer("wind",SoundSource.WEATHER,.17f,false);
-    private final Layer[] layers = {fire,furnace,smoker,blast,leaves,water,rain,air,wind};
+    private final SoundField canopy=new SoundField(), streams=new SoundField();
+    private final Layer leafBed=new Layer("leaves",SoundSource.AMBIENT,.085f*Mix.LEAVES,true,"leaves",.973f);
+    private final Layer waterBed=new Layer("stream",SoundSource.BLOCKS,.23f,true,"stream",.969f);
+    private final Layer[] layers = {leafBed,waterBed,fire,furnace,smoker,blast,leaves,water,rain,air,wind};
     private final Caller[] insects = {
         new Caller("abura",.032f),new Caller("higurashi",.046f),new Caller("bell",.040f),
         new Caller("bush",.036f),new Caller("ash",.030f),new Caller("field",.041f)
@@ -92,7 +95,7 @@ public final class Scene {
         if (event==SoundEvents.FIRE_AMBIENT || event==SoundEvents.CAMPFIRE_CRACKLE )
             return Fire.ENABLED && fire.active();
         if (event==SoundEvents.FURNACE_FIRE_CRACKLE) return Fire.ENABLED && furnace.active();
-        if (event == SoundEvents.WATER_AMBIENT) return water.active();
+        if (event == SoundEvents.WATER_AMBIENT) return water.active() || waterBed.active();
         return event == SoundEvents.WEATHER_RAIN && rain.active();
     }
 
@@ -167,7 +170,7 @@ public final class Scene {
         if (outside) air.offer(0,here,false);
         double strength=flow.strength();
         wind.multiplier=(float)Math.sqrt(strength);
-        leaves.multiplier=(float)(.80+strength*.60);
+        canopy.clear(); streams.clear();
         if (outside && strength>0) {
             wind.offer(0,new BlockPos(cx+flow.sourceX(),cy+1,cz+flow.sourceZ()),false);
             if (TRACE) System.out.println("Ambience flow "+flow+" source "+wind.position);
@@ -237,11 +240,13 @@ public final class Scene {
                     var above=new BlockPos(cx+dx,cy+dy+1,cz+dz);
                     if(world.getBlockState(above).isAir() && world.canSeeSky(above) && ThreadLocalRandom.current().nextInt(++surfaces)==0)bank=p;
                 }
-                if (b==Blocks.WATER && !state.getFluidState().isSource()) water.offer(d,p,false);
+                if (b==Blocks.WATER && !state.getFluidState().isSource()) streams.add(dx,dz,d);
                 else if (b instanceof LeavesBlock && world.dimensionType().hasSkyLight() && world.canSeeSky(new BlockPos(cx+dx,cy+dy+1,cz+dz)))
-                    leaves.offer(d,p,false);
+                    canopy.add(dx,dz,d);
             }
         }
+        spread(canopy,here,leafBed,leaves,.80+strength*.60,.42,3);
+        spread(streams,here,waterBed,water,1,.60,0);
         float trim=Mix.bankTrim(furnace.weight(),smoker.weight(),blast.weight());
         furnace.multiplier*=trim;smoker.multiplier*=trim;blast.multiplier*=trim;
         for (Layer layer : layers) layer.update(wet);
@@ -266,6 +271,16 @@ public final class Scene {
             String call=Ecology.pick(biome,hour,calendarDay,outside,frozen,bank!=null,temp,moisture,wet,lastAnimal,id -> local.owns(world,cx,cy,cz,id));
             animal(world,here,bank,call);
         }
+    }
+
+    private static void spread(SoundField field,BlockPos here,Layer bed,Layer direct,double gain,double limit,int height) {
+        double power=gain*field.level();
+        if(power<=0) return;
+        double pan=field.bias()*limit;
+        bed.offer(0,here,false);
+        bed.multiplier=(float)(power*Math.sqrt(1-pan*pan));
+        direct.offer(0,new BlockPos(here.getX()+field.offsetEast(),here.getY()+height,here.getZ()+field.offsetSouth()),false);
+        direct.multiplier=(float)(power*Math.max(.001,pan));
     }
 
     private static final class Layer {

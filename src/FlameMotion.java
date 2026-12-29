@@ -55,4 +55,23 @@ public final class FlameMotion {
     }
     public static double fade(double sq) { return Math.max(0,Math.min(1,(100-sq)/36)); }
     public static double pulse(double elapsed) { return elapsed<0?0:Math.max(0,1-elapsed/5); }
+    // Three unequal lobes shear as they travel upward. Use the same radius on
+    // both sides of a shared edge; the root is time independent.
+    static double contour(double cos3,double sin3,double h,double fold,double seedBias) {
+        return 1 + cos3*(.22+.09*h*fold) + sin3*(.11*seedBias+.19*h*fold);
+    }
+    static double squash(double h,double fold,double root) {
+        return root*(1-.37*h+.19*h*fold);
+    }
+    // Normalised ballistic time. At the end the ember has fallen back to launch height.
+    static double arc(double a) {
+        return 4*a*(1-a);
+    }
+    static double smokeFlow(double a,double t,double period,double seed) {
+        return noise((a-t/period)*5+seed)+.4*noise((a-t/period)*11+seed*3);
+    }
+    static double strand(double a,double t,double period,double seed) {
+        double openness=.56+.55*smokeFlow(a,t,period,seed);
+        return Math.clamp(openness,0.,1.)*Math.min(1,4*a);
+    }
 }

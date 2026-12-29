@@ -78,3 +78,16 @@ for loader in ('fabric','neoforge'):
             assert all(len(r)==5 and r[0].startswith(ns+':') and set(r[1:])<=set(events)|{'-'} for r in rows)
         for p in pathlib.Path('assets').rglob('*.ogg'):
             assert z.read(str(p))==p.read_bytes()
+
+# Verify floor fallback and wall / ceiling routing in both release archives.
+for loader in ('fabric','neoforge'):
+    with zipfile.ZipFile(f'principia-ambience-{loader}-1.21.1-{VERSION}.jar') as z:
+        for name in ('fire','soul_fire'):
+            parts=json.loads(z.read('assets/minecraft/blockstates/'+name+'.json'))['multipart']
+            assert len(parts)==(6 if name=='fire' else 1)
+            assert parts[0]['apply']['model']=='ambience:block/'+name+'_base'
+            assert len(json.loads(z.read('assets/ambience/models/block/'+name+'_base.json'))['elements'])==3
+        assert 'OpenFireMixin' in json.loads(z.read('ambience.mixins.json'))['client']
+        for stem in ['embers0','snap0','snap1','snap2']:
+            key='assets/ambience/sounds/'+stem+'.ogg'
+            assert z.read(key)==pathlib.Path(key).read_bytes()

@@ -1,5 +1,9 @@
 # Principia: Ambience
 
+### 0.2.1-dev.1（開発版）
+
+Fabric・NeoForge 共通で焚き火の音を[実録音](FIRE-AUDIO.md)に差し替え、炎の形、煙柱と火の粉、葉擦れと流水の聞こえ方を更新しました。[描画・音響の詳細](FIRE.md)と[開発版の配布ページ](https://github.com/xpotato-mc/principia-ambience/releases/tag/v0.2.1-dev.1)を参照してください。下記は安定版の案内です。
+
 ### NeoForge 0.2.0
 
 [NeoForge 版](https://github.com/xpotato-mc/principia-ambience/releases/tag/v0.2.0) はクライアント専用。気象連携には両側に Weather 0.1.4 と Core 0.1.12 を入れる。鎖とランタンの描画には Iris と Vesper 0.3.3 を併用する。Fabric 版にはこの連携は含まれない。

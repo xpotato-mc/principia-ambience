@@ -1,3 +1,5 @@
 build/
 *.jar
 __pycache__/
+originals/
+fire-review/

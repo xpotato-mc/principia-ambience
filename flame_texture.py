@@ -64,7 +64,7 @@ def field(x, h, t, kind):
     # Broad, broken highlights inside the plume, no silhouette stroke.
     fold = clamp(1-abs(axis+.42*roll-.19*wide)*3.6)*clamp(.49+.83*swirl+.31*fine)
     heat = clamp(.21+.28*root+.31*fold+.23*eddy+.12*roll+.06*thread+.08*density)
-    opacity = mask*clamp(.34+.25*root+.32*fold+.23*eddy+.10*roll-.10*h)
+    opacity = mask*clamp((.47 if kind=="column" else .34)+.25*root+.32*fold+.23*eddy+.10*roll-.10*h)
     if wick:
         core = clamp(1-abs(axis)*2.1)*clamp(1.25-1.55*h)
         heat = clamp(heat+.11+.26*core)

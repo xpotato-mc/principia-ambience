@@ -15,6 +15,19 @@ public final class FlameCheck {
                 check(FlameMotion.envelope(a,spark)>=0 && FlameMotion.envelope(a,spark)<=1);
             }
         }
+        check(FlameMotion.arc(0)==0 && FlameMotion.arc(.5)==1 && FlameMotion.arc(1)==0);
+        check(FlameMotion.arc(.65)>FlameMotion.arc(.95));
+        check(FlameMotion.contour(1,0,0,-1,0)==FlameMotion.contour(1,0,0,1,0));
+        check(FlameMotion.contour(1,0,0,0,0)>FlameMotion.contour(-1,0,0,0,0));
+        for(int frame=0;frame<300;frame++)for(int ring=0;ring<=20;ring++){
+            double a=ring/20.,f=Math.sin(frame*.3);
+            check(FlameMotion.squash(a,f,.52)>.2 && FlameMotion.squash(a,f,.52)<.6);
+            check(FlameMotion.contour(Math.cos(frame),Math.sin(frame),a,f,1)>.5);
+            double w=FlameMotion.strand(a,frame,60,3);
+            check(w>=0 && w<=1);
+            check(Math.abs(FlameMotion.smokeFlow(a,frame,60,3)
+                    -FlameMotion.smokeFlow(a+.05,frame+3,60,3))<1e-11);
+        }
         int seen=0;
         for(int t=0;t<1000;t++){
             int active=0;

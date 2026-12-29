@@ -12,7 +12,7 @@ for prefix,keys,ids in [
     ('field','volume pitch x y z looping relative WEATHER AMBIENT WATER WATER_AMBIENT WEATHER_RAIN','5442 5441 5439 5450 5449 5446 18936 15252 15256 10382 15237 14946'),
     ('method','getInstance getSoundManager play isActive stop isStopped tick getDayTime isRainingAt canSeeSky dimensionType getFluidState isSource getBiome getBaseTemperature hasChunkAt createUnseededRandom getBlockState','1551 1483 4873 4877 24876 4793 16896 8532 8520 8311 8597 26227 15771 23753 8712 33598 43221 8320')]:
     names.update(dict(zip(keys.split(),[prefix+'_'+x for x in ids.split()],strict=True)))
-names.update(WHITE_ASH='field_23956',particleEngine='field_1713',createParticle='method_3056',setParticleSpeed='method_34753',setColor='method_3084',makeParticles='method_17455',addAlwaysVisibleParticle='method_17452')
+names.update(BaseFireBlock='class_4770', WHITE_ASH='field_23956',particleEngine='field_1713',createParticle='method_3056',setParticleSpeed='method_34753',setColor='method_3084',makeParticles='method_17455',addAlwaysVisibleParticle='method_17452')
 names.update(unwrapKey='method_40230', location='method_29177', hasSkyLight='comp_642')
 names.update(Block='class_2248',SNOW='field_10477',SNOW_BLOCK='field_10491',POWDER_SNOW='field_27879',coldEnoughToSnow='method_33599')
 names.update(TagKey='class_6862',Registries='class_7924',EntityType='class_1299',LivingEntity='class_1309',AABB='class_238',ENTITY_TYPE='field_41266',getEntitiesOfClass='method_8390',getType='method_5864',isAlive='method_5805',distanceToSqr='method_5649')
@@ -54,6 +54,7 @@ def convert(s):
         s=s.replace('Mix.field_10181','Mix.FURNACE').replace('Mix.field_16334','Mix.SMOKER')
     if 'class FlameMesh ' in s:
         s=s.replace('import com.mojang.blaze3d.vertex.VertexConsumer;','')
+        s=s.replace('CampfireBlock.FACING','CampfireBlock.field_17564')
         s=s.replace('AbstractFurnaceBlock.FACING','AbstractFurnaceBlock.field_11104')
         s=s.replace('part.getBlockState(', 'part.method_12254(')
         s=s.replace('cursor.set(', 'cursor.method_10103(').replace('game.level','game.field_1687')
@@ -107,7 +108,7 @@ for loader in sys.argv[1:] or ['fabric','neoforge']:
     if loader=='fabric': shutil.copy('fabric/AmbienceMenu.java',src)
     cp=os.environ[loader.upper()+'_JAR']+os.pathsep+os.environ['LIBS']
     subprocess.run(['java','-m','jdk.compiler/com.sun.tools.javac.Main','-proc:none','-source','21','-target','21','-sourcepath',str(src),'-classpath',cp,'-d',str(dest),*map(str,src.glob('*.java'))],check=True)
-    (dest/'ambience.mixins.json').write_text(json.dumps({'required':True,'minVersion':'0.8','package':'net.xpotato.ambience.mixin','compatibilityLevel':'JAVA_21','client':['FireMixin','FurnaceMixin','SceneMixin','SmokeMixin','IrisMixin','MixMixin','VisualKeyMixin','OptionsMixin']+(['SignWindMixin'] if loader=='neoforge' else []),'injectors':{'defaultRequire':1}}))
+    (dest/'ambience.mixins.json').write_text(json.dumps({'required':True,'minVersion':'0.8','package':'net.xpotato.ambience.mixin','compatibilityLevel':'JAVA_21','client':['FireMixin','OpenFireMixin','FurnaceMixin','SceneMixin','SmokeMixin','IrisMixin','MixMixin','VisualKeyMixin','OptionsMixin']+(['SignWindMixin'] if loader=='neoforge' else []),'injectors':{'defaultRequire':1}}))
     if loader=='fabric':
         (dest/'fabric.mod.json').write_text(json.dumps(dict(schemaVersion=1,id='principia_ambience',version=version,name='Principia: Ambience',license=LICENSE,environment='client',entrypoints={'modmenu':['net.xpotato.ambience.AmbienceMenu']},mixins=['ambience.mixins.json'],depends=dict({'fabric-resource-loader-v0':'*'},minecraft='1.21.1',fabricloader='>=0.16.0',java='>=21'))))
     else:
