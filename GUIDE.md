@@ -15,7 +15,7 @@ Iris の内部 API を使うため、試験した 1.8.8 以外の互換性は未
 ## 風向の読み方と導入
 
 - NeoForge のシングルプレイでは Ambience、Principia Weather、Principia Coreを同じ環境に入れる。
-- NeoForge マルチプレイではサーバーとクライアントに Core 0.1.12-dev と Weather 0.1.4-dev を導入する。Ambience 0.2.0-dev.12 はクライアントだけに入れる。旧版との混在では気象連携が働かない。
+- NeoForge マルチプレイではサーバーとクライアントに Core 0.1.12 と Weather 0.1.4 を導入する。Ambience 0.2.0 はクライアントだけに入れる。旧版との混在では気象連携が働かない。
 - 現行の Weather は NeoForge 専用。Fabric 版では虫の鳴き分けと通常の環境音を利用できる。Weather の風を受け取れない場合、独自の地域風は生成しない。
 
 Weather の計器は風が来る方角を表示する。北風なら北から風音が聞こえ、火の粉・煙や空中の粒は南へ流れる。風が強いほど葉擦れも大きくなる。屋外・屋内は簡易判定で、風上の壁や谷に沿う局地風、風で木全体がしなる表現は対象外。
@@ -205,7 +205,7 @@ Strata は受信した strata 名前空間のバイオームIDとの完全一致
 
 ## ビルド
 
-Python 3.10 以上と JDK 21 を使用。NeoForge 版のコンパイル時には Weather 0.1.4-dev の JAR も LIBS に追加する。配布 JAR には同梱しない。LIBS に Minecraft 1.21.1 依存 JAR、Iris 1.8.8 と Sponge Mixin 0.8.7 のクラスパスを設定し、NeoForge 用には FML loader 4.0.45、bus 8.0.5 と mergetool 2.0.0 api を追加する。Fabric のビルド時は [Mod Menu 11.0.3](https://maven.terraformersmc.com/releases/com/terraformersmc/modmenu/11.0.3/modmenu-11.0.3.jar) を LIBS に加える。プレイ時は任意で、配布物には同梱しない。FABRIC_JAR に Fabric Loader 0.16.14 の client-intermediary.jar、NEOFORGE_JAR に ModDevGradle の neoforge-21.1.268-merged.jar を指定する。python build.py で両版を作成し、python check.py で検証する。中間名変換表は1.21.1の本ソース専用。
+Python 3.10 以上と JDK 21 を使用。NeoForge 版のコンパイル時には Weather 0.1.4 の JAR も LIBS に追加する。配布 JAR には同梱しない。LIBS に Minecraft 1.21.1 依存 JAR、Iris 1.8.8 と Sponge Mixin 0.8.7 のクラスパスを設定し、NeoForge 用には FML loader 4.0.45、bus 8.0.5 と mergetool 2.0.0 api を追加する。Fabric のビルド時は [Mod Menu 11.0.3](https://maven.terraformersmc.com/releases/com/terraformersmc/modmenu/11.0.3/modmenu-11.0.3.jar) を LIBS に加える。プレイ時は任意で、配布物には同梱しない。FABRIC_JAR に Fabric Loader 0.16.14 の client-intermediary.jar、NEOFORGE_JAR に ModDevGradle の neoforge-21.1.268-merged.jar を指定する。python build.py で両版を作成し、python check.py で検証する。中間名変換表は1.21.1の本ソース専用。
 
 加工済み音源は同梱。check.py の実行には FFmpeg が必要。再加工にはさらに NumPy、SciPy と libvorbis が必要。prepare_field_audio.py は出典一覧と同名の元録音を空白をアンダースコアに置き換えて wildlife/ に配置してから実行する。次に prepare_pairs.py で追加録音と風音を作成する。sounds.py は雨と流水用。焚き火は dev.3 の素材を維持した。
 
