@@ -11,6 +11,13 @@ Ambience は Minecraft Java 版の環境音と、松明や焚き火の炎・火�
 
 **[配布ファイルとリリースノート](https://github.com/xpotato-mc/principia-ambience/releases/tag/v0.1.0-rc.2)** · [野鳥4種を試聴する（MP3・48秒）](https://github.com/xpotato-mc/principia-ambience/releases/download/v0.1.0-rc.2/Ambience-RC1-Birds.mp3)
 
+## 焚き火と松明
+
+| 焚き火のそばで | 森の小道で |
+|---|---|
+| ![薪の上に立つ炎と、木の枝まで上がる煙](docs/images/campfire.jpg) | ![トウヒの林で柵の上に灯る松明の炎](docs/images/torch.jpg) |
+| 炎の上に火の粉と煙が立ちのぼります。熾火の音に、ときどき[薪の爆ぜる音](assets/ambience/sounds/snap0.ogg)が重なります。 | 松明の先で小さな炎が揺れます。近づくと、[芯が燃える音](assets/ambience/sounds/wick0.ogg)が聞こえます。 |
+
 ## 導入方法
 
 Minecraft Java 1.21.1 と Java 21 を使用します。プレイする環境に合わせて **JAR を1本だけ** 選んでください。
@@ -26,14 +33,28 @@ Minecraft Java 1.21.1 と Java 21 を使用します。プレイする環境に�
 
 基本の環境音は Ambience 単体で使えます。鳥や虫を聞くときは、晴れた日の屋外で少し待ってみてください。短い鳴き声は、同じ音源が連続しないように再生します。
 
-## 場所と時間で変わる音
+## 野鳥の声と、聞こえる景色
 
-| 場面 | 聞こえる音や見えるもの |
+[野鳥4種を続けて聴く（MP3・48秒）](https://github.com/xpotato-mc/principia-ambience/releases/download/v0.1.0-rc.2/Ambience-RC1-Birds.mp3) の順に、ゲーム内でそれぞれの声を聞ける場所と時間帯を紹介します。秒数は試聴音源の再生位置です。写真の下の鳥名からは、個別の音源（OGG）を開けます。
+
+| 明け方の川沿い | 朝のシラカバ林 |
 |---|---|
-| 朝の川沿い | オオルリの声。流れる水に近づくと水音が重なります。 |
-| 昼の石だらけの海岸 | イソヒヨドリやウミネコの声が聞こえます。 |
-| 夜の湿地 | 水面の近くでカエルが鳴き、条件がそろうとホタルのような光が浮かびます。 |
-| 雪のタイガ | セミの声は止まり、夜にはオオカミの遠吠えが聞こえることがあります。 |
+| ![朝の光が差し始めた森の間を流れる川](docs/images/river.jpg) | ![シラカバの白い幹に囲まれた花の咲く林床](docs/images/birch-forest.jpg) |
+| **0秒〜　[オオルリ](assets/ambience/sounds/oruri0.ogg)** | **12秒〜　[キビタキ](assets/ambience/sounds/kibitaki0.ogg)** |
+| **昼の石だらけの海岸** | **午後のヒマワリ平原** |
+| ![岩場の先に海が広がる石の海岸](docs/images/stony-shore.jpg) | ![木の柵に沿ってヒマワリが咲く草原](docs/images/sunflower-plains.jpg) |
+| **24秒〜　[イソヒヨドリ](assets/ambience/sounds/isohiyo0.ogg)** | **36秒〜　[モズ](assets/ambience/sounds/mozu0.ogg)** |
+
+川沿いでは流れる水に近づくと水音が重なり、海岸ではウミネコの声も聞こえます。雪のタイガではセミは鳴かず、夜にはオオカミの遠吠えが聞こえることがあります。
+
+## 湿地の桟橋で聞き比べる
+
+| 晴れた夜 | 雨の昼 |
+|---|---|
+| ![月明かりの下、ランタンの間から見た湿地の水面](docs/images/swamp.jpg) | ![同じ桟橋から見た雨の降り注ぐ湿地](docs/images/rain.jpg) |
+| [スズムシの声](assets/ambience/sounds/bell0.ogg)やカエルの声が聞こえます。条件がそろうと、水辺にホタルのような光が浮かびます。 | 屋根のない桟橋では、鳥や虫の声が控えめになり、[雨音](assets/ambience/sounds/rain0.ogg)が前に出ます。 |
+
+> 写真は Minecraft Java 1.21.1 と Ambience 0.1.0-rc.2（Fabric）で撮影しました。撮影用ワールドで地形、バイオーム、時刻、天候を設定し、シェーダーは使用していません。
 
 短い鳴き声は同じ種の録音をひと巡りさせてから順番を変えます。近くにオオカミやキツネがいるときは、その種の環境音を休ませます。鳴き声やホタルの光で新しい Mob は出現しません。
 
