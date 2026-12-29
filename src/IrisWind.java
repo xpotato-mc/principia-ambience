@@ -20,6 +20,7 @@ public final class IrisWind {
 
     public static void bind(Object holder) {
         UniformHolder uniforms=(UniformHolder)holder;
+        SuspensionUniforms.bindLines(uniforms);
         uniforms.uniform3f(UniformUpdateFrequency.PER_FRAME,"vesperAmbienceWind",()->snapshot(true));
         uniforms.uniform3f(UniformUpdateFrequency.PER_FRAME,"vesperAmbienceOffset",()->snapshot(false));
         Vector4f flame=new Vector4f();

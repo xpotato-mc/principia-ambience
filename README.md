@@ -1,5 +1,10 @@
 # Principia: Ambience
 
+### NeoForge 0.2.0-dev.12
+
+[開発版](https://github.com/xpotato-mc/principia-ambience/releases/tag/v0.2.0-dev.12) はクライアント専用。気象連携には両側に Weather 0.1.4-dev と Core 0.1.12-dev を入れる。鎖とランタンの描画には Iris と Vesper 0.3.3-rc.2 を併用する。既存の wind.1 は置き換える。Fabric 版にはこの連携は含まれない。
+
+
 [![License](https://img.shields.io/badge/License-All_Rights_Reserved-555)](LICENSE)
 [![Minecraft Java 1.21.1](https://img.shields.io/badge/Minecraft_Java-1.21.1-477442)](#導入方法)
 [![Fabric | NeoForge](https://img.shields.io/badge/Fabric_%7C_NeoForge-Java_21-45576b)](#導入方法)
