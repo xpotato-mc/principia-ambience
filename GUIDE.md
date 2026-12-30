@@ -2,9 +2,9 @@
 
 [導入方法に戻る](README.md)
 
-## 遠方の降水（0.2.1-dev.7）
+## 遠方の降水（0.2.1-dev.8）
 
-NeoForge で Weather 0.1.5-dev.5 と組み合わせると、地域モデルで約1分後の降水が強まり、遠方にも雨域がある場合に限り、屋外で弱い雨音を重ねます。最も強い雨域の方角に低めの風音を配置します。水中、降雪予測時、実際の降雨中には接近音を加えません。雨音の設定で両方、風音の設定で方向を示す風音を停止できます。
+NeoForge で Weather 0.1.5-dev.5 と組み合わせると、地域モデルで約1分後の降水が強まり、遠方にも雨域がある場合に限り、屋外で弱い雨音を重ねます。雨域の接近に合わせて低い風音を重ねます。通常の風も接近時の風も、向きを変えたり飛行したりしても音源の位置は移動しません。水中、降雪予測時、実際の降雨中には接近音を加えません。雨音の設定で両方、風音の設定で低い風音を停止できます。
 
 Iris 経由で Vesper 0.3.6-dev.4 に8方向の推定雲量と降水強度を渡します。受信が60 tick途絶えると補正が徐々に消えます。Fabric版や従来の Weather ではこの追加連携は作動しません。
 
@@ -24,7 +24,7 @@ Iris の内部 API を使うため、試験した 1.8.8 以外の互換性は未
 - NeoForge マルチプレイではサーバーとクライアントに Core 0.1.12 と Weather 0.1.4 を導入する。Ambience 0.2.0 はクライアントだけに入れる。旧版との混在では気象連携が働かない。
 - 現行の Weather は NeoForge 専用。Fabric 版では虫の鳴き分けと通常の環境音を利用できる。Weather の風を受け取れない場合、独自の地域風は生成しない。
 
-Weather の計器は風が来る方角を表示する。北風なら北から風音が聞こえ、火の粉・煙や空中の粒は南へ流れる。風が強いほど葉擦れも大きくなる。屋外・屋内は簡易判定で、風上の壁や谷に沿う局地風、風で木全体がしなる表現は対象外。
+Weather の計器は風が来る方角を表示する。風音の音量は風速に応じて変わる。北風なら火の粉・煙や空中の粒は南へ流れる。風が強いほど葉擦れも大きくなる。屋外・屋内は簡易判定で、風上の壁や谷に沿う局地風、風で木全体がしなる表現は対象外。
 
 Weather がプレイヤー位置の風を10 tickごとに送る。東・南向きの速度（m/s）と暦の更新フラグを兼ねる日番号で9バイト。20 tickごとに日番号（1〜96）と気温・相対湿度を含む17バイトになる。Ambience は LocalWeatherEvent を購読し、0.1 m/s 未満を無風として扱う。受信が60 tickを超えて止まると風は減衰する。
 
@@ -213,6 +213,6 @@ Strata は受信した strata 名前空間のバイオームIDとの完全一致
 
 Python 3.10 以上と JDK 21 を使用。NeoForge 版のコンパイル時には Weather 0.1.5-dev.5 の JAR も LIBS に追加する。配布 JAR には同梱しない。LIBS に Minecraft 1.21.1 依存 JAR、Iris 1.8.8 と Sponge Mixin 0.8.7 のクラスパスを設定し、NeoForge 用には FML loader 4.0.45、bus 8.0.5 と mergetool 2.0.0 api を追加する。Fabric のビルド時は [Mod Menu 11.0.3](https://maven.terraformersmc.com/releases/com/terraformersmc/modmenu/11.0.3/modmenu-11.0.3.jar) を LIBS に加える。プレイ時は任意で、配布物には同梱しない。FABRIC_JAR に Fabric Loader 0.16.14 の client-intermediary.jar、NEOFORGE_JAR に ModDevGradle の neoforge-21.1.268-merged.jar を指定する。python build.py で両版を作成し、python check.py で検証する。中間名変換表は1.21.1の本ソース専用。
 
-加工済み音源は同梱。check.py の実行には FFmpeg が必要。再加工にはさらに NumPy、SciPy と libvorbis が必要。prepare_field_audio.py は出典一覧と同名の元録音を空白をアンダースコアに置き換えて wildlife/ に配置してから実行する。次に prepare_pairs.py で追加録音と風音を作成する。sounds.py は雨と流水用。焚き火は dev.3 の素材を維持した。
+風音のステレオ化にはビルド時に FFmpeg（libvorbis）、check.py には FFmpeg が必要。再加工にはさらに NumPy、SciPy と libvorbis が必要。prepare_field_audio.py は出典一覧と同名の元録音を空白をアンダースコアに置き換えて wildlife/ に配置してから実行する。次に prepare_pairs.py で追加録音と風音を作成する。sounds.py は雨と流水用。焚き火は dev.3 の素材を維持した。
 
 **qa は使い捨ての試験ワールド専用。** 時刻・天候・バイオーム・ゲームルールを書き換える。通常のワールドには絶対に入れない。

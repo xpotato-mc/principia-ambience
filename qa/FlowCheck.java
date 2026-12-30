@@ -4,32 +4,37 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import dev.xpotato.mc.weather.WeatherGrid;
 
 public final class FlowCheck {
-    public static void main(String[] args) {
+    @SuppressWarnings({"rawtypes","unchecked"})
+    public static void main(String[] args) throws Exception {
+        // Weather now owns the combined wind/date/climate packet.
+        Class<?> local=Class.forName("dev.xpotato.mc.weather.WeatherSync$Local");
+        var ctor=local.getDeclaredConstructors()[0];
+        ctor.setAccessible(true);
+        var field=local.getDeclaredField("CODEC");
+        field.setAccessible(true);
+        var codec=(net.minecraft.network.codec.StreamCodec)field.get(null);
         var grid=new WeatherGrid(42,"minecraft:overworld");
         var buffer=new RegistryFriendlyByteBuf(Unpooled.buffer(),null);
         var filter=new Wind.Filter();
         for(int i=0;i<1000;i++){
             var w=grid.sample(i*3,-i*8,i*10L);
-            var sent=new WeatherLink.Flow((float)w.east(),(float)w.south());
-            WeatherLink.Flow.CODEC.encode(buffer,sent);
-            if(buffer.readableBytes()!=8) throw new AssertionError();
-            var received=WeatherLink.Flow.CODEC.decode(buffer);
-            if(!received.equals(sent)) throw new AssertionError();
+            int date=i%2==0 ? 0 : i%96+1;
+            Object sent=ctor.newInstance((float)w.east(),(float)w.south(),
+                date==0?Float.NaN:18.5f,date==0?Float.NaN:.61f,date);
+            codec.encode(buffer,sent);
+            if(buffer.readableBytes()!=(date==0?9:17) || !sent.equals(codec.decode(buffer)) ||
+                buffer.isReadable()) throw new AssertionError();
             buffer.clear();
-            filter.receive(received.east(),received.south());
+            filter.receive((float)w.east(),(float)w.south());
             for(int j=0;j<10;j++) {
                 Wind v=filter.advance();
-                if(v.speed()>.1 && (v.east()*v.sourceX()+v.south()*v.sourceZ()>=0 ||
-                  v.east()*v.dx()+v.south()*v.dz()<=0)) throw new AssertionError();
+                if(v.speed()>.1 && v.east()*v.dx()+v.south()*v.dz()<=0) throw new AssertionError();
             }
         }
         int checks=0;
         for(int n=0;n<192;n++){
             var cal=dev.xpotato.mc.weather.WorldCalendar.at(0,0,n);
-            WeatherLink.Date.CODEC.encode(buffer,new WeatherLink.Date(cal.dayOfYear()));
-            if(buffer.readableBytes()!=1) throw new AssertionError();
-            int day=WeatherLink.Date.CODEC.decode(buffer).day();
-            buffer.clear();
+            int day=cal.dayOfYear();
             if(day!=n%96+1) throw new AssertionError();
             for(String id:new String[]{"abura","higurashi","ash","bush","field","bell"}){
                 boolean expected=switch(id){
@@ -45,13 +50,10 @@ public final class FlowCheck {
             }
         }
         System.out.println("PASS: "+checks+" species/day combinations, snow and fallback");
-        var climate=new WeatherLink.Climate(18.5f,.61f);
-        WeatherLink.Climate.CODEC.encode(buffer,climate);
-        if(buffer.readableBytes()!=8 || !WeatherLink.Climate.CODEC.decode(buffer).equals(climate)) throw new AssertionError();
         buffer.release();
         filter.receive(Float.NaN,2);
         for(int i=0;i<150;i++) filter.advance();
         if(filter.advance().speed()!=0) throw new AssertionError();
-        System.out.println("PASS: 1000 WeatherGrid payloads, upwind sound, downwind drift, timeout");
+        System.out.println("PASS: 1000 WeatherGrid payloads, downwind drift, timeout");
     }
 }

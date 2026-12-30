@@ -5,8 +5,6 @@ public record Wind(double east,double south) {
     public static final Wind CALM=new Wind(0,0);
     public double speed(){return Math.hypot(east,south);}
     public double strength(){return Math.min(1,Math.max(0,(speed()-.1)/8));}
-    public int sourceX(){return speed()<.1 ? 0 : (int)Math.round(-4*east/speed());}
-    public int sourceZ(){return speed()<.1 ? 0 : (int)Math.round(-4*south/speed());}
     public double dx(){return east*.05/Math.max(1,speed()/10);}
     public double dz(){return south*.05/Math.max(1,speed()/10);}
 

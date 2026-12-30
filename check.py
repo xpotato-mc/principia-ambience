@@ -61,11 +61,15 @@ for loader in ('fabric','neoforge'):
         assert set(events)==set('embers leaves stream rain patter pondrain still abura higurashi bell bush ash field wick snap wind abura_far higurashi_far bell_far field_far ash_far bush_far blackbird dove treefrog plover willowtit woodpigeon cuckoo bluetit greattit warbler toad owl wolf fox deer uguisu lessercuckoo turtledove crossbill nuthatch drum toucan coqui howler gull tern scops nightjar minmin tsukutsuku kuma matsu kane emma mejiro umineko toratsugumi yotaka sankocho oruri kibitaki isohiyo mozu canopy0 canopy1 canopy2 canopy3 canopy4 canopy5 canopy6 canopy7 brook0 brook1 brook2 brook3 brook4 brook5 brook6 brook7 creak0 creak1 rustle0 rustle1 drop0 splash0'.split())
         for loc in ('ja_jp','en_us'):
             assert set(json.loads(z.read(base+'lang/'+loc+'.json')))=={v['subtitle'] for v in events.values()}
-        for clip in ('rain0','patter0','pondrain0'):
+        from tools.wind_bed import check as check_wind, stereo_wind
+        check_wind(z.read(base+'sounds/wind0.ogg'))
+        for clip in ('rain0','patter0','pondrain0','wind0'):
             data=z.read(base+'sounds/'+clip+'.ogg')
-            stream=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries',
-                'stream=sample_rate,channels','-of','json','-'],input=data))['streams'][0]
-            assert stream['channels']==2 and stream['sample_rate']=='44100',clip
+            # Channels and sample rate in the first Vorbis identification packet.
+            start=27+data[26]
+            assert data[:4]==b'OggS' and data[start:start+7]==b'\x01vorbis'
+            assert data[start+11]==2,clip
+            assert int.from_bytes(data[start+12:start+16],'little')==(32000 if clip=='wind0' else 44100),clip
         count=0
         for event in events.values():
             for sound in event['sounds']:
@@ -82,7 +86,8 @@ for loader in ('fabric','neoforge'):
             assert len(rows)==len({r[0] for r in rows})==n
             assert all(len(r)==5 and r[0].startswith(ns+':') and set(r[1:])<=set(events)|{'-'} for r in rows)
         for p in pathlib.Path('assets').rglob('*.ogg'):
-            assert z.read(str(p))==p.read_bytes()
+            expected=stereo_wind() if str(p)==base+"sounds/wind0.ogg" else p.read_bytes()
+            assert z.read(str(p))==expected,p
 
 # Verify floor fallback and wall / ceiling routing in both release archives.
 for loader in ('fabric','neoforge'):

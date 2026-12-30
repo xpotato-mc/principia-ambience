@@ -105,6 +105,8 @@ for loader in sys.argv[1:] or ['fabric','neoforge']:
     src=out/'src';dest=out/'jar'
     src.mkdir(parents=True);dest.mkdir()
     shutil.copytree('assets',dest/'assets')
+    from tools.wind_bed import stereo_wind
+    (dest/'assets/ambience/sounds/wind0.ogg').write_bytes(stereo_wind())
     shutil.copytree('heat',dest/'heat')
     import flame_texture
     flame_texture.generate(dest)
