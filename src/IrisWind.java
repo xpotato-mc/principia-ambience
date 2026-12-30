@@ -22,6 +22,16 @@ public final class IrisWind {
     public static void bind(Object holder) {
         UniformHolder uniforms=(UniformHolder)holder;
         SuspensionUniforms.bindLines(uniforms);
+        for(int i=0;i<4;i++){
+            final int base=4*i;
+            Vector4f state=new Vector4f();
+            uniforms.uniform4f(UniformUpdateFrequency.PER_FRAME,"vesperHorizon"+i,()->{
+                Object world=Minecraft.getInstance().level;
+                if(!(world instanceof Wind.Receiver r))return state.zero();
+                Horizon h=r.ambience$horizon();
+                return state.set(h.value(base),h.value(base+1),h.value(base+2),h.value(base+3));
+            });
+        }
         uniforms.uniform3f(UniformUpdateFrequency.PER_FRAME,"vesperAmbienceWind",()->snapshot(true));
         uniforms.uniform3f(UniformUpdateFrequency.PER_FRAME,"vesperAmbienceOffset",()->snapshot(false));
         Vector4f[] insects=new Vector4f[5];

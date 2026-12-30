@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientLevel.class)
 abstract class SceneMixin implements Wind.Receiver {
+    @Override public net.xpotato.ambience.Horizon ambience$horizon(){return ambience$scene.horizon;}
     @Override public void ambience$climate(float c,float h) { ambience$scene.climate(c,h); }
     @Override public void ambience$date(int day) { ambience$scene.date(day); }
     @Override public boolean ambience$connected() { return ambience$scene.filter.connected(); }

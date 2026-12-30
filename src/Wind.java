@@ -11,6 +11,7 @@ public record Wind(double east,double south) {
     public double dz(){return south*.05/Math.max(1,speed()/10);}
 
     public interface Receiver {
+        Horizon ambience$horizon();
         void ambience$receive(float east,float south);
         Wind ambience$wind();
         boolean ambience$connected();

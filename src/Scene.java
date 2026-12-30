@@ -28,6 +28,9 @@ public final class Scene {
     private final Layer furnace=new Layer("furnace",Mix.FURNACE,1f);
     private final Layer smoker=new Layer("smoker",Mix.SMOKER,.92f);
     private final Layer blast=new Layer("blast",Mix.BLAST,.84f);
+    public final Horizon horizon=new Horizon();
+    private final Layer front=new Layer("wind",SoundSource.WEATHER,.125f,false,"approach",.74f);
+    private final Layer wash=new Layer("rain",SoundSource.WEATHER,.042f,true,"far-rain",.78f);
     private final Layer rain = new Layer("rain", SoundSource.WEATHER, .165f, true);
     private final Layer patter = new Layer("patter",SoundSource.WEATHER,.105f,true);
     private final Layer pondRain=new Layer("pondrain",SoundSource.WEATHER,.115f,true);
@@ -40,7 +43,7 @@ public final class Scene {
     private final Layer leafBed=new Layer("leaves",SoundSource.AMBIENT,.085f*Mix.LEAVES,true,"leaves",.973f);
     private final Layer waterBed=new Layer("stream",SoundSource.BLOCKS,.23f,true,"stream",.969f);
     private final Voices forest=new Voices(leafBed,"canopy",.42), river=new Voices(waterBed,"brook",.60);
-    private final Layer[] layers = {leafBed,waterBed,fire,furnace,smoker,blast,rain,patter,pondRain,air,wind};
+    private final Layer[] layers = {leafBed,waterBed,fire,furnace,smoker,blast,rain,patter,pondRain,air,wind,front,wash};
     private final Caller[] insects = {
         new Caller("abura",.032f),new Caller("higurashi",.046f),new Caller("bell",.040f),
         new Caller("bush",.036f),new Caller("ash",.030f),new Caller("field",.041f)
@@ -191,6 +194,7 @@ public final class Scene {
         VesperPack.discover();
         if (remaining>0 && --remaining==0) calendarDay=0;
         if(climateAge>0 && --climateAge==0) temp=humidity=Double.NaN;
+        horizon.step();
         flow=filter.advance();
         if (FlameMesh.ACTIVE) flames.sample(world,cx,cy,cz);
         if (delay-- > 0) return;
@@ -211,6 +215,17 @@ public final class Scene {
         boolean wet=world.isRainingAt(here);
         long hour=Math.floorMod(world.getDayTime(),24000L);
         rainfall(world,here,wet);
+        if(outside && !wet && !submerged() && world.getRainLevel(1f)<.05f && RAIN_AUDIO.on()){
+            int sector=horizon.strongest();
+            float approaching=horizon.sound(sector);
+            if(approaching>.05f){
+                double angle=sector*Math.PI/4;
+                front.multiplier=wash.multiplier=approaching;
+                if(WIND_AUDIO.on())front.offer(0,new BlockPos(cx+(int)Math.round(6*Math.cos(angle)),cy+1,
+                        cz+(int)Math.round(6*Math.sin(angle))),false);
+                wash.offer(0,here,false);
+            }
+        }
         String biome=world.getBiome(here).unwrapKey().map(key -> key.location().toString()).orElse("");
         if (outside && AIR.on()) air.offer(0,here,false);
         double strength=flow.strength();

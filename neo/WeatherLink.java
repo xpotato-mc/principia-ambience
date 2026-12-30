@@ -14,6 +14,10 @@ public final class WeatherLink {
                 try {
                     Class.forName("dev.xpotato.mc.weather.LocalWeatherEvent",false,WeatherLink.class.getClassLoader());
                     WeatherListener.install();
+                    try {
+                        Class.forName("dev.xpotato.mc.weather.HorizonEvent",false,WeatherLink.class.getClassLoader());
+                        HorizonListener.install();
+                    } catch (ClassNotFoundException previousVersion) { /* Local wind only. */ }
                 } catch (ClassNotFoundException oldWeather) {
                     System.err.println("Ambience: Weather 0.1.4-dev or newer required for weather effects");
                 }
