@@ -1,12 +1,12 @@
 # Principia: Ambience
 
-### [0.2.1-dev.9（開発版）](https://github.com/xpotato-mc/principia-ambience/releases/tag/v0.2.1-dev.9)
+### [0.2.1（正式版）](https://github.com/xpotato-mc/principia-ambience/releases/tag/v0.2.1)
 
 風速3 m/s以下では、通常の風音と雨域接近時の風音が止まります。「設定 → Ambience → 音響」で風音の音量を10%刻みで調整できます。初期値は50%です。屋外で常に聞こえる環境音も小さくしました。
 
 ### 0.2.1-dev.6（開発版）
 
-水辺のホタルは自ら光り、[Vesper Shaders 0.3.6-dev.2](https://github.com/xpotato-mc/vesper-shaders/releases/tag/v0.3.6-dev.2) の水面に映ります。水面描画を有効にしてください。光は描画専用で、ブロックの明るさやモブの湧きには影響しません。
+水辺のホタルは自ら光り、[Vesper Shaders 0.3.6](https://github.com/xpotato-mc/vesper-shaders/releases/tag/v0.3.6) の水面に映ります。水面描画を有効にしてください。光は描画専用で、ブロックの明るさやモブの湧きには影響しません。
 
 雨の持続音、草木に当たる音、水面を打つ音をステレオの実録音から作り直しました。木陰や水中での切り替えは dev.5 と同じです。狼煙は上空や遠くからも見やすいように濃くしました。
 
@@ -18,23 +18,23 @@
 
 「設定 → Ambience」で立体炎・通常の煙・狼煙・火の粉を個別に切り替えられます。焚き火の[実録音](FIRE-AUDIO.md)は低音を抑えました。以前の音は「音響 → 低音を抑える」をオフにすると選べます。[描画・音響の詳細](FIRE.md)と[開発版の配布ページ](https://github.com/xpotato-mc/principia-ambience/releases/tag/v0.2.1-dev.6)を参照してください。下記は安定版の案内です。
 
-### NeoForge 0.2.0
+### NeoForge 0.2.1
 
-[NeoForge 版](https://github.com/xpotato-mc/principia-ambience/releases/tag/v0.2.0) はクライアント専用。気象連携には両側に Weather 0.1.4 と Core 0.1.12 を入れる。鎖とランタンの描画には Iris と Vesper 0.3.3 を併用する。Fabric 版にはこの連携は含まれない。
+[NeoForge 版](https://github.com/xpotato-mc/principia-ambience/releases/tag/v0.2.1) はクライアント専用。気象連携には両側に Weather 0.1.6、Core 0.1.13、Material Lib 0.2.0 を入れる。鎖とランタンの描画には Iris と Vesper 0.3.6 を併用する。Fabric 版にはこの連携は含まれない。
 
 
 [![License](https://img.shields.io/badge/License-All_Rights_Reserved-555)](LICENSE)
 [![Minecraft Java 1.21.1](https://img.shields.io/badge/Minecraft_Java-1.21.1-477442)](#導入方法)
 [![Fabric | NeoForge](https://img.shields.io/badge/Fabric_%7C_NeoForge-Java_21-45576b)](#導入方法)
-[![0.2.0](https://img.shields.io/badge/0.2.0-Release-946217)](https://github.com/xpotato-mc/principia-ambience/releases/tag/v0.2.0)
+[![0.2.1](https://img.shields.io/badge/0.2.1-Release-946217)](https://github.com/xpotato-mc/principia-ambience/releases/tag/v0.2.1)
 
 明け方の桜の林ではメジロがさえずり、日が暮れると水辺でカエルが鳴きます。焚き火のそばでは、熾火の音に時折、薪の爆ぜる音が重なります。
 
 Ambience は Minecraft Java 版の環境音と、松明や焚き火の炎・火の粉・煙の動きを変える MOD です。鳥や虫など49種の実録音を、バイオームや時刻、雨雪に合わせて再生します。
 
-**[配布ファイルとリリースノート](https://github.com/xpotato-mc/principia-ambience/releases/tag/v0.2.0)** · [野鳥4種を試聴する（MP3・48秒）](https://github.com/xpotato-mc/principia-ambience/releases/download/v0.1.0-rc.2/Ambience-RC1-Birds.mp3)
+**[配布ファイルとリリースノート](https://github.com/xpotato-mc/principia-ambience/releases/tag/v0.2.1)** · [野鳥4種を試聴する（MP3・48秒）](https://github.com/xpotato-mc/principia-ambience/releases/download/v0.1.0-rc.2/Ambience-RC1-Birds.mp3)
 
-[0.2.0 の描画距離、立体的な炎と煙、音量設定](FIRE.md)
+[0.2.1 の描画距離、立体的な炎と煙、音量設定](FIRE.md)
 
 開発版ではタイトル画面やポーズメニューの **設定 → Ambience** から描画距離を変更できます。Fabric では Mod Menu の歯車からも開けます。
 
@@ -51,8 +51,8 @@ Minecraft Java 1.21.1 と Java 21 を使用します。プレイする環境に�
 
 | ローダー | ダウンロード | 必要なもの |
 |---|---|---|
-| Fabric | [Fabric 版 JAR](https://github.com/xpotato-mc/principia-ambience/releases/download/v0.2.0/principia-ambience-fabric-1.21.1-0.2.0.jar) | Fabric Loader 0.16.0 以上と Fabric API（または `fabric-resource-loader-v0`） |
-| NeoForge | [NeoForge 版 JAR](https://github.com/xpotato-mc/principia-ambience/releases/download/v0.2.0/principia-ambience-neoforge-1.21.1-0.2.0.jar) | NeoForge 1.21.1 用。21.1.268 でビルドし、ゲーム起動は未確認 |
+| Fabric | [Fabric 版 JAR](https://github.com/xpotato-mc/principia-ambience/releases/download/v0.2.1/principia-ambience-fabric-1.21.1-0.2.1.jar) | Fabric Loader 0.16.0 以上と Fabric API（または `fabric-resource-loader-v0`） |
+| NeoForge | [NeoForge 版 JAR](https://github.com/xpotato-mc/principia-ambience/releases/download/v0.2.1/principia-ambience-neoforge-1.21.1-0.2.1.jar) | NeoForge 1.21.1 用。21.1.268 でワールドへの参加を確認 |
 
 1. ゲームを終了し、使用するインスタンスの `mods` フォルダーから旧版の Ambience を外します。
 2. 選んだ JAR をそのまま `mods` に置き、対応するローダーで起動します。
