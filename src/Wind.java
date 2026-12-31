@@ -11,6 +11,12 @@ public record Wind(double east,double south) {
         double x=Math.clamp((speed()-3.)/8.,0.,1.);
         return (float)(x*x*(3.-2.*x)*Math.clamp(percent,0,100)*.01);
     }
+    double leafLevel(){
+        double x=Math.clamp((speed()-.5)/8.5,0.,1.);
+        return .9*x*x*(3.-2.*x);
+    }
+    boolean rustles(){return speed()>=2.5;}
+    double creakChance(){return Math.clamp((speed()-5.)*.08,0.,.4);}
     public double dx(){return east*.05/Math.max(1,speed()/10);}
     public double dz(){return south*.05/Math.max(1,speed()/10);}
 
@@ -25,13 +31,22 @@ public record Wind(double east,double south) {
     public static final class Filter {
         private Wind target=CALM, actual=CALM;
         private int age=61;
+        // Wait for initial sync. A lost link must decay to calm, not start a new bed.
+        private int unlinkedTicks;
+        private boolean received;
+        double leafLevel(){
+            if(received)return actual.leafLevel();
+            return unlinkedTicks>=60 ? .08 : 0;
+        }
         public boolean connected(){return age<=60;}
         public void receive(float east,float south) {
             if (!Float.isFinite(east)||!Float.isFinite(south)||Math.hypot(east,south)>120) return;
+            received=true;
             age=0;
             target=Math.hypot(east,south)<.1 ? CALM : new Wind(east,south);
         }
         public Wind advance(){
+            if(!received && unlinkedTicks<60)unlinkedTicks++;
             if (age<61) age++;
             if (age>60) target=CALM;
             actual=new Wind(actual.east+.14*(target.east-actual.east),actual.south+.14*(target.south-actual.south));

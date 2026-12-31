@@ -1,5 +1,9 @@
 # Principia: Ambience
 
+### [0.2.2-dev.1（開発版）](https://github.com/xpotato-mc/principia-ambience/releases/tag/v0.2.2-dev.1)
+
+Weather 連携時は風速 0.5 m/s 以下で葉擦れが止まります。そよ風では小さく、強い風が吹くと枝のきしみも聞こえます。雨が葉に当たる音は独立しています。
+
 ### [0.2.1（正式版）](https://github.com/xpotato-mc/principia-ambience/releases/tag/v0.2.1)
 
 風速3 m/s以下では、通常の風音と雨域接近時の風音が止まります。「設定 → Ambience → 音響」で風音の音量を10%刻みで調整できます。初期値は50%です。屋外で常に聞こえる環境音も小さくしました。

@@ -305,7 +305,7 @@ public final class Scene {
             }
         }
         canopy.advance(flow);
-        forest.mix(world,here,canopy,LEAF.on(),wet,flow,.80+strength*.60);
+        forest.mix(world,here,canopy,LEAF.on(),wet,flow,filter.leafLevel());
         river.mix(world,here,streams,STREAM.on(),wet,flow,streams.river());
         mixCamps(wet);
         float trim=Mix.bankTrim(furnace.weight(),smoker.weight(),blast.weight());
@@ -360,6 +360,8 @@ public final class Scene {
         void mix(ClientLevel world,BlockPos here,SoundField field,boolean enabled,boolean wet,Wind wind,double gain){
             boolean trees=bed.bus==SoundSource.AMBIENT;
             double power=enabled && bed.level>0?gain*field.level():0;
+            // Hold across a gap in foliage only while wind is still driving it.
+            if(trees && (!enabled || gain==0))bed.multiplier=0;
             double total=0;
             for(var s:field.sectors) total+=s.mass;
             double pan=total>0?limit:0;
@@ -382,7 +384,7 @@ public final class Scene {
                 }
                 layer.update(wet);
             }
-            if(power<=0){cooldown=8;return;}
+            if(power<=0 || (trees && !wind.rustles())){cooldown=8;return;}
             if(--cooldown>0)return;
             boolean impact=!trees && field.fall()>0;
             if(impact){
@@ -391,7 +393,7 @@ public final class Scene {
                     impact=false;
             }
             if(point==null && !impact){cooldown=8;return;}
-            String id=trees?(random.nextDouble()<.22+.2*wind.strength()?"creak":"rustle")+random.nextInt(2)
+            String id=trees?(random.nextDouble()<wind.creakChance()?"creak":"rustle")+random.nextInt(2)
                 :impact?"splash0":"drop0";
             int ax=here.getX()+(impact?field.footX():point.dx);
             int ay=here.getY()+(impact?field.footY():point.dy);
@@ -415,7 +417,7 @@ public final class Scene {
         BlockPos position;
         boolean blue;
         int missing;
-        final boolean windBed;
+        final boolean windBed,foliage;
         float multiplier=1;
         final float speed;
         Layer(String label,float gain,float speed){
@@ -427,6 +429,7 @@ public final class Scene {
         }
         Layer(String id,SoundSource bus,float gain,boolean centered,String label,float speed) {
             windBed=id.equals("wind");
+            foliage=id.equals("leaves") || id.startsWith("canopy");
             this.name=label; this.speed=speed; this.bus=bus; this.centered=centered;
             this.level=Boolean.getBoolean("ambience.disable."+id) ? 0 : gain;
             this.event=SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath("ambience",id));
@@ -456,7 +459,7 @@ public final class Scene {
                         && (name.equals("wind") || RAIN_AUDIO.on()) && missing++<1
                         && voice!=null && !voice.isStopped() && voice.goal>0) return;
                 if (bus==SoundSource.BLOCKS && missing++<2 && voice!=null && voice.goal>0) { voice.goal=.0001f; return; }
-                if ((name.equals("still") || name.equals("leaves") || name.equals("stream")) && missing++<3) return;
+                if ((name.equals("still") || (name.equals("leaves") && multiplier>0) || name.equals("stream")) && missing++<3) return;
                 if (voice!=null && voice.goal>0) {
                     voice.goal=0;
                     if (TRACE) System.out.println("Ambience fade "+name);
@@ -478,12 +481,13 @@ public final class Scene {
     }
 
     private static final class Loop extends AbstractTickableSoundInstance {
-        final boolean weatherBed, windBed;
+        final boolean weatherBed, windBed, foliage;
         float goal,rate;
         BlockPos anchor;
         Loop(Layer layer,float gain) {
             super(layer.event,layer.bus,SoundInstance.createUnseededRandom());
             windBed=layer.windBed;
+            foliage=layer.foliage;
             weatherBed=layer.bus==SoundSource.WEATHER && layer.centered;
             // A world anchor updated twice a second falls behind a flying listener.
             looping=true; relative=layer.centered;
@@ -494,6 +498,7 @@ public final class Scene {
         @Override public void tick() {
             if(weatherBed && submerged()){volume=goal=0;stop();return;}
             float fade=weatherBed && goal==0 ? (windBed ? .16f : .33f) : relative ? .055f : .085f;
+            if(foliage && goal==0)fade=.20f;
             volume+=(goal-volume)*fade;
             pitch+=(rate-pitch)*.08f;
             if (!relative) {
@@ -501,7 +506,7 @@ public final class Scene {
                 y+=(anchor.getY()+.5-y)*.18;
                 z+=(anchor.getZ()+.5-z)*.18;
             }
-            if (goal==0 && volume<(windBed ? .0001f : .002f)) stop();
+            if (goal==0 && volume<(windBed || foliage ? .0001f : .002f)) stop();
         }
     }
 }
