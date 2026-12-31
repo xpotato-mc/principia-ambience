@@ -45,6 +45,7 @@ def convert(s):
     if 'class VisualScreen ' in s:
         s=s.replace(",SWAY,SHADER_WIND}", "}")  # NeoForge suspension and Weather bridge only
         s=s.replace('Component.translatable("ambience.visual.flames",','Component.method_43469("ambience.visual.flames",').replace('Component.translatable("ambience.visual.signal",','Component.method_43469("ambience.visual.signal",')
+        s=s.replace('Component.translatable("ambience.visual.wind_volume",','Component.method_43469("ambience.visual.wind_volume",')
         s=s.replace('Component.translatable("ambience.toggle",','Component.method_43469("ambience.toggle",')
         gui=dict(rebuildWidgets='method_41843',setMessage='method_25355',translatable='method_43471',render='method_25394',width='field_22789',height='field_22790',init='method_25426',font='field_22793',title='field_22785',onClose='method_25419',builder='method_46430',bounds='method_46434',build='method_46431',drawCenteredString='method_27534',addRenderableWidget='method_37063')
         s=re.sub(r'\b\w+\b',lambda m:gui.get(m[0],m[0]),s)

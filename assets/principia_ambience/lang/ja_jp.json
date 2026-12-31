@@ -21,6 +21,7 @@
   "ambience.visual.wick_fx": "松明の音",
   "ambience.visual.leaf": "葉擦れ",
   "ambience.visual.stream": "流水",
+  "ambience.visual.wind_volume": "風音の音量  %s",
   "ambience.visual.wind_audio": "風音",
   "ambience.visual.rain_audio": "雨音",
   "ambience.visual.air": "屋外の環境音",

@@ -21,6 +21,7 @@
   "ambience.visual.wick_fx": "Torch sounds",
   "ambience.visual.leaf": "Leaves",
   "ambience.visual.stream": "Flowing water",
+  "ambience.visual.wind_volume": "Wind volume  %s",
   "ambience.visual.wind_audio": "Wind",
   "ambience.visual.rain_audio": "Rain",
   "ambience.visual.air": "Outdoor ambience",

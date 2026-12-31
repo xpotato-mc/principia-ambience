@@ -5,6 +5,12 @@ public record Wind(double east,double south) {
     public static final Wind CALM=new Wind(0,0);
     public double speed(){return Math.hypot(east,south);}
     public double strength(){return Math.min(1,Math.max(0,(speed()-.1)/8));}
+    // Direct wind should be quieter than the environmental cues in a breeze.
+    // Keep this separate from strength(), which also controls leaves and particles.
+    float audioLevel(int percent){
+        double x=Math.clamp((speed()-3.)/8.,0.,1.);
+        return (float)(x*x*(3.-2.*x)*Math.clamp(percent,0,100)*.01);
+    }
     public double dx(){return east*.05/Math.max(1,speed()/10);}
     public double dz(){return south*.05/Math.max(1,speed()/10);}
 

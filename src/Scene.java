@@ -29,16 +29,16 @@ public final class Scene {
     private final Layer smoker=new Layer("smoker",Mix.SMOKER,.92f);
     private final Layer blast=new Layer("blast",Mix.BLAST,.84f);
     public final Horizon horizon=new Horizon();
-    private final Layer front=new Layer("wind",SoundSource.WEATHER,.080f,true,"approach",.74f);
+    private final Layer front=new Layer("wind",SoundSource.WEATHER,.012f,true,"approach",.74f);
     private final Layer wash=new Layer("rain",SoundSource.WEATHER,.042f,true,"far-rain",.78f);
     private final Layer rain = new Layer("rain", SoundSource.WEATHER, .165f, true);
     private final Layer patter = new Layer("patter",SoundSource.WEATHER,.105f,true);
     private final Layer pondRain=new Layer("pondrain",SoundSource.WEATHER,.115f,true);
     private final RainField rainField=new RainField();
-    private final Layer air = new Layer("still", SoundSource.AMBIENT,.014f,true);
+    private final Layer air = new Layer("still", SoundSource.AMBIENT,.0028f,true);
     public final Wind.Filter filter=new Wind.Filter();
     public Wind flow=Wind.CALM;
-    private final Layer wind = new Layer("wind",SoundSource.WEATHER,.125f,true);
+    private final Layer wind = new Layer("wind",SoundSource.WEATHER,.060f,true);
     private final SoundField canopy=new SoundField(), streams=new SoundField();
     private final Layer leafBed=new Layer("leaves",SoundSource.AMBIENT,.085f*Mix.LEAVES,true,"leaves",.973f);
     private final Layer waterBed=new Layer("stream",SoundSource.BLOCKS,.23f,true,"stream",.969f);
@@ -215,22 +215,25 @@ public final class Scene {
         boolean wet=world.isRainingAt(here);
         long hour=Math.floorMod(world.getDayTime(),24000L);
         rainfall(world,here,wet);
+        float windLevel=WIND_AUDIO.on() ? flow.audioLevel(Visuals.windVolume) : 0;
+        wind.multiplier=windLevel;
+        front.multiplier=0;
         if(outside && !wet && !submerged() && world.getRainLevel(1f)<.05f && RAIN_AUDIO.on()){
             int sector=horizon.strongest();
             float approaching=horizon.sound(sector);
             if(approaching>.05f){
-                front.multiplier=wash.multiplier=approaching;
-                if(WIND_AUDIO.on())front.offer(0,here,false);
+                wash.multiplier=approaching;
+                front.multiplier=approaching*windLevel;
+                if(front.multiplier>0)front.offer(0,here,false);
                 wash.offer(0,here,false);
             }
         }
         String biome=world.getBiome(here).unwrapKey().map(key -> key.location().toString()).orElse("");
         if (outside && AIR.on()) air.offer(0,here,false);
         double strength=flow.strength();
-        wind.multiplier=(float)Math.sqrt(strength);
         canopy.clear(); streams.clear();
         if (outside && strength>0) {
-            if(WIND_AUDIO.on() && !submerged())wind.offer(0,here,false);
+            if(windLevel>0 && !submerged())wind.offer(0,here,false);
             if (TRACE) System.out.println("Ambience flow "+flow+" wind gain "+wind.multiplier);
             var r=ThreadLocalRandom.current();
             if (DRIFT.on() && !Boolean.getBoolean("ambience.disable.drift") && strength>.09 && !wet) {
@@ -449,7 +452,7 @@ public final class Scene {
             if (gain>0) missing=0;
             if (gain==0) {
                 // Bridge a missed exposure sample or a brief lull, never a mute.
-                if (windBed && WIND_AUDIO.on() && !submerged()
+                if (windBed && WIND_AUDIO.on() && Visuals.windVolume>0 && !submerged()
                         && (name.equals("wind") || RAIN_AUDIO.on()) && missing++<1
                         && voice!=null && !voice.isStopped() && voice.goal>0) return;
                 if (bus==SoundSource.BLOCKS && missing++<2 && voice!=null && voice.goal>0) { voice.goal=.0001f; return; }
@@ -490,7 +493,7 @@ public final class Scene {
         }
         @Override public void tick() {
             if(weatherBed && submerged()){volume=goal=0;stop();return;}
-            float fade=weatherBed && !windBed && goal==0 ? .33f : relative ? .055f : .085f;
+            float fade=weatherBed && goal==0 ? (windBed ? .16f : .33f) : relative ? .055f : .085f;
             volume+=(goal-volume)*fade;
             pitch+=(rate-pitch)*.08f;
             if (!relative) {
@@ -498,7 +501,7 @@ public final class Scene {
                 y+=(anchor.getY()+.5-y)*.18;
                 z+=(anchor.getZ()+.5-z)*.18;
             }
-            if (goal==0 && volume<.002f) stop();
+            if (goal==0 && volume<(windBed ? .0001f : .002f)) stop();
         }
     }
 }

@@ -11,7 +11,7 @@ import static net.xpotato.ambience.Visuals.Feature.*;
 
 public final class VisualScreen extends Screen {
     private final Screen parent;
-    private int f=Visuals.flames,s=Visuals.signal,page;
+    private int f=Visuals.flames,s=Visuals.signal,wind=Visuals.windVolume,page;
     private final EnumSet<Feature> draft=Visuals.copy();
     private boolean error;
     private static final Feature[][] sections={
@@ -28,7 +28,7 @@ public final class VisualScreen extends Screen {
     }
     private void apply(){
         boolean reload=changed(FIRE_MESH)||changed(SOFT_BASS);
-        if(!Visuals.save(f,s,draft)){error=true;return;}
+        if(!Visuals.save(f,s,wind,draft)){error=true;return;}
         onClose();
         if(reload)Minecraft.getInstance().reloadResourcePacks();
     }
@@ -55,7 +55,11 @@ public final class VisualScreen extends Screen {
                 i++;
             }
         }
-        control("Reset",x-150,y+91,98,()->{f=24;s=128;draft.addAll(EnumSet.allOf(Feature.class));rebuildWidgets();});
+        if(page==1){
+            control("-",x-146,y+63,28,()->wind=Math.max(0,wind-10));
+            control("+",x+118,y+63,28,()->wind=Math.min(100,wind+10));
+        }
+        control("Reset",x-150,y+91,98,()->{f=24;s=128;wind=Visuals.DEFAULT_WIND;draft.addAll(EnumSet.allOf(Feature.class));rebuildWidgets();});
         control("Cancel",x-49,y+91,98,this::onClose);
         control("Apply",x+52,y+91,98,this::apply);
     }
@@ -66,6 +70,11 @@ public final class VisualScreen extends Screen {
         if(page==2){
             g.drawCenteredString(font,Component.translatable("ambience.visual.flames",f),x,y-29,0xffffff);
             g.drawCenteredString(font,Component.translatable("ambience.visual.signal",s),x,y-3,0xffffff);
+        }
+        if(page==1 && !error){
+            g.drawCenteredString(font,Component.translatable("ambience.visual.wind_volume",wind+"%"),x,y+69,
+                draft.contains(WIND_AUDIO)?0xffffff:0xaaaaaa);
+            return;
         }
         String hint=error?"error":changed(FIRE_MESH)||changed(SOFT_BASS)?"reload":"hint"+page;
         g.drawCenteredString(font,label(hint),x,y+71,error?0xff8866:0xd4d4d4);

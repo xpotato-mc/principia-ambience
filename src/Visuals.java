@@ -6,6 +6,8 @@ import java.util.*;
 
 public final class Visuals {
     static final Path FILE=Path.of("config","principia-ambience.properties");
+    static final int DEFAULT_WIND=50;
+    static volatile int windVolume=DEFAULT_WIND;
     static int flames=24, signal=128;
     public enum Feature {
         FIRE_MESH, SMOKE_FX, SIGNAL_FX, SPARKS, HEAT, LIGHT, FIREFLIES, DRIFT, SWAY, SHADER_WIND,
@@ -19,6 +21,7 @@ public final class Visuals {
     static {
         if(Files.isRegularFile(FILE))try(var in=Files.newInputStream(FILE)){
             props.load(in);
+            windVolume=read(props,"windVolume",DEFAULT_WIND,0,100);
             flames=read(props,"flameDistance",24,8,48);
             signal=read(props,"signalDistance",128,32,256);
             for(var item:Feature.values())
@@ -29,9 +32,11 @@ public final class Visuals {
         try{return Math.clamp(Integer.parseInt(p.getProperty(key,"").trim()),min,max);}
         catch(NumberFormatException e){return fallback;}
     }
-    static boolean save(int f,int s,EnumSet<Feature> choice){
+    static boolean save(int f,int s,int wind,EnumSet<Feature> choice){
+        wind=Math.clamp(wind,0,100);
         f=Math.clamp(f,8,48);s=Math.clamp(s,32,256);
         Properties next=new Properties(); next.putAll(props);
+        next.setProperty("windVolume",""+wind);
         next.setProperty("flameDistance",""+f); next.setProperty("signalDistance",""+s);
         for(var item:Feature.values())next.setProperty(item.key(),""+choice.contains(item));
         try {
@@ -41,7 +46,7 @@ public final class Visuals {
                 try(var out=Files.newOutputStream(tmp)){next.store(out,"Principia: Ambience");}
                 Files.move(tmp,FILE,StandardCopyOption.REPLACE_EXISTING);
             }finally{Files.deleteIfExists(tmp);}
-            flames=f;signal=s;enabled=choice.clone();props.putAll(next);return true;
+            windVolume=wind;flames=f;signal=s;enabled=choice.clone();props.putAll(next);return true;
         }catch(IOException e){System.err.println("Ambience: "+e);return false;}
     }
     static double fade(double sq,int radius){

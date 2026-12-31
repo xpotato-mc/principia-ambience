@@ -1,5 +1,9 @@
 # Principia: Ambience
 
+### [0.2.1-dev.9（開発版）](https://github.com/xpotato-mc/principia-ambience/releases/tag/v0.2.1-dev.9)
+
+風速3 m/s以下では、通常の風音と雨域接近時の風音が止まります。「設定 → Ambience → 音響」で風音の音量を10%刻みで調整できます。初期値は50%です。屋外で常に聞こえる環境音も小さくしました。
+
 ### 0.2.1-dev.6（開発版）
 
 水辺のホタルは自ら光り、[Vesper Shaders 0.3.6-dev.2](https://github.com/xpotato-mc/vesper-shaders/releases/tag/v0.3.6-dev.2) の水面に映ります。水面描画を有効にしてください。光は描画専用で、ブロックの明るさやモブの湧きには影響しません。
